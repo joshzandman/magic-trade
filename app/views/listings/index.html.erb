@@ -5,9 +5,19 @@
     <h1 class="page-title">Browse listings</h1>
     <p class="mt-2 text-sm text-ink-500">Public used gear from magicians in the community.</p>
   </div>
-  <% if authenticated? %>
-    <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
-  <% end %>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= form_with url: listings_path, method: :get, class: "flex items-center gap-2" do %>
+      <label for="sort" class="text-sm font-medium text-ink-600 whitespace-nowrap">Sort by</label>
+      <select name="sort" id="sort" class="input !w-auto !py-2 min-w-[11rem]" onchange="this.form.requestSubmit()">
+        <% Listing::SORTS.each do |value, label| %>
+          <option value="<%= value %>" <%= "selected" if @sort == value %>><%= label %></option>
+        <% end %>
+      </select>
+    <% end %>
+    <% if authenticated? %>
+      <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
+    <% end %>
+  </div>
 </div>
 
 <% if @listings.any? %>

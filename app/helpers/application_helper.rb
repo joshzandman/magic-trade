@@ -3,7 +3,7 @@ module ApplicationHelper
     case condition
     when "like_new" then "badge-success"
     when "good" then "badge-gold"
-    when "fair" then "badge-warn"
+    when "poor" then "badge-warn"
     else "badge-muted"
     end
   end

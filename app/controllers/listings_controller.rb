@@ -4,7 +4,8 @@ class ListingsController < ApplicationController
   before_action :require_owner!, only: %i[edit update destroy]
 
   def index
-    @listings = Listing.active.newest
+    @sort = Listing::SORTS.key?(params[:sort].to_s) ? params[:sort].to_s : "latest"
+    @listings = Listing.active.sorted_by(@sort)
   end
 
   def show

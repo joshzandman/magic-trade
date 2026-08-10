@@ -79,7 +79,7 @@ products = [
     seller: seller,
     title: "Stage top hat + white gloves",
     description: "Classic black top hat with a pair of white dress gloves. Hat shows light stage use; gloves laundered.",
-    condition: "fair",
+    condition: "poor",
     price_cents: 6_500,
     image: "02-hat.jpg"
   },
@@ -135,7 +135,7 @@ products = [
     seller: seller,
     title: "Close-up magic hardcover (used)",
     description: "Well-kept hardcover with ribbon marker. Notes in pencil on a few pages. Solid reference volume.",
-    condition: "fair",
+    condition: "poor",
     price_cents: 2_800,
     image: "09-book.jpg"
   }

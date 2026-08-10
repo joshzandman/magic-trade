@@ -7,7 +7,6 @@ class Listing < ApplicationRecord
   CONDITIONS = {
     "like_new" => "Like new",
     "good" => "Good",
-    "fair" => "Fair",
     "poor" => "Poor"
   }.freeze
 
@@ -27,8 +26,24 @@ class Listing < ApplicationRecord
   }
   validates :currency, presence: true
 
+  SORTS = {
+    "latest" => "Latest",
+    "price_desc" => "Most expensive",
+    "price_asc" => "Least expensive"
+  }.freeze
+
   scope :active, -> { where(status: "active") }
   scope :newest, -> { order(created_at: :desc) }
+  scope :price_high_to_low, -> { order(price_cents: :desc, created_at: :desc) }
+  scope :price_low_to_high, -> { order(price_cents: :asc, created_at: :desc) }
+
+  def self.sorted_by(key)
+    case key.to_s
+    when "price_desc" then price_high_to_low
+    when "price_asc" then price_low_to_high
+    else newest
+    end
+  end
 
   after_commit :notify_followers_if_published, on: [ :create, :update ]
 

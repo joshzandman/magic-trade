@@ -37,7 +37,6 @@
 
           <nav class="hidden items-center gap-1 sm:flex">
             <%= link_to "Browse", listings_path, class: "nav-link" %>
-            <%= link_to "How it works", how_it_works_path, class: "nav-link" %>
             <% if authenticated? %>
               <%= link_to "Sell", new_listing_path, class: "nav-link" %>
               <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
@@ -45,6 +44,8 @@
               <% if Current.user.admin? %>
                 <%= link_to "Admin", admin_root_path, class: "nav-link" %>
               <% end %>
+            <% else %>
+              <%= link_to "How it works", how_it_works_path, class: "nav-link" %>
             <% end %>
           </nav>
         </div>
@@ -68,12 +69,13 @@
 
       <nav class="flex gap-1 overflow-x-auto border-t border-ink-100 px-4 py-2 sm:hidden">
         <%= link_to "Browse", listings_path, class: "nav-link whitespace-nowrap" %>
-        <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
         <% if authenticated? %>
           <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Profile", profile_path, class: "nav-link whitespace-nowrap" %>
+        <% else %>
+          <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
         <% end %>
       </nav>
     </header>
