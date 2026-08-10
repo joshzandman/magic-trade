@@ -1,0 +1,56 @@
+<% content_for :title, "Edit profile — Magic Trade" %>
+
+<div class="mb-6 max-w-lg">
+  <h1 class="page-title">Edit profile</h1>
+  <p class="mt-2 text-sm text-ink-500">
+    Your <strong>PayPal email</strong> is where buyers send money when they click Buy.
+  </p>
+</div>
+
+<%= form_with model: @user, url: profile_path, method: :patch, class: "card max-w-lg space-y-5 p-6 sm:p-8" do |form| %>
+  <% if @user.errors.any? %>
+    <div class="flash-alert">
+      <ul class="list-disc space-y-1 pl-4">
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :first_name, "First name", class: "label" %>
+      <%= form.text_field :first_name, required: true, autocomplete: "given-name", class: "input" %>
+    </div>
+    <div>
+      <%= form.label :last_name, "Last name", class: "label" %>
+      <%= form.text_field :last_name, required: true, autocomplete: "family-name", class: "input" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :paypal_email, "PayPal email (required to sell)", class: "label" %>
+    <%= form.email_field :paypal_email, class: "input", placeholder: "you@paypal.com", required: false %>
+    <p class="field-hint">
+      Shown on checkout and used as the PayPal payee. Money goes here — not to the platform.
+    </p>
+  </div>
+
+  <% unless @user.tos_accepted_at %>
+    <label class="flex items-start gap-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 text-sm text-ink-700">
+      <%= check_box_tag "user[accept_tos]", "1", false, class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
+      <span>
+        I accept the <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
+        Sales are peer-to-peer via PayPal; the platform is not liable for payments between buyer and seller.
+      </span>
+    </label>
+  <% else %>
+    <p class="text-sm text-ink-500">Terms accepted <%= @user.tos_accepted_at.to_fs(:long) %>.</p>
+  <% end %>
+
+  <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-5">
+    <%= form.submit "Save profile", class: "btn-primary" %>
+    <%= link_to "Cancel", profile_path, class: "btn-secondary" %>
+  </div>
+<% end %>

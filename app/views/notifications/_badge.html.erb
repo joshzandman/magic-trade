@@ -1,0 +1,7 @@
+<%= tag.span id: "notifications_badge" do %>
+  <% if count.to_i.positive? %>
+    <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-ink-950">
+      <%= count > 9 ? "9+" : count %>
+    </span>
+  <% end %>
+<% end %>

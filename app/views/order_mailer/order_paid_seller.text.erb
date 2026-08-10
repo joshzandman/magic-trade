@@ -1,0 +1,5 @@
+Hi <%= @seller.display_name %>,
+
+Your listing "<%= @order.listing.title %>" sold for $<%= number_with_precision(@order.amount_dollars, precision: 2) %>.
+PayPal: <%= @seller.paypal_email %>
+Arrange shipping with the buyer.

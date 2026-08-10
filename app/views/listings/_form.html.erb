@@ -1,0 +1,53 @@
+<%= form_with model: listing, class: "card max-w-xl space-y-5 p-6 sm:p-8" do |form| %>
+  <% if listing.errors.any? %>
+    <div class="flash-alert">
+      <ul class="list-disc space-y-1 pl-4">
+        <% listing.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, class: "label" %>
+    <%= form.text_field :title, required: true, class: "input", placeholder: "e.g. Used card gimmick — like new" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "label" %>
+    <%= form.text_area :description, rows: 5, class: "input", placeholder: "Condition notes, what’s included, why you’re selling…" %>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :condition, class: "label" %>
+      <%= form.select :condition, Listing::CONDITIONS.map { |k, v| [v, k] }, {}, class: "input" %>
+    </div>
+    <div>
+      <%= form.label :price_dollars, "Price (USD)", class: "label" %>
+      <%= form.number_field :price_dollars, step: 0.01, min: 5, max: 5000, required: true, value: listing.price_cents ? listing.price_dollars : nil, class: "input", placeholder: "25.00" %>
+      <p class="field-hint">Min $5 · Max $5,000</p>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :photos, "Photos", class: "label" %>
+    <%= form.file_field :photos, multiple: true, accept: "image/*", class: "block w-full text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink-800 hover:file:bg-ink-200" %>
+  </div>
+
+  <label class="flex items-start gap-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 text-sm text-ink-700">
+    <%= check_box_tag "listing[tos_accepted]", "1", false, class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
+    <span>
+      I own this item, am selling it as-is, and accept the
+      <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
+      Peer PayPal payments are between me and the buyer; the platform is not liable.
+    </span>
+  </label>
+
+  <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-5">
+    <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
+    <%= form.button "Publish listing", name: "listing[publish]", value: "1", class: "btn-primary" %>
+    <%= link_to "Cancel", listings_path, class: "btn-ghost" %>
+  </div>
+<% end %>

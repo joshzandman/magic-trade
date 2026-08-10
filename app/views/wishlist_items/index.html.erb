@@ -1,0 +1,23 @@
+<% content_for :title, "Wishlist — Magic Trade" %>
+
+<div class="mb-8">
+  <h1 class="page-title">Wishlist</h1>
+  <p class="mt-2 text-sm text-ink-500">Items you’ve saved for later.</p>
+</div>
+
+<% if @wishlist_items.any? %>
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <% @wishlist_items.each do |item| %>
+      <div class="relative">
+        <%= render "listings/card", listing: item.listing %>
+        <%= button_to "Remove", wishlist_item_path(item), method: :delete, class: "btn-ghost absolute right-2 top-2 !bg-white/90 !px-2 !py-1 text-xs shadow-sm" %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card border-dashed p-12 text-center">
+    <p class="font-display text-xl text-ink-800">Your wishlist is empty</p>
+    <p class="mt-2 text-sm text-ink-500">Save listings while browsing to find them here.</p>
+    <%= link_to "Browse listings", listings_path, class: "btn-primary mt-6" %>
+  </div>
+<% end %>

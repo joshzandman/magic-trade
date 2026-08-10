@@ -1,0 +1,88 @@
+<% content_for :title, "Admin — Magic Trade" %>
+
+<div class="mb-8">
+  <h1 class="page-title">Admin</h1>
+  <p class="mt-2 text-sm text-ink-500">Orders, listings, and users.</p>
+</div>
+
+<section class="mb-10">
+  <h2 class="section-title mb-4">Recent orders</h2>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Listing</th>
+          <th>Amount</th>
+          <th>Seller PayPal</th>
+          <th>Status</th>
+          <th>Paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @orders.each do |order| %>
+          <tr>
+            <td><%= link_to order.id, order, class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
+            <td><%= order.listing.title %></td>
+            <td>$<%= number_with_precision(order.amount_dollars, precision: 2) %></td>
+            <td class="font-mono text-xs"><%= order.seller.paypal_email %></td>
+            <td><span class="<%= status_badge_class(order.status) %>"><%= order.status %></span></td>
+            <td class="text-ink-500"><%= order.paid_at&.to_fs(:short) || "—" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mb-10">
+  <h2 class="section-title mb-4">Listings</h2>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Seller</th>
+          <th>Status</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @listings.each do |listing| %>
+          <tr>
+            <td><%= link_to listing.title, listing, class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
+            <td class="text-ink-600"><%= listing.user.email_address %></td>
+            <td><span class="<%= status_badge_class(listing.status) %>"><%= listing.status %></span></td>
+            <td>$<%= number_with_precision(listing.price_dollars, precision: 2) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title mb-4">Users</h2>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>PayPal</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td><%= link_to user.display_name, user_path(user), class: "underline" %></td>
+            <td><%= user.email_address %></td>
+            <td class="font-mono text-xs"><%= user.paypal_email.presence || "—" %></td>
+            <td><%= user.role %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+<% content_for :title, "Alerts — Magic Trade" %>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="page-title">Alerts</h1>
+  </div>
+  <%= button_to "Mark all read", mark_all_read_notifications_path, method: :post, class: "btn-secondary" %>
+</div>
+
+<div class="card overflow-hidden max-w-2xl" id="notifications_list">
+  <%= render "notifications/list", notifications: @notifications %>
+</div>

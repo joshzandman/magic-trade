@@ -1,0 +1,37 @@
+<% content_for :title, "#{@user.display_name} — Magic Trade" %>
+
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+  <div>
+    <h1 class="page-title"><%= @user.display_name %></h1>
+    <p class="mt-2 text-sm text-ink-500">
+      <%= pluralize(@user.completed_sales_count, "completed sale") %>
+      · <%= pluralize(@user.followers.count, "follower") %>
+      · <%= pluralize(@user.listings.active.count, "active listing") %>
+    </p>
+  </div>
+
+  <% if authenticated? && Current.user.id != @user.id %>
+    <% if @follow %>
+      <%= button_to "Unfollow", follow_path(@follow), method: :delete, class: "btn-secondary" %>
+    <% else %>
+      <%= button_to "Follow", user_follows_path(@user), method: :post, class: "btn-primary" %>
+    <% end %>
+  <% elsif !authenticated? %>
+    <%= link_to "Sign in to follow", new_session_path, class: "btn-secondary" %>
+  <% end %>
+</div>
+
+<% if authenticated? && Current.user.id != @user.id %>
+  <p class="mb-6 text-sm text-ink-500">
+    Follow to get an <strong class="text-ink-700">in-app alert</strong> when they publish a new listing.
+  </p>
+<% end %>
+
+<h2 class="section-title mb-4">Active listings</h2>
+<% if @listings.any? %>
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <%= render partial: "listings/card", collection: @listings, as: :listing %>
+  </div>
+<% else %>
+  <div class="card border-dashed p-8 text-center text-sm text-ink-500">No active listings.</div>
+<% end %>

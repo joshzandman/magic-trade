@@ -1,0 +1,49 @@
+Rails.application.routes.draw do
+  resource :session
+  resources :passwords, param: :token
+  resource :registration, only: %i[new create]
+  resource :profile, only: %i[show edit update]
+
+  resources :users, only: :show do
+    resources :follows, only: %i[create]
+  end
+  resources :follows, only: :destroy
+
+  resources :listings do
+    resources :orders, only: :create
+    resources :wishlist_items, only: :create
+  end
+
+  resources :wishlist_items, only: %i[index destroy]
+  resources :notifications, only: :index do
+    collection do
+      post :mark_all_read
+    end
+    member do
+      post :mark_read
+    end
+  end
+
+  resources :orders, only: :show do
+    member do
+      get :capture
+      get :mock_paypal
+    end
+  end
+
+  namespace :webhooks do
+    post "paypal", to: "paypal#create"
+  end
+
+  namespace :admin do
+    root to: "dashboard#show"
+  end
+
+  get "terms", to: "pages#terms"
+  get "privacy", to: "pages#privacy"
+  get "how-it-works", to: "pages#how_it_works", as: :how_it_works
+
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  root "pages#home"
+end

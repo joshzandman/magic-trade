@@ -1,0 +1,9 @@
+<%= tag.div id: dom_id(notification), class: "border-b border-ink-100 px-4 py-3 #{notification.read? ? "bg-white" : "bg-gold-50/60"}" do %>
+  <%= button_to mark_read_notification_path(notification), method: :post, class: "w-full text-left" do %>
+    <p class="text-sm font-medium text-ink-900"><%= notification.title %></p>
+    <% if notification.body.present? %>
+      <p class="mt-0.5 text-xs text-ink-500 line-clamp-2"><%= notification.body %></p>
+    <% end %>
+    <p class="mt-1 text-[11px] text-ink-400"><%= time_ago_in_words(notification.created_at) %> ago</p>
+  <% end %>
+<% end %>

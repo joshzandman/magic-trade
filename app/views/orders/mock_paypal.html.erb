@@ -1,0 +1,35 @@
+<% content_for :title, "Mock PayPal — Magic Trade" %>
+
+<div class="mx-auto max-w-md">
+  <div class="mb-4 text-center">
+    <span class="badge-warn">Sandbox mock · PAYPAL_MODE=mock</span>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="bg-[#0070ba] px-6 py-4 text-white">
+      <p class="text-sm font-semibold tracking-wide">PayPal</p>
+      <p class="text-xs text-white/80">Mock checkout — local development only</p>
+    </div>
+    <div class="p-6">
+      <h1 class="font-display text-xl font-semibold text-ink-900">Pay the seller</h1>
+      <p class="mt-2 text-sm leading-relaxed text-ink-600">
+        In production this is PayPal’s site. Funds would go to
+        <strong class="text-ink-800"><%= @order.seller.paypal_email %></strong>, not Magic Trade.
+      </p>
+
+      <dl class="mt-6 space-y-3 rounded-xl bg-ink-50 p-4 text-sm">
+        <div class="flex justify-between gap-4">
+          <dt class="text-ink-500">Item</dt>
+          <dd class="text-right font-medium text-ink-900"><%= @order.listing.title %></dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-ink-500">Amount</dt>
+          <dd class="font-semibold text-ink-900">$<%= number_with_precision(@order.amount_dollars, precision: 2) %></dd>
+        </div>
+      </dl>
+
+      <%= link_to "Simulate successful payment", capture_order_path(@order), class: "btn-primary mt-6 w-full !bg-[#0070ba] hover:!bg-[#005ea6]" %>
+      <%= link_to "Cancel", order_path(@order), class: "btn-ghost mt-2 w-full" %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<% content_for :title, "Order ##{@order.id} — Magic Trade" %>
+
+<div class="mb-6">
+  <%= link_to "← Browse", listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+</div>
+
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <h1 class="page-title">Order #<%= @order.id %></h1>
+  <span class="<%= status_badge_class(@order.status) %>"><%= @order.status.humanize %></span>
+</div>
+
+<div class="table-shell mb-6 max-w-xl">
+  <table class="data-table">
+    <tbody>
+      <tr>
+        <th class="w-40 !text-ink-500">Item</th>
+        <td><%= link_to @order.listing.title, @order.listing, class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
+      </tr>
+      <tr>
+        <th class="!text-ink-500">Amount</th>
+        <td class="font-semibold">$<%= number_with_precision(@order.amount_dollars, precision: 2) %> <%= @order.currency %></td>
+      </tr>
+      <tr>
+        <th class="!text-ink-500">Seller</th>
+        <td><%= link_to @order.seller.display_name, user_path(@order.seller), class: "underline" %></td>
+      </tr>
+      <tr>
+        <th class="!text-ink-500">Pay to</th>
+        <td class="font-mono text-xs text-ink-700"><%= @order.seller.paypal_email %></td>
+      </tr>
+      <tr>
+        <th class="!text-ink-500">PayPal order</th>
+        <td class="font-mono text-xs text-ink-600"><%= @order.paypal_order_id.presence || "—" %></td>
+      </tr>
+      <tr>
+        <th class="!text-ink-500">Paid at</th>
+        <td><%= @order.paid_at&.to_fs(:long) || "—" %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<% if @order.status == "pending_payment" %>
+  <div class="card max-w-xl p-5">
+    <p class="text-sm text-ink-600 mb-4">Complete payment on PayPal — funds go to <strong><%= @order.seller.paypal_email %></strong>.</p>
+    <% if MagicTrade::Config.paypal_mock? && @order.paypal_order_id.present? %>
+      <%= link_to "Continue to mock PayPal", mock_paypal_order_path(@order), class: "btn-primary" %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @order.paid? %>
+  <div class="max-w-xl rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
+    <p class="font-semibold">Payment recorded</p>
+    <p class="mt-1 leading-relaxed">Arrange shipping directly with the seller. The platform is not part of the peer payment.</p>
+  </div>
+<% end %>

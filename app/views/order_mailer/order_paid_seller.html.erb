@@ -1,0 +1,3 @@
+<p>Hi <%= @seller.display_name %>,</p>
+<p>Your listing <strong><%= @order.listing.title %></strong> sold for $<%= number_with_precision(@order.amount_dollars, precision: 2) %>.</p>
+<p>Buyer PayPal payment should appear in your PayPal account (<strong><%= @seller.paypal_email %></strong>). Arrange shipping with the buyer.</p>

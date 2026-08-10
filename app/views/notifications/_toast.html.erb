@@ -1,0 +1,12 @@
+<%= tag.div id: "toast_#{notification.id}",
+      class: "pointer-events-auto rounded-xl border border-ink-200 bg-white p-3 shadow-lg ring-1 ring-ink-900/5",
+      data: { controller: "toast", toast_timeout_value: 6000 } do %>
+  <p class="text-sm font-semibold text-ink-900"><%= notification.title %></p>
+  <% if notification.body.present? %>
+    <p class="mt-0.5 text-xs text-ink-500 line-clamp-2"><%= notification.body %></p>
+  <% end %>
+  <div class="mt-2 flex gap-2">
+    <%= link_to "View", mark_read_notification_path(notification), data: { turbo_method: :post }, class: "text-xs font-medium text-gold-700 underline" %>
+    <button type="button" class="text-xs text-ink-400 hover:text-ink-700" data-action="toast#dismiss">Dismiss</button>
+  </div>
+<% end %>

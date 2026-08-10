@@ -1,0 +1,32 @@
+<% content_for :title, "How it works — Magic Trade" %>
+
+<div class="mb-10 max-w-2xl">
+  <h1 class="page-title">How it works</h1>
+  <p class="mt-3 text-ink-600">List used gear. Get paid on PayPal. Follow sellers for live alerts.</p>
+</div>
+
+<ol class="grid gap-4 max-w-2xl">
+  <% [
+    ["1", "Seller adds PayPal + lists gear", "Create an account, add the PayPal email where buyers should pay you, then list the item with condition, price, and photos."],
+    ["2", "Buyer pays the seller on PayPal", "Checkout routes payment to the seller’s PayPal email along with the item details. Magic Trade does not hold or process that money."],
+    ["3", "Ship or meet up", "Shipping and handoff are arranged between buyer and seller."],
+    ["4", "Follow & wishlist", "Wishlist items you like. Follow sellers to get realtime in-app alerts when they publish something new."]
+  ].each do |num, title, body| %>
+    <li class="card flex gap-4 p-5 sm:p-6">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-900 font-display text-lg font-semibold text-gold-300"><%= num %></span>
+      <div>
+        <h2 class="font-semibold text-ink-900"><%= title %></h2>
+        <p class="mt-1 text-sm leading-relaxed text-ink-600"><%= body %></p>
+      </div>
+    </li>
+  <% end %>
+</ol>
+
+<div class="mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
+  <p class="font-semibold">Important</p>
+  <p class="mt-1 leading-relaxed">
+    Used items are sold as-is between peers. Read the
+    <%= link_to "Terms", terms_path, class: "font-medium underline" %>
+    before listing or buying.
+  </p>
+</div>

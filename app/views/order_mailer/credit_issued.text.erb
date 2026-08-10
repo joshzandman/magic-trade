@@ -1,0 +1,7 @@
+Hi <%= @seller.display_name %>,
+
+Your Magic Trade sale (order #<%= @order.id %>) was confirmed.
+Store credit: $<%= number_with_precision(@credit.amount_dollars, precision: 2) %> for joshzandman.com
+<% if @credit.shopify_last_characters.present? %>Gift card ending: <%= @credit.shopify_last_characters %><% end %>
+
+Email on file: <%= @seller.shopify_credit_email %>

@@ -1,0 +1,8 @@
+<% content_for :title, "Edit listing — Magic Trade" %>
+
+<div class="mb-6 max-w-xl">
+  <h1 class="page-title">Edit listing</h1>
+  <p class="mt-2 text-sm text-ink-500"><%= @listing.title %></p>
+</div>
+
+<%= render "form", listing: @listing %>

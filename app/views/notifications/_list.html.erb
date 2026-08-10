@@ -1,0 +1,7 @@
+<% if notifications.any? %>
+  <% notifications.each do |notification| %>
+    <%= render "notifications/item", notification: notification %>
+  <% end %>
+<% else %>
+  <p class="px-4 py-8 text-center text-sm text-ink-500">No alerts yet.</p>
+<% end %>

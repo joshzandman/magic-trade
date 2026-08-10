@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Magic Trade" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen flex flex-col font-sans">
+    <% if authenticated? %>
+      <%= turbo_stream_from Current.user, :notifications %>
+    <% end %>
+
+    <header class="sticky top-0 z-40 border-b border-ink-200/70 bg-cream-50/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-5">
+          <%= link_to root_path, class: "group flex items-center gap-2.5" do %>
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 text-sm font-bold text-gold-300 shadow-sm ring-1 ring-ink-800 transition group-hover:bg-ink-800">
+              MT
+            </span>
+            <span class="font-display text-lg font-semibold tracking-tight text-ink-900">
+              Magic Trade
+            </span>
+          <% end %>
+
+          <nav class="hidden items-center gap-1 sm:flex">
+            <%= link_to "Browse", listings_path, class: "nav-link" %>
+            <%= link_to "How it works", how_it_works_path, class: "nav-link" %>
+            <% if authenticated? %>
+              <%= link_to "Sell", new_listing_path, class: "nav-link" %>
+              <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
+              <%= link_to "Profile", profile_path, class: "nav-link" %>
+              <% if Current.user.admin? %>
+                <%= link_to "Admin", admin_root_path, class: "nav-link" %>
+              <% end %>
+            <% end %>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <% if authenticated? %>
+            <div class="relative" data-controller="notifications-menu">
+              <%= link_to notifications_path, class: "relative btn-ghost !py-1.5 !px-2.5", aria: { label: "Alerts" } do %>
+                <span class="text-base leading-none">🔔</span>
+                <%= render "notifications/badge", count: Current.user.unread_notifications_count %>
+              <% end %>
+            </div>
+            <span class="hidden text-sm text-ink-500 md:inline"><%= Current.user.display_name %></span>
+            <%= button_to "Sign out", session_path, method: :delete, class: "btn-ghost !py-1.5 !px-3" %>
+          <% else %>
+            <%= link_to "Sign in", new_session_path, class: "btn-ghost !py-1.5 !px-3" %>
+            <%= link_to "Sign up", new_registration_path, class: "btn-primary !py-1.5 !px-3.5" %>
+          <% end %>
+        </div>
+      </div>
+
+      <nav class="flex gap-1 overflow-x-auto border-t border-ink-100 px-4 py-2 sm:hidden">
+        <%= link_to "Browse", listings_path, class: "nav-link whitespace-nowrap" %>
+        <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
+        <% if authenticated? %>
+          <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
+          <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>
+          <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
+          <%= link_to "Profile", profile_path, class: "nav-link whitespace-nowrap" %>
+        <% end %>
+      </nav>
+    </header>
+
+    <% if notice = flash[:notice] %>
+      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+        <p class="flash-notice" id="notice" role="status"><%= notice %></p>
+      </div>
+    <% end %>
+    <% if alert = flash[:alert] %>
+      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+        <p class="flash-alert" id="alert" role="alert"><%= alert %></p>
+      </div>
+    <% end %>
+
+    <%# Live toast stream for new notifications while browsing %>
+    <% if authenticated? %>
+      <div id="notification_toasts" class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
+    <% end %>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <%= yield %>
+    </main>
+
+    <footer class="mt-auto border-t border-ink-200/70 bg-white/60">
+      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+        <div class="max-w-md">
+          <p class="font-display text-lg font-semibold text-ink-900">Magic Trade</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-500">
+            Peer marketplace for used magic gear. Buyers pay sellers directly on PayPal.
+            The platform never holds sale proceeds.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-600">
+          <%= link_to "How it works", how_it_works_path, class: "hover:text-ink-900" %>
+          <%= link_to "Terms", terms_path, class: "hover:text-ink-900" %>
+          <%= link_to "Privacy", privacy_path, class: "hover:text-ink-900" %>
+        </div>
+      </div>
+      <div class="border-t border-ink-100">
+        <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-ink-400 sm:px-6">
+          Venue only — not a party to peer payments. Not liable for quality, shipping, or PayPal outcomes between buyers and sellers.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

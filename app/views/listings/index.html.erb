@@ -1,0 +1,25 @@
+<% content_for :title, "Browse — Magic Trade" %>
+
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="page-title">Browse listings</h1>
+    <p class="mt-2 text-sm text-ink-500">Public used gear from magicians in the community.</p>
+  </div>
+  <% if authenticated? %>
+    <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
+  <% end %>
+</div>
+
+<% if @listings.any? %>
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <%= render partial: "listings/card", collection: @listings, as: :listing %>
+  </div>
+<% else %>
+  <div class="card border-dashed p-12 text-center">
+    <p class="font-display text-xl text-ink-800">Nothing listed right now</p>
+    <p class="mt-2 text-sm text-ink-500">Check back soon, or list something you no longer use.</p>
+    <% if authenticated? %>
+      <%= link_to "Create a listing", new_listing_path, class: "btn-primary mt-6" %>
+    <% end %>
+  </div>
+<% end %>
