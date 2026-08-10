@@ -1,88 +1,227 @@
 <% content_for :title, "Admin — Magic Trade" %>
 
-<div class="mb-8">
-  <h1 class="page-title">Admin</h1>
-  <p class="mt-2 text-sm text-ink-500">Orders, listings, and users.</p>
+<div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
+    <h1 class="page-title mt-1">Dashboard</h1>
+    <p class="mt-2 text-sm text-ink-500">Marketplace health at a glance.</p>
+  </div>
+  <p class="text-xs text-ink-400">Updated <%= Time.current.to_fs(:long) %></p>
 </div>
 
+<%# Primary metrics %>
+<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <%= admin_stat_card(
+        label: "Total paid to sellers",
+        value: admin_money(@stats[:total_traded_cents]),
+        hint: "#{pluralize(@stats[:paid_orders], "completed sale")}",
+        accent: true
+      ) %>
+  <%= admin_stat_card(
+        label: "Last 30 days",
+        value: admin_money(@paid_last_30_cents),
+        hint: "#{pluralize(@paid_last_30_count, "sale")} · avg #{admin_money(@stats[:avg_sale_cents])}"
+      ) %>
+  <%= admin_stat_card(
+        label: "Active listings",
+        value: @stats[:active_listings],
+        hint: "#{@stats[:sold_listings]} sold all-time · #{@stats[:draft_listings]} drafts"
+      ) %>
+  <%= admin_stat_card(
+        label: "Users",
+        value: @stats[:users],
+        hint: "#{@stats[:sellers_ready]} with PayPal · #{@recent_signups} new (30d)"
+      ) %>
+</div>
+
+<%# Secondary metrics %>
+<div class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="card p-4">
+    <p class="text-xs font-medium text-ink-500">Draft listings</p>
+    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:draft_listings] %></p>
+  </div>
+  <div class="card p-4">
+    <p class="text-xs font-medium text-ink-500">Wishlists</p>
+    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:wishlists] %></p>
+  </div>
+  <div class="card p-4">
+    <p class="text-xs font-medium text-ink-500">Follows</p>
+    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:follows] %></p>
+  </div>
+</div>
+
+<div class="mb-10 grid gap-6 lg:grid-cols-2">
+  <%# Listing status breakdown %>
+  <section class="card p-6">
+    <h2 class="section-title mb-4">Listings by status</h2>
+    <% if @listing_status_counts.any? %>
+      <ul class="space-y-3">
+        <% %w[active draft sold removed].each do |status| %>
+          <% count = @listing_status_counts[status].to_i %>
+          <% next if count.zero? && !%w[active sold].include?(status) %>
+          <% total = @listing_status_counts.values.sum.to_f %>
+          <% pct = total.positive? ? (count / total * 100).round : 0 %>
+          <li>
+            <div class="mb-1 flex items-center justify-between text-sm">
+              <span class="<%= status_badge_class(status) %>"><%= status.humanize %></span>
+              <span class="font-medium text-ink-800"><%= count %> <span class="text-ink-400 font-normal">(<%= pct %>%)</span></span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-ink-100">
+              <div class="h-full rounded-full bg-ink-800" style="width: <%= pct %>%"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-ink-500">No listings yet.</p>
+    <% end %>
+  </section>
+
+  <%# Top sellers %>
+  <section class="card p-6">
+    <h2 class="section-title mb-4">Top sellers</h2>
+    <% if @top_sellers.any? %>
+      <ol class="space-y-3">
+        <% @top_sellers.each_with_index do |seller, i| %>
+          <li class="flex items-center justify-between gap-3 rounded-xl border border-ink-100 bg-ink-50/40 px-3 py-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-xs font-bold text-gold-300"><%= i + 1 %></span>
+              <div class="min-w-0">
+                <%= link_to seller.display_name, user_path(seller), class: "font-medium text-ink-900 hover:underline truncate block" %>
+                <p class="text-xs text-ink-500 truncate"><%= seller.paypal_email.presence || "No PayPal" %></p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="font-semibold text-ink-900"><%= admin_money(seller.revenue_cents) %></p>
+              <p class="text-xs text-ink-500"><%= pluralize(seller.sales_count, "sale") %></p>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="text-sm text-ink-500">No completed sales yet.</p>
+    <% end %>
+  </section>
+</div>
+
+<%# Active conditions %>
+<% if @condition_counts.any? %>
+  <section class="card mb-10 p-6">
+    <h2 class="section-title mb-4">Active inventory by condition</h2>
+    <div class="flex flex-wrap gap-3">
+      <% Listing::CONDITIONS.each do |key, label| %>
+        <div class="rounded-xl border border-ink-100 bg-white px-4 py-3 min-w-[7rem]">
+          <p class="text-xs text-ink-500"><%= label %></p>
+          <p class="mt-1 text-lg font-semibold text-ink-900"><%= @condition_counts[key].to_i %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<%# Recent orders %>
 <section class="mb-10">
-  <h2 class="section-title mb-4">Recent orders</h2>
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="section-title">Recent orders</h2>
+    <span class="text-xs text-ink-400"><%= pluralize(@stats[:paid_orders], "paid sale") %></span>
+  </div>
   <div class="table-shell overflow-x-auto">
     <table class="data-table">
       <thead>
         <tr>
           <th>ID</th>
-          <th>Listing</th>
-          <th>Amount</th>
-          <th>Seller PayPal</th>
-          <th>Status</th>
-          <th>Paid</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @orders.each do |order| %>
-          <tr>
-            <td><%= link_to order.id, order, class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
-            <td><%= order.listing.title %></td>
-            <td>$<%= number_with_precision(order.amount_dollars, precision: 2) %></td>
-            <td class="font-mono text-xs"><%= order.seller.paypal_email %></td>
-            <td><span class="<%= status_badge_class(order.status) %>"><%= order.status %></span></td>
-            <td class="text-ink-500"><%= order.paid_at&.to_fs(:short) || "—" %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="mb-10">
-  <h2 class="section-title mb-4">Listings</h2>
-  <div class="table-shell overflow-x-auto">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Title</th>
+          <th>Item</th>
+          <th>Buyer</th>
           <th>Seller</th>
+          <th>Amount</th>
           <th>Status</th>
-          <th>Price</th>
+          <th>When</th>
         </tr>
       </thead>
       <tbody>
-        <% @listings.each do |listing| %>
-          <tr>
-            <td><%= link_to listing.title, listing, class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
-            <td class="text-ink-600"><%= listing.user.email_address %></td>
-            <td><span class="<%= status_badge_class(listing.status) %>"><%= listing.status %></span></td>
-            <td>$<%= number_with_precision(listing.price_dollars, precision: 2) %></td>
-          </tr>
+        <% if @orders.any? %>
+          <% @orders.each do |order| %>
+            <tr>
+              <td class="font-medium"><%= link_to "##{order.id}", order, class: "underline decoration-ink-200 underline-offset-2" %></td>
+              <td class="max-w-[12rem] truncate"><%= order.listing.title %></td>
+              <td class="text-ink-600"><%= order.buyer.display_name %></td>
+              <td>
+                <div class="text-ink-800"><%= order.seller.display_name %></div>
+                <div class="font-mono text-[11px] text-ink-400"><%= order.seller.paypal_email %></div>
+              </td>
+              <td class="font-semibold"><%= admin_money(order.amount_cents) %></td>
+              <td><span class="<%= status_badge_class(order.status) %>"><%= order.status.humanize %></span></td>
+              <td class="text-ink-500 whitespace-nowrap text-xs"><%= (order.paid_at || order.created_at).to_fs(:short) %></td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr><td colspan="7" class="!text-ink-500">No orders yet.</td></tr>
         <% end %>
       </tbody>
     </table>
   </div>
 </section>
 
-<section>
-  <h2 class="section-title mb-4">Users</h2>
-  <div class="table-shell overflow-x-auto">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>PayPal</th>
-          <th>Role</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @users.each do |user| %>
+<div class="grid gap-10 lg:grid-cols-2">
+  <%# Recent listings %>
+  <section>
+    <h2 class="section-title mb-4">Recent listings</h2>
+    <div class="table-shell overflow-x-auto">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td><%= link_to user.display_name, user_path(user), class: "underline" %></td>
-            <td><%= user.email_address %></td>
-            <td class="font-mono text-xs"><%= user.paypal_email.presence || "—" %></td>
-            <td><%= user.role %></td>
+            <th>Title</th>
+            <th>Seller</th>
+            <th>Status</th>
+            <th>Price</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-</section>
+        </thead>
+        <tbody>
+          <% @listings.each do |listing| %>
+            <tr>
+              <td class="max-w-[10rem] truncate font-medium">
+                <%= link_to listing.title, listing, class: "underline decoration-ink-200 underline-offset-2" %>
+              </td>
+              <td class="text-ink-600 text-xs"><%= listing.user.display_name %></td>
+              <td><span class="<%= status_badge_class(listing.status) %>"><%= listing.status %></span></td>
+              <td><%= admin_money(listing.price_cents) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <%# Recent users %>
+  <section>
+    <h2 class="section-title mb-4">Recent users</h2>
+    <div class="table-shell overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>PayPal</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td><%= link_to user.display_name, user_path(user), class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
+              <td class="text-xs text-ink-600"><%= user.email_address %></td>
+              <td class="font-mono text-[11px]"><%= user.paypal_email.presence || "—" %></td>
+              <td>
+                <% if user.admin? %>
+                  <span class="badge-gold">admin</span>
+                <% else %>
+                  <span class="badge-muted">member</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

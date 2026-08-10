@@ -1,0 +1,42 @@
+seller:
+  email_address: seller@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  first_name: Demo
+  last_name: Seller
+  name: Demo Seller
+  role: member
+  paypal_email: seller-paypal@example.com
+  tos_accepted_at: <%= Time.current %>
+  completed_sales_count: 0
+
+buyer:
+  email_address: buyer@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  first_name: Demo
+  last_name: Buyer
+  name: Demo Buyer
+  role: member
+  tos_accepted_at: <%= Time.current %>
+  completed_sales_count: 0
+
+admin:
+  email_address: admin@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  first_name: Admin
+  last_name: User
+  name: Admin User
+  role: admin
+  paypal_email: admin-paypal@example.com
+  tos_accepted_at: <%= Time.current %>
+  completed_sales_count: 0
+
+other_seller:
+  email_address: other@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  first_name: Other
+  last_name: Seller
+  name: Other Seller
+  role: member
+  paypal_email: other-paypal@example.com
+  tos_accepted_at: <%= Time.current %>
+  completed_sales_count: 0

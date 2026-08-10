@@ -3,6 +3,8 @@ class PagesController < ApplicationController
 
   def home
     @listings = Listing.active.newest.limit(12)
+    @total_traded_cents = Order.total_paid_cents
+    @paid_orders_count = Order.paid.count
   end
 
   def terms

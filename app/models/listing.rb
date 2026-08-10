@@ -10,7 +10,7 @@ class Listing < ApplicationRecord
     "poor" => "Poor"
   }.freeze
 
-  STATUSES = %w[draft active reserved sold removed].freeze
+  STATUSES = %w[draft active sold removed].freeze
 
   MIN_PRICE_CENTS = 500
   MAX_PRICE_CENTS = 500_000

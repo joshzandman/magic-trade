@@ -3,19 +3,33 @@ class Order < ApplicationRecord
   belongs_to :buyer, class_name: "User"
   belongs_to :seller, class_name: "User"
 
-  STATUSES = %w[pending_payment paid cancelled disputed].freeze
+  STATUSES = %w[open paid cancelled disputed].freeze
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
   validates :currency, presence: true
 
   scope :newest, -> { order(created_at: :desc) }
+  scope :paid, -> { where(status: "paid") }
+  scope :open_orders, -> { where(status: "open") }
 
   def paid?
     status == "paid"
   end
 
+  def open?
+    status == "open"
+  end
+
   def amount_dollars
     amount_cents / 100.0
+  end
+
+  def self.total_paid_cents
+    paid.sum(:amount_cents)
+  end
+
+  def self.total_paid_dollars
+    total_paid_cents / 100.0
   end
 end

@@ -1,0 +1,21 @@
+paid_sale:
+  listing: sold_item
+  buyer: buyer
+  seller: seller
+  amount_cents: 5000
+  currency: USD
+  status: paid
+  paypal_order_id: MOCK-PAID-1
+  paypal_capture_id: MOCK-CAPTURE-1
+  paid_at: <%= 2.days.ago %>
+  tos_accepted_at: <%= 2.days.ago %>
+
+open_checkout:
+  listing: active_wand
+  buyer: buyer
+  seller: seller
+  amount_cents: 4000
+  currency: USD
+  status: open
+  paypal_order_id: MOCK-OPEN-1
+  tos_accepted_at: <%= 1.hour.ago %>

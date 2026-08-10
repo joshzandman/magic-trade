@@ -30,12 +30,10 @@ module Orders
           seller: listing.user,
           amount_cents: listing.price_cents,
           currency: listing.currency,
-          status: "pending_payment",
+          status: "open",
           buyer_notes: @buyer_notes,
           tos_accepted_at: Time.current
         )
-
-        listing.update!(status: "reserved")
       end
 
       paypal = Paypal::CreateOrder.call(order)
@@ -44,7 +42,6 @@ module Orders
       { order: order, approve_url: paypal.approve_url }
     rescue Paypal::Client::Error => e
       order&.update!(status: "cancelled")
-      order&.listing&.update!(status: "active") if order&.listing&.status == "reserved"
       raise Error, "PayPal error: #{e.message}"
     end
   end

@@ -13,7 +13,7 @@ module Orders
       Order.transaction do
         @order.lock!
         return @order if @order.paid?
-        raise "Order is #{@order.status}, cannot mark paid" unless @order.status == "pending_payment"
+        raise "Order is #{@order.status}, cannot mark paid" unless @order.open?
 
         @order.update!(
           status: "paid",
@@ -23,6 +23,13 @@ module Orders
 
         listing = @order.listing.lock!
         listing.update!(status: "sold") unless listing.status == "sold"
+
+        # Close any other open checkouts for this listing
+        Order.open_orders.where(listing_id: listing.id).where.not(id: @order.id).update_all(
+          status: "cancelled",
+          updated_at: Time.current
+        )
+
         @order.seller.increment!(:completed_sales_count)
       end
 

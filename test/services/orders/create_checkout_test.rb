@@ -1,0 +1,63 @@
+require "test_helper"
+
+class Orders::CreateCheckoutTest < ActiveSupport::TestCase
+  setup do
+    @seller = users(:other_seller)
+    @buyer = users(:buyer)
+    @listing = listings(:cheap_silks)
+  end
+
+  test "creates open order and keeps listing active" do
+    result = nil
+    assert_difference "Order.count", 1 do
+      result = Orders::CreateCheckout.call(
+        listing: @listing,
+        buyer: @buyer,
+        buyer_notes: "Ship to me",
+        tos_accepted: true
+      )
+    end
+
+    order = result[:order]
+    assert order.open?
+    assert_equal @buyer, order.buyer
+    assert_equal @seller, order.seller
+    assert_equal @listing.price_cents, order.amount_cents
+    assert_equal "active", @listing.reload.status
+    assert order.paypal_order_id.present?
+    assert result[:approve_url].present?
+  end
+
+  test "rejects own listing" do
+    error = assert_raises Orders::CreateCheckout::Error do
+      Orders::CreateCheckout.call(
+        listing: listings(:active_wand),
+        buyer: users(:seller),
+        tos_accepted: true
+      )
+    end
+    assert_match(/own listing/i, error.message)
+  end
+
+  test "requires tos" do
+    error = assert_raises Orders::CreateCheckout::Error do
+      Orders::CreateCheckout.call(
+        listing: @listing,
+        buyer: @buyer,
+        tos_accepted: false
+      )
+    end
+    assert_match(/terms/i, error.message)
+  end
+
+  test "requires active listing" do
+    error = assert_raises Orders::CreateCheckout::Error do
+      Orders::CreateCheckout.call(
+        listing: listings(:sold_item),
+        buyer: @buyer,
+        tos_accepted: true
+      )
+    end
+    assert_match(/not available/i, error.message)
+  end
+end

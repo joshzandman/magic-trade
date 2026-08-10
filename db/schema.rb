@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_10_070213) do
+ActiveRecord::Schema[8.0].define(version: 2026_08_10_081337) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -106,7 +106,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_10_070213) do
     t.integer "seller_id", null: false
     t.integer "amount_cents", null: false
     t.string "currency", default: "USD", null: false
-    t.string "status", default: "pending_payment", null: false
+    t.string "status", default: "open", null: false
     t.string "paypal_order_id"
     t.string "paypal_capture_id"
     t.text "buyer_notes"

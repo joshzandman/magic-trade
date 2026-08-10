@@ -35,9 +35,19 @@
         <p class="text-xs font-medium uppercase tracking-wider text-gold-300">2 · Get paid</p>
         <p class="mt-1 text-sm text-ink-100">Buyers pay your PayPal directly. We stay out of the money.</p>
       </div>
-      <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-        <p class="text-xs font-medium uppercase tracking-wider text-gold-300">3 · Follow &amp; wishlist</p>
-        <p class="mt-1 text-sm text-ink-100">Save items and get realtime alerts when sellers you follow list gear.</p>
+      <div class="rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-500/20 to-white/5 p-4 backdrop-blur ring-1 ring-gold-300/20">
+        <p class="text-xs font-medium uppercase tracking-wider text-gold-300">Community sales</p>
+        <p class="mt-2 font-display text-3xl font-semibold tracking-tight text-cream-50 sm:text-4xl">
+          $<%= number_with_precision(@total_traded_cents / 100.0, precision: 2, delimiter: ",") %>
+        </p>
+        <p class="mt-1 text-sm text-ink-100">
+          Total paid to sellers
+          <% if @paid_orders_count.positive? %>
+            · <%= pluralize(@paid_orders_count, "sale") %>
+          <% else %>
+            · first sale coming soon
+          <% end %>
+        </p>
       </div>
     </div>
   </div>
