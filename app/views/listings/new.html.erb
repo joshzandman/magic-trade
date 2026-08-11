@@ -8,8 +8,8 @@
 <% unless Current.user.can_sell? %>
   <div class="flash-alert mb-6 max-w-xl">
     You can save drafts now. To publish, add your
-    <%= link_to "PayPal email and accept Terms", edit_profile_path, class: "font-semibold underline" %>
-    in your profile so buyers know where to send payment.
+    <%= link_to "PayPal email in Profile", profile_path, class: "font-semibold underline" %>
+    so buyers know where to send payment.
   </div>
 <% end %>
 

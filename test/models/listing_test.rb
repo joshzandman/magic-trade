@@ -13,8 +13,11 @@ class ListingTest < ActiveSupport::TestCase
 
   test "price bounds" do
     listing = listings(:active_wand)
-    listing.price_cents = 100
+    listing.price_cents = 99
     assert_not listing.valid?
+
+    listing.price_cents = 100
+    assert listing.valid?
 
     listing.price_cents = 600_000
     assert_not listing.valid?

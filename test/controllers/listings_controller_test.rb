@@ -58,6 +58,114 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match "pending-photos", response.body
   end
 
+  test "new form greys publish when seller has no paypal email" do
+    buyer = users(:buyer)
+    assert_not buyer.can_sell?
+    sign_in_as buyer
+
+    get new_listing_url
+    assert_response :success
+    assert_match "Publish listing", response.body
+    assert_match "aria-disabled=\"true\"", response.body
+    assert_match "PayPal email in Profile", response.body
+    # Disabled button, not a submit control for publish
+    assert_select "button[type=button][disabled]", text: /Publish listing/
+  end
+
+  test "new form enables publish when seller can sell" do
+    sign_in_as users(:seller)
+    assert users(:seller).can_sell?
+
+    get new_listing_url
+    assert_response :success
+    assert_select "button[type=submit][name='listing[publish]'][value='1']", text: /Publish listing/
+    assert_no_match "before publishing", response.body
+  end
+
+  test "draft publish enables after paypal is added without re-editing fields" do
+    buyer = users(:buyer)
+    sign_in_as buyer
+
+    draft = buyer.listings.create!(
+      title: "Ready to publish",
+      description: "Has content",
+      condition: "good",
+      currency: "USD",
+      status: "draft",
+      price_cents: 2_500
+    )
+    draft.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg")
+
+    get edit_listing_url(draft)
+    assert_select "button[type=button][disabled]", text: /Publish listing/
+    assert_match "PayPal email in Profile", response.body
+
+    # User adds PayPal via profile (real request path, not a direct model update)
+    patch profile_url, params: {
+      user: { paypal_email: "now-selling@example.com" }
+    }
+    assert_redirected_to profile_url
+    assert_equal "now-selling@example.com", buyer.reload.paypal_email
+    assert buyer.can_sell?
+
+    get edit_listing_url(draft)
+    assert_response :success
+    # Draft + PayPal: Publish is a real submit control (not greyed for dirtiness)
+    assert_select "button[type=submit][name='listing[publish]'][value='1']:not([disabled])", text: /Publish listing/
+    assert_no_match "before publishing", response.body
+    assert_no_match "PayPal email in Profile", response.body
+  end
+
+  test "draft can be published after paypal is added via profile" do
+    buyer = users(:buyer)
+    sign_in_as buyer
+
+    draft = buyer.listings.create!(
+      title: "Publish after paypal",
+      description: "Full details",
+      condition: "good",
+      currency: "USD",
+      status: "draft",
+      price_cents: 3_000
+    )
+    draft.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg")
+
+    # Cannot publish yet
+    patch listing_url(draft), params: {
+      listing: {
+        title: draft.title,
+        description: draft.description,
+        condition: draft.condition,
+        price_dollars: "30.00",
+        publish: "1",
+        tos_accepted: "1"
+      }
+    }
+    assert_response :unprocessable_entity
+    assert_equal "draft", draft.reload.status
+    assert_match(/PayPal email/i, response.body)
+
+    # Add PayPal on profile
+    patch profile_url, params: {
+      user: { paypal_email: "seller-ready@example.com" }
+    }
+    assert_redirected_to profile_url
+
+    # Publish succeeds without changing listing fields
+    patch listing_url(draft), params: {
+      listing: {
+        title: draft.title,
+        description: draft.description,
+        condition: draft.condition,
+        price_dollars: "30.00",
+        publish: "1",
+        tos_accepted: "1"
+      }
+    }
+    assert_redirected_to listing_url(draft)
+    assert_equal "active", draft.reload.status
+  end
+
   # --- create (legacy POST still works) ---
   test "create draft with photo" do
     sign_in_as users(:seller)

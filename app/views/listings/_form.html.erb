@@ -54,8 +54,8 @@
       <%= form.label :price_dollars, "Price (USD)", class: "label" %>
       <%= form.number_field :price_dollars,
             step: "0.01",
-            min: 5,
-            max: 5000,
+            min: Listing::MIN_PRICE_CENTS / 100.0,
+            max: Listing::MAX_PRICE_CENTS / 100.0,
             required: true,
             value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
             placeholder: "",
@@ -96,7 +96,7 @@
           <span class="text-sm text-ink-500" data-pending-photos-target="name">No photos yet</span>
         </div>
       </div>
-      <p class="field-hint">Upload and arrange your photos. They are saved when you save the listing.</p>
+      <p class="field-hint">Upload and arrange your photos.</p>
     <% end %>
 
     <% if listing.errors[:photos].any? %>
@@ -123,14 +123,33 @@
     <p class="field-hint mt-1.5">Required only when the title or description changes<%= listing.persisted? ? "" : " (and when first publishing)" %>.</p>
   </div>
 
-  <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-5">
+  <% can_publish = Current.user&.can_sell? %>
+  <%# Only grey Publish for dirtiness on already-live listings; drafts can always publish once PayPal is set. %>
+  <% gate_publish_on_dirty = listing.persisted? && !listing.draft? %>
+  <div class="flex flex-wrap items-center gap-3 border-t border-ink-100 pt-5">
     <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
-    <%= form.button "Publish listing",
-          name: "listing[publish]",
-          value: "1",
-          class: "btn-primary #{listing.persisted? ? "opacity-50 pointer-events-none cursor-not-allowed" : ""}",
-          data: { form_dirty_target: "publish" },
-          disabled: listing.persisted? %>
+    <% if can_publish %>
+      <%= form.button "Publish listing",
+            name: "listing[publish]",
+            value: "1",
+            class: "btn-primary #{gate_publish_on_dirty ? "opacity-50 pointer-events-none cursor-not-allowed" : ""}",
+            data: { form_dirty_target: "publish" },
+            disabled: gate_publish_on_dirty %>
+    <% else %>
+      <button type="button"
+              class="btn-primary opacity-50 pointer-events-none cursor-not-allowed"
+              disabled
+              aria-disabled="true"
+              title="Add your PayPal email in Profile to publish">
+        Publish listing
+      </button>
+    <% end %>
     <%= link_to "Cancel", listings_path, class: "btn-ghost" %>
   </div>
+  <% unless can_publish %>
+    <p class="mt-3 text-sm text-amber-800">
+      Add your <%= link_to "PayPal email in Profile", profile_path, class: "font-medium underline" %>
+      before publishing so buyers know where to pay. You can still save a draft.
+    </p>
+  <% end %>
 <% end %>

@@ -35,8 +35,10 @@ class User < ApplicationRecord
     role == "admin"
   end
 
+  # Operational requirement to publish: a PayPal payee email.
+  # Seller Terms are accepted on the listing form (and stored on the user when first accepted).
   def can_sell?
-    paypal_email.present? && tos_accepted_at.present?
+    paypal_email.present?
   end
 
   def display_name

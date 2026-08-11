@@ -107,7 +107,7 @@ class ListingsController < ApplicationController
   def assign_status!(listing)
     if publishing?
       unless Current.user.can_sell?
-        listing.errors.add(:base, "Add your PayPal email and accept the Terms in your profile before publishing.")
+        listing.errors.add(:base, "Add your PayPal email in your profile before publishing.")
         return
       end
       if requires_tos_acceptance?(listing) && !tos_accepted?
@@ -125,6 +125,10 @@ class ListingsController < ApplicationController
       if listing.price_cents.blank?
         listing.errors.add(:price_dollars, "can't be blank")
         return
+      end
+      # First successful publish stamps seller Terms on the account.
+      if tos_accepted? && Current.user.tos_accepted_at.blank?
+        Current.user.update_column(:tos_accepted_at, Time.current)
       end
       listing.status = "active"
     elsif listing.new_record?

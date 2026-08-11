@@ -104,8 +104,17 @@
               <div>
                 <%= form.label :paypal_email, "PayPal email", class: "label" %>
                 <%= form.email_field :paypal_email, autocomplete: "email", class: "input font-mono text-sm", data: { inline_edit_target: "focus" } %>
-                <p class="field-hint">Where buyers send payment.</p>
+                <p class="field-hint">Where buyers send payment. Required before you can publish listings.</p>
               </div>
+              <% unless @user.tos_accepted_at %>
+                <label class="flex items-start gap-2 text-xs text-ink-600">
+                  <%= check_box_tag "user[accept_tos]", "1", false, class: "mt-0.5 h-3.5 w-3.5 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
+                  <span>
+                    I accept the <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>
+                    for selling on MagicShire.
+                  </span>
+                </label>
+              <% end %>
               <div class="flex flex-wrap gap-2">
                 <%= form.submit "Save PayPal email", class: "btn-primary !py-1.5 !px-3 text-xs" %>
                 <button type="button" data-action="inline-edit#cancel" class="btn-secondary !py-1.5 !px-3 text-xs cursor-pointer">Cancel</button>

@@ -16,15 +16,20 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Demo Seller", users(:seller).display_name
   end
 
-  test "can_sell requires paypal and tos" do
+  test "can_sell requires paypal email" do
     seller = users(:seller)
     assert seller.can_sell?
 
     seller.paypal_email = nil
     assert_not seller.can_sell?
 
+    # Terms alone are not enough — PayPal payee is required to sell.
     buyer = users(:buyer)
+    assert buyer.tos_accepted_at.present?
     assert_not buyer.can_sell?
+
+    buyer.paypal_email = "buyer-paypal@example.com"
+    assert buyer.can_sell?
   end
 
   test "admin?" do

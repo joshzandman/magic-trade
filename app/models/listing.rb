@@ -15,7 +15,7 @@ class Listing < ApplicationRecord
 
   STATUSES = %w[draft active sold removed].freeze
 
-  MIN_PRICE_CENTS = 500
+  MIN_PRICE_CENTS = 100
   MAX_PRICE_CENTS = 500_000
   MAX_PHOTOS = 3
 
