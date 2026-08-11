@@ -43,7 +43,7 @@
 <% if @order.open? %>
   <div class="card max-w-xl p-5">
     <p class="text-sm text-ink-600 mb-4">Complete payment on PayPal — funds go to <strong><%= @order.seller.paypal_email %></strong>.</p>
-    <% if MagicTrade::Config.paypal_mock? && @order.paypal_order_id.present? %>
+    <% if AppConfig.paypal_mock? && @order.paypal_order_id.present? %>
       <%= link_to "Continue to mock PayPal", mock_paypal_order_path(@order), class: "btn-primary" %>
     <% end %>
   </div>

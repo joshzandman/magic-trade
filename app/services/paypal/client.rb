@@ -15,9 +15,9 @@ module Paypal
     end
 
     def initialize
-      @base_url = MagicTrade::Config.paypal_base_url
-      @client_id = MagicTrade::Config.paypal_client_id
-      @client_secret = MagicTrade::Config.paypal_client_secret
+      @base_url = AppConfig.paypal_base_url
+      @client_id = AppConfig.paypal_client_id
+      @client_secret = AppConfig.paypal_client_secret
     end
 
     def post(path, body: nil, headers: {})

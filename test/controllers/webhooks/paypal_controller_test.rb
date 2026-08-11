@@ -1,0 +1,84 @@
+require "test_helper"
+
+class Webhooks::PaypalControllerTest < ActionDispatch::IntegrationTest
+  test "rejects invalid json" do
+    post webhooks_paypal_url, params: "not-json", headers: { "CONTENT_TYPE" => "application/json" }
+    assert_response :bad_request
+  end
+
+  test "accepts capture completed and marks order paid" do
+    order = orders(:open_checkout)
+    payload = {
+      event_type: "PAYMENT.CAPTURE.COMPLETED",
+      resource: {
+        id: "CAPTURE-WEBHOOK-1",
+        status: "COMPLETED",
+        supplementary_data: {
+          related_ids: { order_id: order.paypal_order_id }
+        }
+      }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+
+    assert_response :ok
+    assert order.reload.paid?
+    assert_equal "CAPTURE-WEBHOOK-1", order.paypal_capture_id
+    assert_equal "sold", order.listing.reload.status
+  end
+
+  test "is idempotent for already paid orders" do
+    order = orders(:paid_sale)
+    payload = {
+      event_type: "PAYMENT.CAPTURE.COMPLETED",
+      resource: {
+        id: order.paypal_capture_id,
+        status: "COMPLETED",
+        supplementary_data: {
+          related_ids: { order_id: order.paypal_order_id }
+        }
+      }
+    }
+
+    assert_no_difference -> { order.seller.reload.completed_sales_count } do
+      post webhooks_paypal_url,
+           params: payload.to_json,
+           headers: { "CONTENT_TYPE" => "application/json" }
+    end
+    assert_response :ok
+  end
+
+  test "unknown order still returns ok" do
+    payload = {
+      event_type: "PAYMENT.CAPTURE.COMPLETED",
+      resource: {
+        id: "CAPTURE-UNKNOWN",
+        status: "COMPLETED",
+        supplementary_data: {
+          related_ids: { order_id: "DOES-NOT-EXIST" }
+        }
+      }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+    assert_response :ok
+  end
+
+  test "denied events return ok without changing order" do
+    order = orders(:open_checkout)
+    payload = {
+      event_type: "PAYMENT.CAPTURE.DENIED",
+      resource: { id: "CAP-DENIED" }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+    assert_response :ok
+    assert order.reload.open?
+  end
+end

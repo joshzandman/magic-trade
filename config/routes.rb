@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   resources :listings do
     resources :orders, only: :create
     resources :wishlist_items, only: :create
+    resources :photos, only: :destroy, controller: "listing_photos"
   end
 
   resources :wishlist_items, only: %i[index destroy]
@@ -43,7 +44,11 @@ Rails.application.routes.draw do
   get "privacy", to: "pages#privacy"
   get "how-it-works", to: "pages#how_it_works", as: :how_it_works
 
+  get "search", to: "searches#index", as: :search
+  get "search/suggest", to: "searches#suggest", as: :search_suggest
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "pages#home"
 end
+

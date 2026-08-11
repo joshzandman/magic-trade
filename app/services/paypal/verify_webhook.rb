@@ -10,10 +10,10 @@ module Paypal
     end
 
     def call
-      return true if MagicTrade::Config.paypal_mock?
-      return true if Rails.env.development? && MagicTrade::Config.paypal_webhook_id.blank?
+      return true if AppConfig.paypal_mock?
+      return true if Rails.env.development? && AppConfig.paypal_webhook_id.blank?
 
-      webhook_id = MagicTrade::Config.paypal_webhook_id
+      webhook_id = AppConfig.paypal_webhook_id
       raise Paypal::Client::Error, "PAYPAL_WEBHOOK_ID is required" if webhook_id.blank?
 
       transmission_id = header("PAYPAL-TRANSMISSION-ID")

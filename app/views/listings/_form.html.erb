@@ -1,4 +1,13 @@
-<%= form_with model: listing, class: "card max-w-xl space-y-5 p-6 sm:p-8" do |form| %>
+<%= form_with model: listing,
+      class: "card max-w-xl space-y-5 p-6 sm:p-8",
+      html: {
+        multipart: true,
+        data: {
+          controller: "form-dirty",
+          form_dirty_track_value: listing.persisted?,
+          action: "photo-manager:updated->form-dirty#photosUpdated photo-manager:order-changed->form-dirty#orderChanged change->form-dirty#sync"
+        }
+      } do |form| %>
   <% if listing.errors.any? %>
     <div class="flash-alert">
       <ul class="list-disc space-y-1 pl-4">
@@ -26,28 +35,79 @@
     </div>
     <div>
       <%= form.label :price_dollars, "Price (USD)", class: "label" %>
-      <%= form.number_field :price_dollars, step: 0.01, min: 5, max: 5000, required: true, value: listing.price_cents ? listing.price_dollars : nil, class: "input", placeholder: "25.00" %>
+      <%= form.number_field :price_dollars,
+            step: "0.01",
+            min: 5,
+            max: 5000,
+            required: true,
+            value: listing.price_cents ? format("%.2f", listing.price_dollars) : nil,
+            class: "input",
+            placeholder: "25.00" %>
       <p class="field-hint">Min $5 · Max $5,000</p>
     </div>
   </div>
 
-  <div>
-    <%= form.label :photos, "Photos", class: "label" %>
-    <%= form.file_field :photos, multiple: true, accept: "image/*", class: "block w-full text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink-800 hover:file:bg-ink-200" %>
+  <div class="space-y-3">
+    <p class="label">Photos <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %> required)</span></p>
+
+    <% if listing.persisted? %>
+      <%= render "listings/photos_panel", listing: listing %>
+    <% else %>
+      <div data-controller="file-upload"
+           data-file-upload-max-value="<%= Listing::MAX_PHOTOS %>"
+           data-file-upload-existing-value="0">
+        <%= form.file_field :photos,
+              multiple: true,
+              accept: "image/*",
+              class: "sr-only",
+              data: { file_upload_target: "input", action: "change->file-upload#changed" },
+              tabindex: -1,
+              aria: { hidden: true },
+              required: true %>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button"
+                  class="btn-secondary !py-2 !px-3.5 cursor-pointer"
+                  data-action="file-upload#open">
+            Choose photos
+          </button>
+          <span class="text-sm text-ink-500" data-file-upload-target="name">No file chosen</span>
+        </div>
+      </div>
+    <% end %>
+
+    <% if listing.errors[:photos].any? %>
+      <p class="text-sm text-red-700"><%= listing.errors[:photos].to_sentence %></p>
+    <% end %>
+    <p class="field-hint">1–<%= Listing::MAX_PHOTOS %> photos. First in order is the cover. Trash removes immediately.</p>
   </div>
 
-  <label class="flex items-start gap-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 text-sm text-ink-700">
-    <%= check_box_tag "listing[tos_accepted]", "1", false, class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
-    <span>
-      I own this item, am selling it as-is, and accept the
-      <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
-      Peer PayPal payments are between me and the buyer; the platform is not liable.
-    </span>
-  </label>
+  <div class="<%= listing.persisted? ? "hidden" : "" %>"
+       data-form-dirty-target="tosSection">
+    <label class="flex items-start gap-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 text-sm text-ink-700">
+      <%= check_box_tag "listing[tos_accepted]",
+            "1",
+            false,
+            class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400",
+            data: { form_dirty_target: "tosCheckbox" },
+            required: !listing.persisted?,
+            disabled: listing.persisted? %>
+      <span>
+        I own this item, am selling it as-is, and accept the
+        <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
+        Peer PayPal payments are between me and the buyer; the platform is not liable.
+      </span>
+    </label>
+    <p class="field-hint mt-1.5">Required only when the title or description changes<%= listing.persisted? ? "" : " (and when first publishing)" %>.</p>
+  </div>
 
   <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-5">
     <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
-    <%= form.button "Publish listing", name: "listing[publish]", value: "1", class: "btn-primary" %>
+    <%= form.button "Publish listing",
+          name: "listing[publish]",
+          value: "1",
+          class: "btn-primary #{listing.persisted? ? "opacity-50 pointer-events-none cursor-not-allowed" : ""}",
+          data: { form_dirty_target: "publish" },
+          disabled: listing.persisted? %>
     <%= link_to "Cancel", listings_path, class: "btn-ghost" %>
   </div>
 <% end %>

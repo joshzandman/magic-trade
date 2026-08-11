@@ -9,6 +9,30 @@ module ActiveSupport
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
+
+    setup :attach_fixture_listing_photos
+
+    def sample_photo_path
+      Rails.root.join("test/fixtures/files/sample.jpg")
+    end
+
+    def sample_photo_upload
+      Rack::Test::UploadedFile.new(sample_photo_path, "image/jpeg")
+    end
+
+    # Fixtures don't include ActiveStorage blobs; attach a default photo so
+    # listings can be updated under the required-photo validation.
+    def attach_fixture_listing_photos
+      Listing.find_each do |listing|
+        next if listing.photos.attached?
+
+        listing.photos.attach(
+          io: File.open(sample_photo_path, "rb"),
+          filename: "sample.jpg",
+          content_type: "image/jpeg"
+        )
+      end
+    end
   end
 end
 
@@ -19,5 +43,12 @@ class ActionDispatch::IntegrationTest
       password: "password123"
     }
     follow_redirect! if response.redirect?
+  end
+
+  def sample_photo_upload
+    Rack::Test::UploadedFile.new(
+      Rails.root.join("test/fixtures/files/sample.jpg"),
+      "image/jpeg"
+    )
   end
 end

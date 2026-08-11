@@ -1,6 +1,6 @@
 # Magic Trade
 
-Peer marketplace where magicians sell **used** gear. Buyers pay sellers on **PayPal** (P2P). The platform never holds sale proceeds and does **not** issue store credit.
+Peer marketplace where magicians sell **used** effects. Buyers pay sellers on **PayPal** (P2P). The platform never holds sale proceeds and does **not** issue store credit.
 
 See [DESIGN.md](./DESIGN.md) for earlier architecture notes (store credit has been removed).
 

@@ -11,7 +11,7 @@ module Paypal
     end
 
     def call
-      if MagicTrade::Config.paypal_mock?
+      if AppConfig.paypal_mock?
         mock_capture
       else
         live_capture

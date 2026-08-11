@@ -11,7 +11,7 @@ module Paypal
     end
 
     def call
-      if MagicTrade::Config.paypal_mock?
+      if AppConfig.paypal_mock?
         mock_create
       else
         live_create
@@ -75,7 +75,7 @@ module Paypal
     end
 
     def url_options
-      uri = URI.parse(MagicTrade::Config.app_host)
+      uri = URI.parse(AppConfig.app_host)
       opts = { host: uri.host, protocol: uri.scheme }
       opts[:port] = uri.port if uri.port && ![80, 443].include?(uri.port)
       opts

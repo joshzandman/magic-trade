@@ -50,7 +50,10 @@
           </nav>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden sm:block">
+            <%= render "shared/header_search" %>
+          </div>
           <% if authenticated? %>
             <div class="relative" data-controller="notifications-menu">
               <%= link_to notifications_path, class: "relative btn-ghost !py-1.5 !px-2.5", aria: { label: "Alerts" } do %>
@@ -69,6 +72,7 @@
 
       <nav class="flex gap-1 overflow-x-auto border-t border-ink-100 px-4 py-2 sm:hidden">
         <%= link_to "Browse", listings_path, class: "nav-link whitespace-nowrap" %>
+        <%= link_to "Search", search_path, class: "nav-link whitespace-nowrap" %>
         <% if authenticated? %>
           <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>
@@ -78,16 +82,24 @@
           <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
         <% end %>
       </nav>
+
+      <div class="border-t border-ink-100 px-4 py-2 sm:hidden">
+        <%= render "shared/header_search" %>
+      </div>
     </header>
 
     <% if notice = flash[:notice] %>
-      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
-        <p class="flash-notice" id="notice" role="status"><%= notice %></p>
+      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6"
+           data-controller="flash"
+           data-flash-timeout-value="4000">
+        <p class="flash-notice transition-opacity duration-300" id="notice" role="status" data-flash-target="message"><%= notice %></p>
       </div>
     <% end %>
     <% if alert = flash[:alert] %>
-      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
-        <p class="flash-alert" id="alert" role="alert"><%= alert %></p>
+      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6"
+           data-controller="flash"
+           data-flash-timeout-value="5000">
+        <p class="flash-alert transition-opacity duration-300" id="alert" role="alert" data-flash-target="message"><%= alert %></p>
       </div>
     <% end %>
 
@@ -105,7 +117,7 @@
         <div class="max-w-md">
           <p class="font-display text-lg font-semibold text-ink-900">Magic Trade</p>
           <p class="mt-2 text-sm leading-relaxed text-ink-500">
-            Peer marketplace for used magic gear. Buyers pay sellers directly on PayPal.
+            Peer marketplace for used magic effects. Buyers pay sellers directly on PayPal.
             The platform never holds sale proceeds.
           </p>
         </div>

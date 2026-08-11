@@ -6,7 +6,10 @@
     <p class="mt-2 text-sm text-ink-500">
       <%= pluralize(@user.completed_sales_count, "completed sale") %>
       · <%= pluralize(@user.followers.count, "follower") %>
-      · <%= pluralize(@user.listings.active.count, "active listing") %>
+      · <%= pluralize(@active_count, "active listing") %>
+      <% if @sold_count.positive? %>
+        · <%= pluralize(@sold_count, "sold") %>
+      <% end %>
     </p>
   </div>
 
@@ -27,11 +30,37 @@
   </p>
 <% end %>
 
-<h2 class="section-title mb-4">Active listings</h2>
+<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h2 class="section-title">Listings</h2>
+    <p class="mt-1 text-sm text-ink-500">
+      <% if @filter == "active" %>
+        Showing available listings only
+      <% else %>
+        Showing available and sold listings
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_with url: user_path(@user), method: :get, class: "flex items-center gap-2" do %>
+    <label for="filter" class="text-sm font-medium text-ink-600 whitespace-nowrap">Filter</label>
+    <select name="filter" id="filter" class="input !w-auto !py-2 min-w-[12rem]" onchange="this.form.requestSubmit()">
+      <option value="all" <%= "selected" if @filter == "all" %>>All (include sold)</option>
+      <option value="active" <%= "selected" if @filter == "active" %>>Hide sold</option>
+    </select>
+  <% end %>
+</div>
+
 <% if @listings.any? %>
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     <%= render partial: "listings/card", collection: @listings, as: :listing %>
   </div>
 <% else %>
-  <div class="card border-dashed p-8 text-center text-sm text-ink-500">No active listings.</div>
+  <div class="card border-dashed p-8 text-center text-sm text-ink-500">
+    <% if @filter == "active" %>
+      No available listings.
+    <% else %>
+      No listings yet.
+    <% end %>
+  </div>
 <% end %>

@@ -24,7 +24,7 @@ module Shopify
     end
 
     def call
-      if MagicTrade::Config.shopify_mock?
+      if AppConfig.shopify_mock?
         mock_create
       else
         live_create
@@ -45,8 +45,8 @@ module Shopify
     end
 
     def live_create
-      domain = MagicTrade::Config.shopify_shop_domain
-      token = MagicTrade::Config.shopify_admin_access_token
+      domain = AppConfig.shopify_shop_domain
+      token = AppConfig.shopify_admin_access_token
       raise Error, "SHOPIFY_SHOP_DOMAIN and SHOPIFY_ADMIN_ACCESS_TOKEN are required" if domain.blank? || token.blank?
 
       note = "Magic Trade order ##{credit.order_id} — credit for #{credit.user.shopify_credit_email}"
@@ -56,7 +56,7 @@ module Shopify
           note: note
         }
       }
-      version = MagicTrade::Config.shopify_api_version
+      version = AppConfig.shopify_api_version
       uri = URI("https://#{domain}/admin/api/#{version}/gift_cards.json")
       http = Net::HTTP.new(uri.host, uri.port)
       http.use_ssl = true

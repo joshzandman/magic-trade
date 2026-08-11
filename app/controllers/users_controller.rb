@@ -3,7 +3,15 @@ class UsersController < ApplicationController
 
   def show
     @user = User.find(params[:id])
-    @listings = @user.listings.active.newest
+    @filter = params[:filter].to_s
+    @filter = "all" unless %w[all active].include?(@filter)
+
+    scope = @user.listings.profile_visible.newest
+    scope = scope.active if @filter == "active"
+    @listings = scope
+
+    @active_count = @user.listings.active.count
+    @sold_count = @user.listings.sold.count
     @follow = Current.user&.active_follows&.find_by(followed: @user)
   end
 end

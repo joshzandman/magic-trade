@@ -102,7 +102,7 @@ Implement **prominent** UX + ToS:
 2. Contract of sale is **solely between buyer and seller**.  
 3. Platform does not guarantee authenticity, condition, delivery, or PayPal outcomes.  
 4. PayPal Buyer/Seller Protection rules apply between them per PayPal’s terms.  
-5. Shopify credit is a **promotional/store credit reward** for completing a verified sale of used gear—not a refund of platform-held funds.  
+5. Shopify credit is a **promotional/store credit reward** for completing a verified sale of used effects—not a refund of platform-held funds.  
 6. Sellers represent they **own** the item and may legally sell it.  
 7. Required checkboxes at list + checkout: accept ToS / as-is / platform not liable.  
 8. Static pages: Terms, Privacy, How it works (with liability framing).

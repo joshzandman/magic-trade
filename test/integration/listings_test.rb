@@ -32,7 +32,8 @@ class ListingsTest < ActionDispatch::IntegrationTest
           description: "Nice item",
           condition: "good",
           price_dollars: "35.00",
-          publish: "0"
+          publish: "0",
+          photos: [ sample_photo_upload ]
         }
       }
     end
@@ -50,13 +51,14 @@ class ListingsTest < ActionDispatch::IntegrationTest
         condition: "good",
         price_dollars: "20.00",
         publish: "1",
-        tos_accepted: "0"
+        tos_accepted: "0",
+        photos: [ sample_photo_upload ]
       }
     }
     assert_response :unprocessable_entity
   end
 
-  test "publish succeeds with tos" do
+  test "publish succeeds with tos and photo" do
     sign_in_as users(:seller)
     post listings_url, params: {
       listing: {
@@ -65,11 +67,14 @@ class ListingsTest < ActionDispatch::IntegrationTest
         condition: "like_new",
         price_dollars: "55.00",
         publish: "1",
-        tos_accepted: "1"
+        tos_accepted: "1",
+        photos: [ sample_photo_upload ]
       }
     }
     listing = Listing.order(:id).last
     assert_equal "active", listing.status
+    assert listing.photos.attached?
     assert_redirected_to listing_url(listing)
   end
 end
+

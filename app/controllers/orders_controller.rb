@@ -43,7 +43,7 @@ class OrdersController < ApplicationController
   end
 
   def mock_paypal
-    unless MagicTrade::Config.paypal_mock?
+    unless AppConfig.paypal_mock?
       head :not_found
       return
     end

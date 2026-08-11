@@ -1,0 +1,31 @@
+<div class="relative"
+     data-controller="search"
+     data-search-url-value="<%= search_suggest_path %>">
+  <%= form_with url: search_path,
+        method: :get,
+        class: "relative",
+        data: { search_target: "form", action: "submit->search#submit" } do %>
+    <label class="sr-only" for="header-search-q">Search</label>
+    <div class="flex items-center">
+      <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-ink-400">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+        </svg>
+      </span>
+      <input id="header-search-q"
+             type="search"
+             name="q"
+             value="<%= params[:q] %>"
+             placeholder="Search"
+             autocomplete="off"
+             class="w-36 rounded-full border border-ink-200 bg-white py-1.5 pl-8 pr-3 text-sm text-ink-900 shadow-sm placeholder:text-ink-400 transition focus:w-52 focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-200 sm:w-44 sm:focus:w-56"
+             data-search-target="input"
+             data-action="input->search#onInput keydown->search#onKeydown focus->search#open" />
+    </div>
+  <% end %>
+
+  <div class="absolute right-0 top-full z-50 mt-2 w-[min(100vw-2rem,22rem)]"
+       data-search-target="panel"
+       role="listbox"
+       aria-label="Search suggestions"></div>
+</div>

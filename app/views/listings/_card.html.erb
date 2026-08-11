@@ -1,6 +1,9 @@
-<%= link_to listing_path(listing), class: "card-hover group block overflow-hidden" do %>
-  <% if listing.photos.attached? %>
-    <%= image_tag listing.photos.first, class: "h-48 w-full object-cover bg-ink-100 transition duration-300 group-hover:scale-[1.02]" %>
+<% sold = listing.sold? %>
+<% card_classes = "card-hover group relative block overflow-hidden #{sold ? "opacity-95" : ""}" %>
+
+<% content = capture do %>
+  <% if listing.cover_photo.present? %>
+    <%= image_tag listing.cover_photo, class: "h-48 w-full object-cover bg-ink-100 transition duration-300 #{sold ? "" : "group-hover:scale-[1.02]"}" %>
   <% else %>
     <div class="flex h-48 w-full items-center justify-center bg-gradient-to-br from-ink-100 via-cream-100 to-gold-100">
       <div class="text-center">
@@ -12,6 +15,10 @@
     </div>
   <% end %>
 
+  <% if sold %>
+    <span class="absolute left-3 top-3 badge-gold shadow-sm">Sold</span>
+  <% end %>
+
   <div class="p-4">
     <div class="mb-2 flex items-center justify-between gap-2">
       <span class="<%= condition_badge_class(listing.condition) %>"><%= listing.condition_label %></span>
@@ -19,7 +26,7 @@
         $<%= number_with_precision(listing.price_dollars, precision: 2) %>
       </span>
     </div>
-    <h3 class="line-clamp-2 font-medium leading-snug text-ink-900 group-hover:text-ink-700">
+    <h3 class="line-clamp-2 font-medium leading-snug text-ink-900 <%= sold ? "" : "group-hover:text-ink-700" %>">
       <%= listing.title %>
     </h3>
     <p class="mt-2 text-xs text-ink-500">
@@ -29,4 +36,14 @@
       <% end %>
     </p>
   </div>
+<% end %>
+
+<% if sold %>
+  <div class="<%= card_classes %>" aria-label="<%= listing.title %> (sold)">
+    <%= content %>
+  </div>
+<% else %>
+  <%= link_to listing_path(listing), class: card_classes do %>
+    <%= content %>
+  <% end %>
 <% end %>

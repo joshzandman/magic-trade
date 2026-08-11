@@ -1,1 +1,32 @@
-# empty — notifications created in tests
+buyer_unread:
+  user: buyer
+  actor: seller
+  kind: new_listing
+  title: Demo Seller listed "Used ebony wand"
+  body: $40.00 · Good
+  url: /listings/1
+  read_at:
+  created_at: <%= 1.hour.ago %>
+  updated_at: <%= 1.hour.ago %>
+
+buyer_read:
+  user: buyer
+  actor: seller
+  kind: new_follower
+  title: Someone followed you
+  body: Nice
+  url: /users/2
+  read_at: <%= 30.minutes.ago %>
+  created_at: <%= 2.hours.ago %>
+  updated_at: <%= 30.minutes.ago %>
+
+admin_unread:
+  user: admin
+  actor: seller
+  kind: new_listing
+  title: New sale listing
+  body: $20.00 · Good
+  url: /listings/2
+  read_at:
+  created_at: <%= 10.minutes.ago %>
+  updated_at: <%= 10.minutes.ago %>
