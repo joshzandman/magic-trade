@@ -53,7 +53,7 @@ module Paypal
           }
         ],
         application_context: {
-          brand_name: "Magic Trade",
+          brand_name: "MagicShire",
           landing_page: "NO_PREFERENCE",
           user_action: "PAY_NOW",
           return_url: return_url,

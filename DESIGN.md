@@ -1,4 +1,4 @@
-# Magic Trade — Design Document
+# MagicShire — Design Document
 
 | Field | Value |
 |-------|--------|
@@ -12,7 +12,7 @@
 
 ## Overview
 
-**Magic Trade** is a peer-to-peer listing site where magicians sell **used** products they own. When a sale completes, the **seller** receives **Shopify gift card / store credit** for [joshzandman.com](https://joshzandman.com) equal to the verified sale price.
+**MagicShire** is a peer-to-peer listing site where magicians sell **used** products they own. When a sale completes, the **seller** receives **Shopify gift card / store credit** for [joshzandman.com](https://joshzandman.com) equal to the verified sale price.
 
 **Critical principle:** Money for the used item moves **buyer → seller** via **PayPal**. Josh Zandman / the platform is **not a party to that payment**, does not hold funds, and is **not liable** for quality, shipping, refunds, or disputes between buyer and seller. The platform provides: listings, matchmaking, PayPal payee routing, and post-sale Shopify credit issuance to the seller.
 
@@ -140,7 +140,7 @@ After verified sale:
 
 1. Call Shopify Admin API: **Gift Card** create  
    - `initial_value` = order total (USD)  
-   - `note` = `Magic Trade order #…`  
+   - `note` = `MagicShire order #…`  
    - customer email = seller’s credit email  
 2. Store `shopify_gift_card_id`, last4, amount, status on `CreditIssuance`.  
 3. Email seller: “Your store credit is ready at joshzandman.com.”

@@ -4,7 +4,7 @@ class OrderMailer < ApplicationMailer
     @seller = order.seller
     mail(
       to: @seller.email_address,
-      subject: "Sold on Magic Trade — order ##{order.id}"
+      subject: "Sold on MagicShire — order ##{order.id}"
     )
   end
 end

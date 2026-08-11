@@ -1,4 +1,4 @@
-<% content_for :title, "Profile — Magic Trade" %>
+<% content_for :title, "Profile — MagicShire" %>
 
 <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
   <div>
@@ -7,45 +7,114 @@
   </div>
   <div class="flex flex-wrap gap-2">
     <%= link_to "Public profile", user_path(@user), class: "btn-secondary" %>
-    <%= link_to "Edit profile", edit_profile_path, class: "btn-secondary" %>
   </div>
 </div>
+
+<% if @user.errors.any? %>
+  <div class="flash-alert mb-6 max-w-2xl">
+    <ul class="list-disc space-y-1 pl-4">
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
 
 <div class="table-shell mb-10 max-w-2xl">
   <table class="data-table">
     <tbody>
-      <tr>
-        <th class="w-48 !text-ink-500">Name</th>
-        <td><%= @user.display_name %></td>
-      </tr>
-      <tr>
-        <th class="!text-ink-500">Email</th>
-        <td><%= @user.email_address %></td>
-      </tr>
-      <tr>
-        <th class="!text-ink-500">PayPal email</th>
-        <td class="flex flex-wrap items-center gap-x-6 gap-y-1">
-          <% if @user.paypal_email.present? %>
-            <span class="font-mono text-sm"><%= @user.paypal_email %></span>
-          <% else %>
-            <span class="text-ink-400">Not set — required to sell</span>
-          <% end %>
-          <%= link_to (@user.paypal_email.present? ? "Change" : "Add"),
-                edit_profile_path,
-                class: "ml-2 pl-2 text-sm font-medium text-gold-700 underline decoration-gold-300 underline-offset-2 hover:text-gold-800" %>
-        </td>
-      </tr>
-      <tr>
-        <th class="!text-ink-500">Terms</th>
+      <%# Name %>
+      <tr data-controller="inline-edit">
+        <th class="w-48 !text-ink-500 align-top">Name</th>
         <td>
-          <% if @user.tos_accepted_at %>
-            <span class="badge-success">Accepted</span>
-            <span class="ml-2 text-ink-500"><%= @user.tos_accepted_at.to_fs(:long) %></span>
-          <% else %>
-            <span class="badge-warn">Not accepted</span>
-          <% end %>
+          <div data-inline-edit-target="display" class="<%= "hidden" if @user.errors[:first_name].any? || @user.errors[:last_name].any? %> flex flex-wrap items-center justify-between gap-3">
+            <span class="font-medium text-ink-900"><%= @user.display_name %></span>
+            <button type="button"
+                    data-action="inline-edit#edit"
+                    class="cursor-pointer text-sm font-medium text-gold-700 underline decoration-gold-300 underline-offset-2 hover:text-gold-800">
+              Edit
+            </button>
+          </div>
+          <div data-inline-edit-target="form" class="<%= "hidden" unless @user.errors[:first_name].any? || @user.errors[:last_name].any? %>">
+            <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-3" do |form| %>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <%= form.label :first_name, "First name", class: "label" %>
+                  <%= form.text_field :first_name, required: true, autocomplete: "given-name", class: "input", data: { inline_edit_target: "focus" } %>
+                </div>
+                <div>
+                  <%= form.label :last_name, "Last name", class: "label" %>
+                  <%= form.text_field :last_name, required: true, autocomplete: "family-name", class: "input" %>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <%= form.submit "Save name", class: "btn-primary !py-1.5 !px-3 text-xs" %>
+                <button type="button" data-action="inline-edit#cancel" class="btn-secondary !py-1.5 !px-3 text-xs cursor-pointer">Cancel</button>
+              </div>
+            <% end %>
+          </div>
         </td>
       </tr>
+
+      <%# Account email %>
+      <tr data-controller="inline-edit">
+        <th class="!text-ink-500 align-top">Email</th>
+        <td>
+          <div data-inline-edit-target="display" class="<%= "hidden" if @user.errors[:email_address].any? %> flex flex-wrap items-center justify-between gap-3">
+            <span class="text-ink-900"><%= @user.email_address %></span>
+            <button type="button"
+                    data-action="inline-edit#edit"
+                    class="cursor-pointer text-sm font-medium text-gold-700 underline decoration-gold-300 underline-offset-2 hover:text-gold-800">
+              Edit
+            </button>
+          </div>
+          <div data-inline-edit-target="form" class="<%= "hidden" unless @user.errors[:email_address].any? %>">
+            <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-3" do |form| %>
+              <div>
+                <%= form.label :email_address, "Account email", class: "label" %>
+                <%= form.email_field :email_address, required: true, autocomplete: "email", class: "input", data: { inline_edit_target: "focus" } %>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <%= form.submit "Save email", class: "btn-primary !py-1.5 !px-3 text-xs" %>
+                <button type="button" data-action="inline-edit#cancel" class="btn-secondary !py-1.5 !px-3 text-xs cursor-pointer">Cancel</button>
+              </div>
+            <% end %>
+          </div>
+        </td>
+      </tr>
+
+      <%# PayPal email %>
+      <tr data-controller="inline-edit">
+        <th class="!text-ink-500 align-top">PayPal email</th>
+        <td>
+          <div data-inline-edit-target="display" class="<%= "hidden" if @user.errors[:paypal_email].any? %> flex flex-wrap items-center justify-between gap-3">
+            <% if @user.paypal_email.present? %>
+              <span class="font-mono text-sm text-ink-900"><%= @user.paypal_email %></span>
+            <% else %>
+              <span class="text-ink-400">Not set — required to sell</span>
+            <% end %>
+            <button type="button"
+                    data-action="inline-edit#edit"
+                    class="cursor-pointer text-sm font-medium text-gold-700 underline decoration-gold-300 underline-offset-2 hover:text-gold-800">
+              <%= @user.paypal_email.present? ? "Edit" : "Add" %>
+            </button>
+          </div>
+          <div data-inline-edit-target="form" class="<%= "hidden" unless @user.errors[:paypal_email].any? %>">
+            <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-3" do |form| %>
+              <div>
+                <%= form.label :paypal_email, "PayPal email", class: "label" %>
+                <%= form.email_field :paypal_email, autocomplete: "email", class: "input font-mono text-sm", data: { inline_edit_target: "focus" } %>
+                <p class="field-hint">Where buyers send payment.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <%= form.submit "Save PayPal email", class: "btn-primary !py-1.5 !px-3 text-xs" %>
+                <button type="button" data-action="inline-edit#cancel" class="btn-secondary !py-1.5 !px-3 text-xs cursor-pointer">Cancel</button>
+              </div>
+            <% end %>
+          </div>
+        </td>
+      </tr>
+
       <tr>
         <th class="!text-ink-500">Completed sales</th>
         <td><%= @user.completed_sales_count %></td>
@@ -53,16 +122,6 @@
       <tr>
         <th class="!text-ink-500">Followers / following</th>
         <td><%= @user.followers.count %> / <%= @user.following.count %></td>
-      </tr>
-      <tr>
-        <th class="!text-ink-500">Can publish</th>
-        <td>
-          <% if @user.can_sell? %>
-            <span class="badge-success">Yes</span>
-          <% else %>
-            <span class="badge-warn">Add PayPal email &amp; accept Terms</span>
-          <% end %>
-        </td>
       </tr>
     </tbody>
   </table>

@@ -49,7 +49,7 @@ module Shopify
       token = AppConfig.shopify_admin_access_token
       raise Error, "SHOPIFY_SHOP_DOMAIN and SHOPIFY_ADMIN_ACCESS_TOKEN are required" if domain.blank? || token.blank?
 
-      note = "Magic Trade order ##{credit.order_id} — credit for #{credit.user.shopify_credit_email}"
+      note = "MagicShire order ##{credit.order_id} — credit for #{credit.user.shopify_credit_email}"
       body = {
         gift_card: {
           initial_value: format("%.2f", credit.amount_dollars),

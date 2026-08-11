@@ -1,4 +1,4 @@
-# Magic Trade
+# MagicShire
 
 Peer marketplace where magicians sell **used** effects. Buyers pay sellers on **PayPal** (P2P). The platform never holds sale proceeds and does **not** issue store credit.
 

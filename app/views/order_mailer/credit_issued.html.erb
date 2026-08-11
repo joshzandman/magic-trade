@@ -1,5 +1,5 @@
 <p>Hi <%= @seller.display_name %>,</p>
-<p>Your Magic Trade sale (order #<%= @order.id %>) was confirmed. Store credit of <strong>$<%= number_with_precision(@credit.amount_dollars, precision: 2) %></strong> is ready for <a href="https://joshzandman.com">joshzandman.com</a>.</p>
+<p>Your MagicShire sale (order #<%= @order.id %>) was confirmed. Store credit of <strong>$<%= number_with_precision(@credit.amount_dollars, precision: 2) %></strong> is ready for <a href="https://joshzandman.com">joshzandman.com</a>.</p>
 <% if @credit.shopify_last_characters.present? %>
   <p>Gift card ending: <%= @credit.shopify_last_characters %></p>
 <% end %>

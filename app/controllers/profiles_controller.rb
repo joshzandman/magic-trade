@@ -4,7 +4,7 @@ class ProfilesController < ApplicationController
   end
 
   def edit
-    @user = Current.user
+    redirect_to profile_path
   end
 
   def update
@@ -16,20 +16,33 @@ class ProfilesController < ApplicationController
     end
 
     if @user.update(attrs)
-      notice = if @user.paypal_email.present?
-        "Profile saved. Buyers will pay your PayPal: #{@user.paypal_email}."
-      else
-        "Profile saved. Add a PayPal email before publishing listings."
-      end
+      notice = field_notice(attrs)
       redirect_to profile_path, notice: notice
     else
-      render :edit, status: :unprocessable_entity
+      flash.now[:alert] = @user.errors.full_messages.to_sentence
+      render :show, status: :unprocessable_entity
     end
   end
 
   private
 
   def profile_params
-    params.require(:user).permit(:first_name, :last_name, :paypal_email)
+    params.require(:user).permit(:first_name, :last_name, :email_address, :paypal_email)
+  end
+
+  def field_notice(attrs)
+    if attrs.key?(:paypal_email)
+      if @user.paypal_email.present?
+        "PayPal email updated. Buyers will pay: #{@user.paypal_email}."
+      else
+        "PayPal email cleared. Add one before publishing listings."
+      end
+    elsif attrs.key?(:email_address)
+      "Account email updated."
+    elsif attrs.key?(:first_name) || attrs.key?(:last_name)
+      "Name updated."
+    else
+      "Profile saved."
+    end
   end
 end

@@ -1,4 +1,4 @@
-<% content_for :title, "#{@listing.title} — Magic Trade" %>
+<% content_for :title, "#{@listing.title} — MagicShire" %>
 
 <div class="mb-6">
   <%= link_to "← Back to browse", listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
@@ -139,11 +139,23 @@
     <div class="mt-6 rounded-2xl border border-gold-200 bg-gold-50/80 p-4 text-sm text-ink-700">
       <p class="font-semibold text-ink-900">How payment works</p>
       <p class="mt-1 leading-relaxed">
-        You pay the seller on PayPal at checkout. Magic Trade does not hold funds and is not liable for payment, shipping, or condition.
+        You pay the seller on PayPal at checkout. MagicShire does not hold funds and is not liable for payment, shipping, or condition.
       </p>
     </div>
 
     <div class="mt-6 flex flex-wrap gap-3">
+      <button type="button"
+              class="btn-secondary"
+              data-controller="clipboard"
+              data-clipboard-text-value="<%= listing_url(@listing) %>"
+              data-action="clipboard#copy"
+              aria-label="Copy product page link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 text-ink-500" aria-hidden="true">
+          <path d="M13 4.5a2.5 2.5 0 11.702 1.737L6.97 9.67a2.52 2.52 0 010 .66l6.732 3.433a2.5 2.5 0 11-.671 1.341l-6.732-3.433a2.5 2.5 0 110-3.342l6.732-3.433A2.5 2.5 0 0113 4.5z" />
+        </svg>
+        <span data-clipboard-target="label">Share</span>
+      </button>
+
       <% if authenticated? && !@listing.owned_by?(Current.user) %>
         <%= button_to "Message seller", listing_conversations_path(@listing), method: :post, class: "btn-secondary" %>
         <% if @wishlist_item %>
@@ -179,7 +191,7 @@
                 <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
                 <span>
                   I accept the <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
-                  I understand I pay the seller on PayPal; Magic Trade is not liable for payment, shipping, or condition.
+                  I understand I pay the seller on PayPal; MagicShire is not liable for payment, shipping, or condition.
                 </span>
               </label>
               <button type="submit" class="btn-primary w-full sm:w-auto">
