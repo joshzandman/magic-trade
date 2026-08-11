@@ -1,0 +1,8 @@
+<% size_class = local_assigns.fetch(:size_class, "h-9 w-9") %>
+<% rounded_class = local_assigns.fetch(:rounded_class, "rounded-xl") %>
+<%= image_tag "/images/logo-hobbit-hole.png",
+      alt: "MagicShire",
+      class: "#{size_class} #{rounded_class} object-cover shadow-sm ring-1 ring-ink-900/15 transition group-hover:ring-gold-400/50 group-hover:shadow-md",
+      width: 72,
+      height: 72,
+      decoding: "async" %>

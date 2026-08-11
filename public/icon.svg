@@ -1,3 +1,28 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MagicShire">
+  <defs>
+    <radialGradient id="door" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#7a5a2e"/>
+      <stop offset="55%" stop-color="#3d6b45"/>
+      <stop offset="100%" stop-color="#2a4a32"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#door)"/>
+  <!-- radial plank suggestion -->
+  <g stroke="#2a3f2e" stroke-width="1.2" opacity="0.55">
+    <line x1="32" y1="32" x2="32" y2="0"/>
+    <line x1="32" y1="32" x2="64" y2="0"/>
+    <line x1="32" y1="32" x2="64" y2="32"/>
+    <line x1="32" y1="32" x2="64" y2="64"/>
+    <line x1="32" y1="32" x2="32" y2="64"/>
+    <line x1="32" y1="32" x2="0" y2="64"/>
+    <line x1="32" y1="32" x2="0" y2="32"/>
+    <line x1="32" y1="32" x2="0" y2="0"/>
+    <line x1="32" y1="32" x2="16" y2="0"/>
+    <line x1="32" y1="32" x2="48" y2="0"/>
+    <line x1="32" y1="32" x2="64" y2="16"/>
+    <line x1="32" y1="32" x2="64" y2="48"/>
+  </g>
+  <circle cx="32" cy="32" r="5" fill="#c9a227"/>
+  <circle cx="32" cy="32" r="3.2" fill="#8a7020"/>
+  <circle cx="33.2" cy="30.8" r="1" fill="#e8d48a" opacity="0.8"/>
 </svg>

@@ -4,12 +4,14 @@
   <div>
     <h1 class="page-title">Alerts</h1>
   </div>
-  <div class="flex flex-wrap items-center gap-2">
-    <%= button_to "Mark all read", mark_all_read_notifications_path, method: :post, class: "btn-secondary" %>
-    <%= button_to "Remove all", destroy_all_notifications_path, method: :delete,
-          class: "btn-danger",
-          form: { data: { turbo_confirm: "Remove all alerts? This can’t be undone." } } %>
-  </div>
+  <% if @notifications.any? %>
+    <div class="flex flex-wrap items-center gap-2">
+      <%= button_to "Mark all read", mark_all_read_notifications_path, method: :post, class: "btn-secondary" %>
+      <%= button_to "Remove all", destroy_all_notifications_path, method: :delete,
+            class: "btn-danger",
+            form: { data: { turbo_confirm: "Remove all alerts? This can’t be undone." } } %>
+    </div>
+  <% end %>
 </div>
 
 <div class="card overflow-hidden max-w-2xl" id="notifications_list">
