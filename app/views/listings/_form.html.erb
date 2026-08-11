@@ -124,12 +124,16 @@
   </div>
 
   <% can_publish = Current.user&.can_sell? %>
-  <%# Only grey Publish for dirtiness on already-live listings; drafts can always publish once PayPal is set. %>
-  <% gate_publish_on_dirty = listing.persisted? && !listing.draft? %>
+  <% already_published = listing.persisted? && !listing.draft? %>
+  <% primary_action_label = already_published ? "Update listing" : "Publish listing" %>
+  <%# Only grey primary action for dirtiness on already-live listings; drafts can always publish once PayPal is set. %>
+  <% gate_publish_on_dirty = already_published %>
   <div class="flex flex-wrap items-center gap-3 border-t border-ink-100 pt-5">
-    <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
+    <% unless already_published %>
+      <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
+    <% end %>
     <% if can_publish %>
-      <%= form.button "Publish listing",
+      <%= form.button primary_action_label,
             name: "listing[publish]",
             value: "1",
             class: "btn-primary #{gate_publish_on_dirty ? "opacity-50 pointer-events-none cursor-not-allowed" : ""}",
@@ -141,10 +145,10 @@
               disabled
               aria-disabled="true"
               title="Add your PayPal email in Profile to publish">
-        Publish listing
+        <%= primary_action_label %>
       </button>
     <% end %>
-    <%= link_to "Cancel", listings_path, class: "btn-ghost" %>
+    <%= link_to "Cancel", listing.persisted? ? listing_path(listing) : listings_path, class: "btn-ghost" %>
   </div>
   <% unless can_publish %>
     <p class="mt-3 text-sm text-amber-800">

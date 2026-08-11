@@ -163,6 +163,12 @@ class ListingsController < ApplicationController
   end
 
   def listing_notice(listing)
-    listing.active? ? "Listing published." : "Draft saved."
+    if listing.draft?
+      "Draft saved."
+    elsif listing.previously_new_record? || listing.saved_change_to_status?
+      "Listing published."
+    else
+      "Listing updated."
+    end
   end
 end

@@ -283,6 +283,24 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "edit form shows update listing for published listing" do
+    sign_in_as users(:seller)
+    get edit_listing_url(listings(:active_wand))
+    assert_response :success
+    assert_match "Update listing", response.body
+    assert_no_match "Publish listing", response.body
+    assert_no_match "Save draft", response.body
+  end
+
+  test "edit form shows publish listing for draft" do
+    sign_in_as users(:seller)
+    get edit_listing_url(listings(:draft_item))
+    assert_response :success
+    assert_match "Publish listing", response.body
+    assert_match "Save draft", response.body
+    assert_no_match "Update listing", response.body
+  end
+
   test "admin can open edit" do
     sign_in_as users(:admin)
     get edit_listing_url(listings(:active_wand))

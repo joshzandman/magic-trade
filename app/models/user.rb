@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :wishlist_items, dependent: :destroy
   has_many :wishlist_listings, through: :wishlist_items, source: :listing
   has_many :notifications, dependent: :destroy
+  has_many :listing_flags, dependent: :destroy
   has_many :conversations_as_buyer, class_name: "Conversation", foreign_key: :buyer_id, inverse_of: :buyer, dependent: :destroy
   has_many :conversations_as_seller, class_name: "Conversation", foreign_key: :seller_id, inverse_of: :seller, dependent: :destroy
   has_many :messages, dependent: :destroy
@@ -17,6 +18,16 @@ class User < ApplicationRecord
   has_many :followers, through: :passive_follows, source: :follower
 
   ROLES = %w[member admin].freeze
+
+  scope :admins, -> { where(role: "admin") }
+
+  # Admins plus the optional ADMIN_NOTIFY_EMAIL account (for in-app moderation alerts).
+  def self.admin_recipients
+    admin_email = AppConfig.admin_notify_email.to_s.strip.downcase
+    scope = admins
+    scope = scope.or(where(email_address: admin_email)) if admin_email.present?
+    scope
+  end
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :paypal_email, with: ->(e) { e.present? ? e.strip.downcase : e }

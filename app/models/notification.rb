@@ -3,7 +3,7 @@ class Notification < ApplicationRecord
   belongs_to :actor, class_name: "User", optional: true
   belongs_to :notifiable, polymorphic: true, optional: true
 
-  KINDS = %w[new_follower new_listing order_paid new_message system].freeze
+  KINDS = %w[new_follower new_listing order_paid new_message listing_flagged system].freeze
 
   validates :kind, inclusion: { in: KINDS }
   validates :title, presence: true

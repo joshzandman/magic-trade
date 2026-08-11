@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_11_202033) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_11_212758) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -65,6 +65,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_202033) do
     t.index ["followed_id"], name: "index_follows_on_followed_id"
     t.index ["follower_id", "followed_id"], name: "index_follows_on_follower_id_and_followed_id", unique: true
     t.index ["follower_id"], name: "index_follows_on_follower_id"
+  end
+
+  create_table "listing_flags", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "listing_id", null: false
+    t.text "note", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["listing_id", "user_id"], name: "index_listing_flags_on_listing_id_and_user_id", unique: true
+    t.index ["listing_id"], name: "index_listing_flags_on_listing_id"
+    t.index ["user_id"], name: "index_listing_flags_on_user_id"
   end
 
   create_table "listings", force: :cascade do |t|
@@ -176,6 +187,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_202033) do
   add_foreign_key "conversations", "users", column: "seller_id"
   add_foreign_key "follows", "users", column: "followed_id"
   add_foreign_key "follows", "users", column: "follower_id"
+  add_foreign_key "listing_flags", "listings"
+  add_foreign_key "listing_flags", "users"
   add_foreign_key "listings", "users"
   add_foreign_key "messages", "conversations"
   add_foreign_key "messages", "users"
