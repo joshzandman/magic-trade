@@ -110,6 +110,21 @@ class Conversation < ApplicationRecord
     col = role_column(user, :last_read_at)
     return unless col
     update_column(col, Time.current)
+    # Viewing the thread clears matching in-app message alerts for this user.
+    clear_message_alerts_for!(user)
+  end
+
+  # Mark unread new_message notifications for this conversation as read.
+  def clear_message_alerts_for!(user)
+    return if user.blank?
+
+    message_ids = messages.limit(500).pluck(:id)
+    return if message_ids.empty?
+
+    user.notifications
+      .unread
+      .where(kind: "new_message", notifiable_type: "Message", notifiable_id: message_ids)
+      .update_all(read_at: Time.current)
   end
 
   def last_message

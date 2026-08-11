@@ -23,6 +23,24 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
     assert note.reload.read_at.present?
   end
 
+  test "mark_read on message alert clears conversation unread badge" do
+    conversation = conversations(:wand_chat)
+    seller = users(:seller)
+    buyer = users(:buyer)
+
+    message = Message.create!(conversation: conversation, user: buyer, body: "Quick question")
+    note = seller.notifications.unread.where(kind: "new_message", notifiable: message).sole
+    assert conversation.unread_for?(seller)
+
+    sign_in_as seller
+    post mark_read_notification_url(note)
+
+    assert_redirected_to conversation_url(conversation)
+    assert note.reload.read_at.present?
+    assert_not conversation.reload.unread_for?(seller)
+    assert_equal 0, seller.notifications.unread.where(kind: "new_message").count
+  end
+
   test "mark_read only allows own notifications" do
     sign_in_as users(:buyer)
     note = notifications(:admin_unread)

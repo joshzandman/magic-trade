@@ -50,6 +50,20 @@ class ConversationTest < ActiveSupport::TestCase
     assert_not conversation.unread_for?(seller)
   end
 
+  test "mark_read_for clears new_message alerts for that conversation" do
+    conversation = conversations(:wand_chat)
+    seller = users(:seller)
+    buyer = users(:buyer)
+
+    Message.create!(conversation: conversation, user: buyer, body: "Ping")
+    assert seller.notifications.unread.where(kind: "new_message").exists?
+
+    conversation.mark_read_for!(seller)
+
+    assert_equal 0, seller.notifications.unread.where(kind: "new_message").count
+    assert_not conversation.unread_for?(seller)
+  end
+
   test "archive is per participant" do
     conversation = conversations(:wand_chat)
     buyer = users(:buyer)

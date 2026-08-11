@@ -14,6 +14,23 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_match listings(:active_wand).title, response.body
   end
 
+  test "show marks conversation read and clears message alerts" do
+    conversation = conversations(:wand_chat)
+    seller = users(:seller)
+    buyer = users(:buyer)
+
+    Message.create!(conversation: conversation, user: buyer, body: "Hello again")
+    assert seller.notifications.unread.where(kind: "new_message").exists?
+    assert conversation.unread_for?(seller)
+
+    sign_in_as seller
+    get conversation_url(conversation)
+    assert_response :success
+
+    assert_not conversation.reload.unread_for?(seller)
+    assert_equal 0, seller.notifications.unread.where(kind: "new_message").count
+  end
+
   test "create starts conversation from listing as buyer" do
     sign_in_as users(:buyer)
     listing = listings(:cheap_silks)

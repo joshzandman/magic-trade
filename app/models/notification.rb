@@ -30,10 +30,33 @@ class Notification < ApplicationRecord
   end
 
   def mark_read!
-    update!(read_at: Time.current) if read_at.nil?
+    return if read?
+
+    update!(read_at: Time.current)
+    # Opening a message alert should also clear the conversation unread badge.
+    sync_conversation_read_state!
   end
 
   private
+
+  def sync_conversation_read_state!
+    return unless kind == "new_message"
+
+    conversation = conversation_for_message_alert
+    return unless conversation&.participant?(user)
+
+    conversation.mark_read_for!(user)
+  end
+
+  def conversation_for_message_alert
+    if notifiable.is_a?(Message)
+      notifiable.conversation
+    elsif url.present?
+      id = url.to_s[ %r{/conversations/(\d+)}, 1 ]
+      Conversation.find_by(id: id) if id
+    end
+  end
+
 
   def broadcast_create
     # Sync broadcasts so toasts/badge update immediately in dev (same process as Cable).

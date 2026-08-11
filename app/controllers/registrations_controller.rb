@@ -21,7 +21,7 @@ class RegistrationsController < ApplicationController
 
   def registration_params
     params.require(:user).permit(
-      :first_name, :last_name, :email_address, :password, :password_confirmation
+      :first_name, :last_name, :email_address, :paypal_email, :password, :password_confirmation
     )
   end
 end

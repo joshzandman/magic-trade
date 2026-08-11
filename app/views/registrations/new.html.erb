@@ -38,6 +38,12 @@
       </div>
 
       <div>
+        <%= form.label :paypal_email, "PayPal email (optional)", class: "label" %>
+        <%= form.email_field :paypal_email, autocomplete: "email", class: "input", placeholder: "you@paypal.com" %>
+        <p class="field-hint">Required later if you sell — where buyers send payment.</p>
+      </div>
+
+      <div>
         <%= form.label :password, class: "label" %>
         <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, class: "input" %>
       </div>

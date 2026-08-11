@@ -16,5 +16,6 @@
       <p class="mt-1 text-xs text-red-600"><%= message.errors[:body].to_sentence %></p>
     <% end %>
   </div>
-  <%= f.submit "Send", class: "btn-primary shrink-0 !px-4 !py-2.5 cursor-pointer" %>
+  <%= f.submit conversation.messages.exists? ? "Reply" : "Send",
+        class: "btn-primary shrink-0 !px-4 !py-2.5 cursor-pointer" %>
 <% end %>

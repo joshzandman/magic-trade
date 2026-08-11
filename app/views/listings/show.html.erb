@@ -136,13 +136,6 @@
       </div>
     <% end %>
 
-    <div class="mt-6 rounded-2xl border border-gold-200 bg-gold-50/80 p-4 text-sm text-ink-700">
-      <p class="font-semibold text-ink-900">How payment works</p>
-      <p class="mt-1 leading-relaxed">
-        You pay the seller on PayPal at checkout. MagicShire does not hold funds and is not liable for payment, shipping, or condition.
-      </p>
-    </div>
-
     <div class="mt-6 flex flex-wrap gap-3">
       <button type="button"
               class="btn-secondary"
@@ -157,12 +150,12 @@
       </button>
 
       <% if authenticated? && !@listing.owned_by?(Current.user) %>
-        <%= button_to "Message seller", listing_conversations_path(@listing), method: :post, class: "btn-secondary" %>
         <% if @wishlist_item %>
           <%= button_to "♥ Saved", wishlist_item_path(@wishlist_item), method: :delete, class: "btn-secondary" %>
         <% else %>
           <%= button_to "♡ Wishlist", listing_wishlist_items_path(@listing), method: :post, class: "btn-secondary" %>
         <% end %>
+        <%= button_to "Message seller", listing_conversations_path(@listing), method: :post, class: "btn-secondary" %>
       <% elsif !authenticated? && @listing.active? %>
         <button type="button"
                 class="btn-secondary cursor-not-allowed opacity-50"
@@ -174,36 +167,29 @@
       <% end %>
     </div>
 
-    <% if @listing.active? && !@listing.owned_by?(Current.user) %>
+    <% if authenticated? && @listing.active? && !@listing.owned_by?(Current.user) %>
       <div class="mt-4">
-        <% if authenticated? %>
-          <% existing_flag = Current.user.listing_flags.find_by(listing: @listing) %>
-          <% if existing_flag %>
-            <p class="text-xs text-ink-500">You flagged this listing. Admins have been notified.</p>
-          <% else %>
-            <details class="rounded-2xl border border-ink-100 bg-ink-50/40 p-4">
-              <summary class="cursor-pointer text-sm font-semibold text-ink-700 hover:text-ink-900">
-                Flag this listing
-              </summary>
-              <p class="mt-2 text-xs text-ink-500">
-                Report spam, scams, or policy issues. Your note is sent to MagicShire admins only.
-              </p>
-              <%= form_with url: listing_flags_path(@listing), scope: :listing_flag, class: "mt-3 space-y-3" do |form| %>
-                <%= form.text_area :note,
-                      rows: 3,
-                      required: true,
-                      maxlength: 2000,
-                      placeholder: "What’s wrong with this listing?",
-                      class: "input text-sm" %>
-                <%= form.submit "Submit flag", class: "btn-secondary !py-2 !px-3.5 text-xs cursor-pointer" %>
-              <% end %>
-            </details>
-          <% end %>
+        <% existing_flag = Current.user.listing_flags.find_by(listing: @listing) %>
+        <% if existing_flag %>
+          <p class="text-xs text-ink-500">You flagged this listing. Admins have been notified.</p>
         <% else %>
-          <p class="text-xs text-ink-500">
-            <%= link_to "Sign in", new_session_path, class: "font-medium text-ink-700 underline decoration-gold-300 underline-offset-2" %>
-            to flag this listing.
-          </p>
+          <details class="rounded-2xl border border-ink-100 bg-ink-50/40 p-4">
+            <summary class="cursor-pointer text-sm font-semibold text-ink-700 hover:text-ink-900">
+              Flag this listing
+            </summary>
+            <p class="mt-2 text-xs text-ink-500">
+              Report spam, scams, or policy issues. Your note is sent to MagicShire admins only.
+            </p>
+            <%= form_with url: listing_flags_path(@listing), scope: :listing_flag, class: "mt-3 space-y-3" do |form| %>
+              <%= form.text_area :note,
+                    rows: 3,
+                    required: true,
+                    maxlength: 2000,
+                    placeholder: "What’s wrong with this listing?",
+                    class: "input text-sm" %>
+              <%= form.submit "Submit flag", class: "btn-secondary !py-2 !px-3.5 text-xs cursor-pointer" %>
+            <% end %>
+          </details>
         <% end %>
       </div>
     <% end %>
@@ -241,7 +227,7 @@
           <% end %>
         <% else %>
           <div class="card space-y-3 p-5">
-            <p class="text-sm text-ink-600">You need a MagicShire account to purchase from sellers.</p>
+            <p class="text-sm text-ink-600">You need a MagicShire account to message or purchase from sellers.</p>
             <%= link_to "Create an Account to purchase", new_registration_path, class: "btn-primary w-full sm:w-auto" %>
             <p class="text-xs text-ink-500">
               Already have an account?
