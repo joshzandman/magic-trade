@@ -4,6 +4,12 @@ class Conversation < ApplicationRecord
   belongs_to :seller, class_name: "User"
   has_many :messages, dependent: :destroy
 
+  # Per-participant columns keyed by role (archive + read state).
+  ROLE_COLUMNS = {
+    buyer: { archived_at: :buyer_archived_at, last_read_at: :buyer_last_read_at },
+    seller: { archived_at: :seller_archived_at, last_read_at: :seller_last_read_at }
+  }.freeze
+
   validates :listing_id, uniqueness: { scope: :buyer_id, message: "already has a conversation with this buyer" }
   validate :buyer_is_not_seller
   validate :seller_matches_listing_owner
@@ -59,42 +65,33 @@ class Conversation < ApplicationRecord
   end
 
   def last_read_at_for(user)
-    case role_for(user)
-    when :buyer then buyer_last_read_at
-    when :seller then seller_last_read_at
-    end
+    col = role_column(user, :last_read_at)
+    col && self[col]
   end
 
   def archived_for?(user)
-    case role_for(user)
-    when :buyer then buyer_archived_at.present?
-    when :seller then seller_archived_at.present?
-    else false
-    end
+    col = role_column(user, :archived_at)
+    col.present? && self[col].present?
   end
 
   def archive_for!(user)
-    case role_for(user)
-    when :buyer
-      update_column(:buyer_archived_at, Time.current) if buyer_archived_at.nil?
-    when :seller
-      update_column(:seller_archived_at, Time.current) if seller_archived_at.nil?
-    end
+    col = role_column(user, :archived_at)
+    return unless col
+    update_column(col, Time.current) if self[col].nil?
   end
 
   def unarchive_for!(user)
-    case role_for(user)
-    when :buyer
-      update_column(:buyer_archived_at, nil) if buyer_archived_at.present?
-    when :seller
-      update_column(:seller_archived_at, nil) if seller_archived_at.present?
-    end
+    col = role_column(user, :archived_at)
+    return unless col
+    update_column(col, nil) if self[col].present?
   end
 
   def unarchive_all_participants!
     updates = {}
-    updates[:buyer_archived_at] = nil if buyer_archived_at.present?
-    updates[:seller_archived_at] = nil if seller_archived_at.present?
+    ROLE_COLUMNS.each_value do |cols|
+      col = cols[:archived_at]
+      updates[col] = nil if self[col].present?
+    end
     update_columns(updates) if updates.any?
   end
 
@@ -105,20 +102,14 @@ class Conversation < ApplicationRecord
   def unread_count_for(user)
     read_at = last_read_at_for(user)
     scope = messages.where.not(user_id: user.id)
-    if read_at.present?
-      scope = scope.where("created_at > ?", read_at)
-    end
+    scope = scope.where("created_at > ?", read_at) if read_at.present?
     scope.count
   end
 
   def mark_read_for!(user)
-    now = Time.current
-    case role_for(user)
-    when :buyer
-      update_column(:buyer_last_read_at, now)
-    when :seller
-      update_column(:seller_last_read_at, now)
-    end
+    col = role_column(user, :last_read_at)
+    return unless col
+    update_column(col, Time.current)
   end
 
   def last_message
@@ -130,6 +121,11 @@ class Conversation < ApplicationRecord
   end
 
   private
+
+  def role_column(user, key)
+    role = role_for(user)
+    ROLE_COLUMNS.dig(role, key)
+  end
 
   def buyer_is_not_seller
     return if buyer_id.blank? || seller_id.blank?

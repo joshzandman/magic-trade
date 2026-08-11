@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_11_015916) do
+ActiveRecord::Schema[8.0].define(version: 2026_08_11_155600) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -55,23 +55,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_015916) do
     t.index ["listing_id", "buyer_id"], name: "index_conversations_on_listing_id_and_buyer_id", unique: true
     t.index ["listing_id"], name: "index_conversations_on_listing_id"
     t.index ["seller_id"], name: "index_conversations_on_seller_id"
-  end
-
-  create_table "credit_issuances", force: :cascade do |t|
-    t.integer "order_id", null: false
-    t.integer "user_id", null: false
-    t.integer "amount_cents", null: false
-    t.string "status", default: "pending", null: false
-    t.string "shopify_gift_card_id"
-    t.string "shopify_last_characters"
-    t.json "shopify_payload"
-    t.datetime "issued_at"
-    t.text "error_message"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["order_id"], name: "index_credit_issuances_on_order_id", unique: true
-    t.index ["status"], name: "index_credit_issuances_on_status"
-    t.index ["user_id"], name: "index_credit_issuances_on_user_id"
   end
 
   create_table "follows", force: :cascade do |t|
@@ -167,7 +150,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_015916) do
     t.string "name"
     t.string "role", default: "member", null: false
     t.string "paypal_email"
-    t.string "shopify_credit_email"
     t.datetime "tos_accepted_at"
     t.integer "completed_sales_count", default: 0, null: false
     t.datetime "created_at", null: false
@@ -192,8 +174,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_015916) do
   add_foreign_key "conversations", "listings"
   add_foreign_key "conversations", "users", column: "buyer_id"
   add_foreign_key "conversations", "users", column: "seller_id"
-  add_foreign_key "credit_issuances", "orders"
-  add_foreign_key "credit_issuances", "users"
   add_foreign_key "follows", "users", column: "followed_id"
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "listings", "users"

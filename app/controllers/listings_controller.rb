@@ -1,7 +1,9 @@
 class ListingsController < ApplicationController
+  include ListingOwnership
+
   allow_unauthenticated_access only: %i[index show]
   before_action :set_listing, only: %i[show edit update destroy]
-  before_action :require_owner!, only: %i[edit update destroy]
+  before_action :require_listing_owner!, only: %i[edit update destroy]
   before_action :require_public_or_privileged!, only: :show
   before_action :block_edit_if_sold!, only: %i[edit update]
 
@@ -24,7 +26,7 @@ class ListingsController < ApplicationController
   def create
     @listing = Current.user.listings.build(listing_attributes)
     assign_status!(@listing)
-    attach_photos!(@listing)
+    @listing.attach_photos_within_limit!(incoming_photos)
 
     if @listing.errors.any?
       render :new, status: :unprocessable_entity
@@ -41,7 +43,7 @@ class ListingsController < ApplicationController
   def update
     @listing.assign_attributes(listing_attributes)
     assign_status!(@listing)
-    attach_photos!(@listing)
+    @listing.attach_photos_within_limit!(incoming_photos)
 
     if @listing.errors.any?
       render :edit, status: :unprocessable_entity
@@ -67,12 +69,6 @@ class ListingsController < ApplicationController
 
   def set_listing
     @listing = Listing.find(params[:id])
-  end
-
-  def require_owner!
-    return if @listing.owned_by?(Current.user) || Current.user&.admin?
-
-    redirect_to listings_path, alert: "Not allowed."
   end
 
   def require_public_or_privileged!
@@ -131,24 +127,6 @@ class ListingsController < ApplicationController
 
   def incoming_photos
     Array(params.dig(:listing, :photos)).reject(&:blank?)
-  end
-
-  def attach_photos!(listing)
-    files = incoming_photos
-    return if files.empty?
-
-    slots = Listing::MAX_PHOTOS - listing.photos.attachments.size
-    if slots <= 0
-      listing.errors.add(:photos, "can have at most #{Listing::MAX_PHOTOS} photos")
-      return
-    end
-
-    if files.size > slots
-      listing.errors.add(:photos, "can have at most #{Listing::MAX_PHOTOS} photos (#{slots} slot#{'s' if slots != 1} left)")
-      files = files.first(slots)
-    end
-
-    listing.photos.attach(files)
   end
 
   def apply_photo_order!(listing)

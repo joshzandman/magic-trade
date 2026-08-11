@@ -1,9 +1,11 @@
 class Listing < ApplicationRecord
+  include Photos
+  include PublishNotifications
+
   belongs_to :user
   has_many :orders, dependent: :restrict_with_exception
   has_many :wishlist_items, dependent: :destroy
   has_many :conversations, dependent: :destroy
-  has_many_attached :photos
 
   CONDITIONS = {
     "like_new" => "Like new",
@@ -27,7 +29,6 @@ class Listing < ApplicationRecord
     less_than_or_equal_to: MAX_PRICE_CENTS
   }
   validates :currency, presence: true
-  validate :photo_count_limits
 
   SORTS = {
     "latest" => "Latest",
@@ -41,10 +42,6 @@ class Listing < ApplicationRecord
   scope :newest, -> { order(created_at: :desc) }
   scope :price_high_to_low, -> { order(price_cents: :desc, created_at: :desc) }
   scope :price_low_to_high, -> { order(price_cents: :asc, created_at: :desc) }
-
-  after_save :track_published_transition
-  after_save :sync_photos_order!
-  after_commit :notify_on_published, on: [ :create, :update ]
 
   def self.sorted_by(key)
     case key.to_s
@@ -74,7 +71,6 @@ class Listing < ApplicationRecord
       )
       .distinct
   end
-
 
   def price_dollars
     price_cents / 100.0
@@ -128,127 +124,5 @@ class Listing < ApplicationRecord
     raise "Listing cannot be removed" unless removable?
 
     update_column(:status, "removed")
-  end
-
-  def ordered_photo_attachments
-    attachments = photos.attachments.to_a
-    return attachments if photos_order.blank?
-
-    order = Array(photos_order).map(&:to_i)
-    attachments.sort_by { |attachment| order.index(attachment.id) || 1_000 }
-  end
-
-  def ordered_photos
-    ordered_photo_attachments.map(&:blob)
-  end
-
-  def cover_photo
-    ordered_photo_attachments.first
-  end
-
-  def photo_slots_remaining
-    [ MAX_PHOTOS - photos.attachments.size, 0 ].max
-  end
-
-  def apply_photo_order!(ordered_ids)
-    ids = Array(ordered_ids).map(&:to_i)
-    existing = photos.attachments.pluck(:id)
-    cleaned = ids.select { |id| existing.include?(id) }
-    cleaned.concat(existing - cleaned)
-    update_column(:photos_order, cleaned)
-  end
-
-  def remove_photos_by_ids!(ids)
-    ids = Array(ids).map(&:to_i).reject(&:zero?)
-    return if ids.empty?
-
-    remaining = photos.attachments.where.not(id: ids).count
-    if remaining < 1
-      errors.add(:photos, "must keep at least one photo")
-      return false
-    end
-
-    photos.attachments.where(id: ids).find_each(&:purge)
-    if photos_order.present?
-      update_column(:photos_order, Array(photos_order).map(&:to_i) - ids)
-    end
-    true
-  end
-
-  private
-
-  def photo_count_limits
-    count = photos.attachments.size
-    errors.add(:photos, "must include at least one photo") if count < 1
-    errors.add(:photos, "can have at most #{MAX_PHOTOS} photos") if count > MAX_PHOTOS
-  end
-
-  def sync_photos_order!
-    return unless photos.attached?
-
-    existing_ids = photos.attachments.pluck(:id)
-    order = Array(photos_order).map(&:to_i) & existing_ids
-    missing = existing_ids - order
-    new_order = order + missing
-    return if new_order == Array(photos_order).map(&:to_i)
-
-    update_column(:photos_order, new_order)
-  end
-
-  def track_published_transition
-    @just_published = saved_change_to_status? &&
-                      status == "active" &&
-                      status_before_last_save != "active"
-  end
-
-  def notify_on_published
-    return unless @just_published
-
-    path = Rails.application.routes.url_helpers.listing_path(self)
-    body = "$#{format("%.2f", price_dollars)} · #{condition_label}"
-    notice_title = "#{user.display_name} listed “#{self.title}”"
-
-    notified_ids = Set.new
-
-    user.followers.find_each do |follower|
-      Notification.notify!(
-        user: follower,
-        actor: user,
-        kind: "new_listing",
-        title: notice_title,
-        body: body,
-        url: path,
-        notifiable: self
-      )
-      notified_ids << follower.id
-    end
-
-    notify_admins_in_app!(title: notice_title, body: body, url: path, skip_user_ids: notified_ids)
-  ensure
-    @just_published = false
-  end
-
-  def notify_admins_in_app!(title:, body:, url:, skip_user_ids: [])
-    admin_email = AppConfig.admin_notify_email.to_s.strip.downcase
-
-    recipients = User.where(role: "admin")
-    if admin_email.present?
-      recipients = recipients.or(User.where(email_address: admin_email))
-    end
-
-    recipients.find_each do |admin|
-      next if admin.id == user_id
-      next if skip_user_ids.include?(admin.id)
-
-      Notification.notify!(
-        user: admin,
-        actor: user,
-        kind: "new_listing",
-        title: title,
-        body: body,
-        url: url,
-        notifiable: self
-      )
-    end
   end
 end

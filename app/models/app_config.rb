@@ -31,26 +31,6 @@ module AppConfig
     ENV["PAYPAL_WEBHOOK_ID"]
   end
 
-  def shopify_mode
-    ENV.fetch("SHOPIFY_MODE", "mock")
-  end
-
-  def shopify_mock?
-    shopify_mode == "mock"
-  end
-
-  def shopify_shop_domain
-    ENV["SHOPIFY_SHOP_DOMAIN"]
-  end
-
-  def shopify_admin_access_token
-    ENV["SHOPIFY_ADMIN_ACCESS_TOKEN"]
-  end
-
-  def shopify_api_version
-    ENV.fetch("SHOPIFY_API_VERSION", "2024-10")
-  end
-
   # In-app alerts for new listings go to this account
   def admin_notify_email
     ENV.fetch("ADMIN_NOTIFY_EMAIL", "joshzandman@gmail.com")

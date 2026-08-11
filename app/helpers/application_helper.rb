@@ -10,7 +10,7 @@ module ApplicationHelper
 
   def status_badge_class(status)
     case status.to_s
-    when "active", "paid", "issued" then "badge-success"
+    when "active", "paid" then "badge-success"
     when "open", "draft" then "badge-warn"
     when "sold" then "badge-gold"
     when "failed", "cancelled", "disputed", "removed" then "badge-muted"
@@ -18,11 +18,7 @@ module ApplicationHelper
     end
   end
 
-  def money(cents_or_dollars, currency: "USD")
-    if cents_or_dollars.is_a?(Integer) && cents_or_dollars > 1000
-      # treat large ints carefully — prefer explicit dollars in callers
-    end
-    amount = cents_or_dollars.is_a?(Numeric) ? cents_or_dollars : 0
-    "$#{number_with_precision(amount, precision: 2)}"
+  def money(amount, precision: 2)
+    "$#{number_with_precision(amount.to_f, precision: precision)}"
   end
 end
