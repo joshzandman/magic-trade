@@ -77,4 +77,3 @@ class ListingsTest < ActionDispatch::IntegrationTest
     assert_redirected_to listing_url(listing)
   end
 end
-

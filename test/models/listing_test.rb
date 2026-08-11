@@ -181,5 +181,3 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal ids.reverse, listing.reload.ordered_photo_attachments.map(&:id)
   end
 end
-
-

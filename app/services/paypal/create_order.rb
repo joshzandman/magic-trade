@@ -77,7 +77,7 @@ module Paypal
     def url_options
       uri = URI.parse(AppConfig.app_host)
       opts = { host: uri.host, protocol: uri.scheme }
-      opts[:port] = uri.port if uri.port && ![80, 443].include?(uri.port)
+      opts[:port] = uri.port if uri.port && ![ 80, 443 ].include?(uri.port)
       opts
     end
   end

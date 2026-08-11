@@ -43,10 +43,7 @@ class OrdersController < ApplicationController
   end
 
   def mock_paypal
-    unless AppConfig.paypal_mock?
-      head :not_found
-      return
-    end
+    head :not_found unless AppConfig.paypal_mock?
   end
 
   private
