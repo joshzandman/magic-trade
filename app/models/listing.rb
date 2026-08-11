@@ -55,6 +55,19 @@ class Listing < ApplicationRecord
     end
   end
 
+  # Abandoned "Sell" shells: draft, blank title, no photos, no description.
+  def self.purge_empty_drafts_for!(user)
+    return if user.blank?
+
+    user.listings.where(status: "draft").find_each do |listing|
+      next if listing.title.present?
+      next if listing.description.present?
+      next if listing.photos.attached?
+
+      listing.destroy
+    end
+  end
+
   # Case-insensitive search across title, description, and seller name.
   def self.search(query)
     q = query.to_s.strip

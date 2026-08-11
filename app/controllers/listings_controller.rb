@@ -19,21 +19,19 @@ class ListingsController < ApplicationController
     end
   end
 
-  # Start a draft shell so photos can upload/arrange before the seller saves details.
+  # In-memory form only — nothing is written until Save draft / Publish.
   def new
+    # Clean up abandoned blank shells from the previous draft-on-GET workflow.
+    Listing.purge_empty_drafts_for!(Current.user)
+
     @listing = Current.user.listings.new(
-      title: "",
       condition: "good",
       currency: "USD",
-      status: "draft",
-      price_cents: nil
+      status: "draft"
     )
-    @listing.save!(validate: false)
-    redirect_to edit_listing_path(@listing)
   end
 
   def create
-    # Legacy path: prefer /listings/new → draft edit + immediate photo upload.
     @listing = Current.user.listings.build(listing_attributes)
     @listing.status = "draft"
     # Attach first so publish checks can see photos on the in-memory record.

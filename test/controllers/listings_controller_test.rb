@@ -48,19 +48,14 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
-  test "new creates a draft shell and opens edit" do
+  test "new is available when signed in without creating a record" do
     sign_in_as users(:seller)
-    assert_difference "Listing.count", 1 do
+    assert_no_difference "Listing.count" do
       get new_listing_url
     end
-    listing = Listing.order(:id).last
-    assert_equal "draft", listing.status
-    assert_equal users(:seller).id, listing.user_id
-    assert_not listing.photos.attached?
-    assert_redirected_to edit_listing_url(listing)
-    follow_redirect!
     assert_response :success
     assert_match "Choose photos", response.body
+    assert_match "pending-photos", response.body
   end
 
   # --- create (legacy POST still works) ---
