@@ -10,26 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_11_195213) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_11_202033) do
   create_table "active_storage_attachments", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "record_type", null: false
-    t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
   create_table "active_storage_blobs", force: :cascade do |t|
-    t.string "key", null: false
-    t.string "filename", null: false
-    t.string "content_type"
-    t.text "metadata"
-    t.string "service_name", null: false
     t.bigint "byte_size", null: false
     t.string "checksum"
+    t.string "content_type"
     t.datetime "created_at", null: false
+    t.string "filename", null: false
+    t.string "key", null: false
+    t.text "metadata"
+    t.string "service_name", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -40,16 +40,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_195213) do
   end
 
   create_table "conversations", force: :cascade do |t|
-    t.integer "listing_id", null: false
-    t.integer "buyer_id", null: false
-    t.integer "seller_id", null: false
-    t.datetime "last_message_at"
-    t.datetime "buyer_last_read_at"
-    t.datetime "seller_last_read_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.datetime "buyer_archived_at"
+    t.integer "buyer_id", null: false
+    t.datetime "buyer_last_read_at"
+    t.datetime "created_at", null: false
+    t.datetime "last_message_at"
+    t.integer "listing_id", null: false
     t.datetime "seller_archived_at"
+    t.integer "seller_id", null: false
+    t.datetime "seller_last_read_at"
+    t.datetime "updated_at", null: false
     t.index ["buyer_id"], name: "index_conversations_on_buyer_id"
     t.index ["last_message_at"], name: "index_conversations_on_last_message_at"
     t.index ["listing_id", "buyer_id"], name: "index_conversations_on_listing_id_and_buyer_id", unique: true
@@ -58,9 +58,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_195213) do
   end
 
   create_table "follows", force: :cascade do |t|
-    t.integer "follower_id", null: false
-    t.integer "followed_id", null: false
     t.datetime "created_at", null: false
+    t.integer "followed_id", null: false
+    t.integer "follower_id", null: false
     t.datetime "updated_at", null: false
     t.index ["followed_id"], name: "index_follows_on_followed_id"
     t.index ["follower_id", "followed_id"], name: "index_follows_on_follower_id_and_followed_id", unique: true
@@ -68,44 +68,44 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_195213) do
   end
 
   create_table "listings", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "title", null: false
-    t.text "description"
     t.string "condition", default: "good", null: false
-    t.integer "price_cents"
-    t.string "currency", default: "USD", null: false
-    t.string "status", default: "draft", null: false
-    t.string "product_url"
     t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.string "currency", default: "USD", null: false
+    t.text "description"
     t.json "photos_order", default: [], null: false
+    t.integer "price_cents"
+    t.string "product_url"
+    t.string "status", default: "draft", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
     t.index ["status"], name: "index_listings_on_status"
     t.index ["user_id"], name: "index_listings_on_user_id"
   end
 
   create_table "messages", force: :cascade do |t|
-    t.integer "conversation_id", null: false
-    t.integer "user_id", null: false
     t.text "body", null: false
+    t.integer "conversation_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
     t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
     t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
   create_table "notifications", force: :cascade do |t|
-    t.integer "user_id", null: false
     t.integer "actor_id"
-    t.string "kind", null: false
-    t.string "title", null: false
     t.text "body"
-    t.string "url"
-    t.string "notifiable_type"
-    t.bigint "notifiable_id"
-    t.datetime "read_at"
     t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.bigint "notifiable_id"
+    t.string "notifiable_type"
+    t.datetime "read_at"
+    t.string "title", null: false
     t.datetime "updated_at", null: false
+    t.string "url"
+    t.integer "user_id", null: false
     t.index ["actor_id"], name: "index_notifications_on_actor_id"
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable_type_and_notifiable_id"
     t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
@@ -114,19 +114,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_195213) do
   end
 
   create_table "orders", force: :cascade do |t|
-    t.integer "listing_id", null: false
-    t.integer "buyer_id", null: false
-    t.integer "seller_id", null: false
     t.integer "amount_cents", null: false
-    t.string "currency", default: "USD", null: false
-    t.string "status", default: "open", null: false
-    t.string "paypal_order_id"
-    t.string "paypal_capture_id"
+    t.integer "buyer_id", null: false
     t.text "buyer_notes"
-    t.text "shipping_notes"
-    t.datetime "paid_at"
-    t.datetime "tos_accepted_at"
     t.datetime "created_at", null: false
+    t.string "currency", default: "USD", null: false
+    t.integer "listing_id", null: false
+    t.datetime "paid_at"
+    t.string "paypal_capture_id"
+    t.string "paypal_order_id"
+    t.integer "seller_id", null: false
+    t.text "shipping_notes"
+    t.string "status", default: "open", null: false
+    t.datetime "tos_accepted_at"
     t.datetime "updated_at", null: false
     t.index ["buyer_id"], name: "index_orders_on_buyer_id"
     t.index ["listing_id"], name: "index_orders_on_listing_id"
@@ -136,34 +136,34 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_195213) do
   end
 
   create_table "sessions", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "ip_address"
-    t.string "user_agent"
     t.datetime "created_at", null: false
+    t.string "ip_address"
     t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.integer "user_id", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "email_address", null: false
-    t.string "password_digest", null: false
-    t.string "name"
-    t.string "role", default: "member", null: false
-    t.string "paypal_email"
-    t.datetime "tos_accepted_at"
     t.integer "completed_sales_count", default: 0, null: false
     t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.string "email_address", null: false
     t.string "first_name"
     t.string "last_name"
+    t.string "name"
+    t.string "password_digest", null: false
+    t.string "paypal_email"
+    t.string "role", default: "member", null: false
+    t.datetime "tos_accepted_at"
+    t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
   create_table "wishlist_items", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.integer "listing_id", null: false
     t.datetime "created_at", null: false
+    t.integer "listing_id", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
     t.index ["listing_id"], name: "index_wishlist_items_on_listing_id"
     t.index ["user_id", "listing_id"], name: "index_wishlist_items_on_user_id_and_listing_id", unique: true
     t.index ["user_id"], name: "index_wishlist_items_on_user_id"
