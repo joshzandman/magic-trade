@@ -19,18 +19,31 @@ class ListingsController < ApplicationController
     end
   end
 
+  # Start a draft shell so photos can upload/arrange before the seller saves details.
   def new
-    @listing = Current.user.listings.build(condition: "good", currency: "USD", status: "draft")
+    @listing = Current.user.listings.new(
+      title: "",
+      condition: "good",
+      currency: "USD",
+      status: "draft",
+      price_cents: nil
+    )
+    @listing.save!(validate: false)
+    redirect_to edit_listing_path(@listing)
   end
 
   def create
+    # Legacy path: prefer /listings/new → draft edit + immediate photo upload.
     @listing = Current.user.listings.build(listing_attributes)
-    assign_status!(@listing)
+    @listing.status = "draft"
+    # Attach first so publish checks can see photos on the in-memory record.
     @listing.attach_photos_within_limit!(incoming_photos)
+    assign_status!(@listing)
 
     if @listing.errors.any?
       render :new, status: :unprocessable_entity
     elsif @listing.save
+      apply_photo_order!(@listing)
       redirect_to @listing, notice: listing_notice(@listing)
     else
       render :new, status: :unprocessable_entity
@@ -43,7 +56,6 @@ class ListingsController < ApplicationController
   def update
     @listing.assign_attributes(listing_attributes)
     assign_status!(@listing)
-    @listing.attach_photos_within_limit!(incoming_photos)
 
     if @listing.errors.any?
       render :edit, status: :unprocessable_entity
@@ -102,6 +114,18 @@ class ListingsController < ApplicationController
       end
       if requires_tos_acceptance?(listing) && !tos_accepted?
         listing.errors.add(:base, "You must accept the seller terms to publish.")
+        return
+      end
+      if listing.photos.attachments.empty?
+        listing.errors.add(:photos, "must include at least one photo")
+        return
+      end
+      if listing.title.blank?
+        listing.errors.add(:title, "can't be blank")
+        return
+      end
+      if listing.price_cents.blank?
+        listing.errors.add(:price_dollars, "can't be blank")
         return
       end
       listing.status = "active"

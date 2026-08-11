@@ -40,7 +40,7 @@ module Listing::Photos
     return if ids.empty?
 
     remaining = photos.attachments.where.not(id: ids).count
-    if remaining < 1
+    if remaining < 1 && !draft?
       errors.add(:photos, "must keep at least one photo")
       return false
     end
@@ -54,14 +54,15 @@ module Listing::Photos
 
   # Attach uploaded files without exceeding MAX_PHOTOS. Adds validation errors
   # when over capacity; still attaches up to the remaining slots when possible.
+  # Returns true when any files were attached and persisted.
   def attach_photos_within_limit!(files)
     files = Array(files).reject(&:blank?)
-    return if files.empty?
+    return false if files.empty?
 
     slots = photo_slots_remaining
     if slots <= 0
       errors.add(:photos, "can have at most #{Listing::MAX_PHOTOS} photos")
-      return
+      return false
     end
 
     if files.size > slots
@@ -72,14 +73,31 @@ module Listing::Photos
       files = files.first(slots)
     end
 
+    before = photos.attachments.count
+    # ActiveStorage may save the parent record; draft validations must allow incomplete shells.
     photos.attach(files)
+
+    # Only reload persisted records (new listings in #create are not saved yet).
+    if persisted?
+      reload
+      unless photos.attachments.count > before
+        errors.add(:photos, "could not be uploaded — try again")
+        return false
+      end
+    end
+
+    true
   end
 
   private
 
   def photo_count_limits
     count = photos.attachments.size
-    errors.add(:photos, "must include at least one photo") if count < 1
+    # Drafts may be empty while the seller uploads and arranges photos.
+    # Published / sold / removed rows always need at least one photo on record.
+    if count < 1 && !draft?
+      errors.add(:photos, "must include at least one photo")
+    end
     errors.add(:photos, "can have at most #{Listing::MAX_PHOTOS} photos") if count > Listing::MAX_PHOTOS
   end
 

@@ -48,13 +48,22 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
-  test "new is available when signed in" do
+  test "new creates a draft shell and opens edit" do
     sign_in_as users(:seller)
-    get new_listing_url
+    assert_difference "Listing.count", 1 do
+      get new_listing_url
+    end
+    listing = Listing.order(:id).last
+    assert_equal "draft", listing.status
+    assert_equal users(:seller).id, listing.user_id
+    assert_not listing.photos.attached?
+    assert_redirected_to edit_listing_url(listing)
+    follow_redirect!
     assert_response :success
+    assert_match "Choose photos", response.body
   end
 
-  # --- create ---
+  # --- create (legacy POST still works) ---
   test "create draft with photo" do
     sign_in_as users(:seller)
     assert_difference "Listing.count", 1 do
@@ -75,20 +84,22 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to listing_url(listing)
   end
 
-  test "create without photo fails" do
+  test "create draft without photo is allowed" do
     sign_in_as users(:seller)
-    assert_no_difference "Listing.count" do
+    assert_difference "Listing.count", 1 do
       post listings_url, params: {
         listing: {
-          title: "No photo",
+          title: "No photo yet",
           condition: "good",
           price_dollars: "30.00",
           publish: "0"
         }
       }
     end
-    assert_response :unprocessable_entity
-    assert_match(/photo/i, response.body)
+    listing = Listing.order(:id).last
+    assert_equal "draft", listing.status
+    assert_not listing.photos.attached?
+    assert_redirected_to listing_url(listing)
   end
 
   test "create published notifies admin in-app" do
@@ -120,6 +131,23 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     note = admin.notifications.where(kind: "new_listing").order(:id).last
     assert_match "Brand new effect for sale", note.title
     assert_equal listing_path(listing), note.url
+  end
+
+  test "create publish without photo fails" do
+    sign_in_as users(:seller)
+    assert_no_difference "Listing.count" do
+      post listings_url, params: {
+        listing: {
+          title: "No photo publish",
+          condition: "good",
+          price_dollars: "20.00",
+          publish: "1",
+          tos_accepted: "1"
+        }
+      }
+    end
+    assert_response :unprocessable_entity
+    assert_match(/photo/i, response.body)
   end
 
   test "create publish without tos fails" do

@@ -1,7 +1,23 @@
+<% listing_form_id = listing.persisted? ? dom_id(listing, :form) : "new_listing_form" %>
+<% photos_upload_form_id = listing.persisted? ? dom_id(listing, :photos_upload) : nil %>
+
+<%# Standalone photo upload form (must NOT nest inside the listing form). %>
+<% if listing.persisted? %>
+  <%= form_with url: listing_photos_path(listing),
+        multipart: true,
+        html: {
+          id: photos_upload_form_id,
+          class: "hidden",
+          data: { turbo: true },
+          aria: { hidden: true }
+        } do %>
+  <% end %>
+<% end %>
+
 <%= form_with model: listing,
       class: "card max-w-xl space-y-5 p-6 sm:p-8",
       html: {
-        multipart: true,
+        id: listing_form_id,
         data: {
           controller: "form-dirty",
           form_dirty_track_value: listing.persisted?,
@@ -40,17 +56,18 @@
             min: 5,
             max: 5000,
             required: true,
-            value: listing.price_cents ? format("%.2f", listing.price_dollars) : nil,
+            value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
+            placeholder: "",
             class: "input" %>
-      <p class="field-hint">Min $5 · Max $5,000</p>
     </div>
   </div>
 
   <div class="space-y-3">
-    <p class="label">Photos <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %> required)</span></p>
+    <p class="label">Photos <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %>; upload before publishing)</span></p>
 
     <% if listing.persisted? %>
       <%= render "listings/photos_panel", listing: listing %>
+      <p class="field-hint">Upload and arrange your photos.</p>
     <% else %>
       <div data-controller="file-upload"
            data-file-upload-max-value="<%= Listing::MAX_PHOTOS %>"
@@ -61,11 +78,11 @@
               class: "sr-only",
               data: { file_upload_target: "input", action: "change->file-upload#changed" },
               tabindex: -1,
-              aria: { hidden: true },
-              required: true %>
+              aria: { hidden: true } %>
         <div class="flex flex-wrap items-center gap-3">
           <button type="button"
                   class="btn-secondary !py-2 !px-3.5 cursor-pointer"
+                  data-file-upload-target="button"
                   data-action="file-upload#open">
             Choose photos
           </button>
@@ -77,7 +94,6 @@
     <% if listing.errors[:photos].any? %>
       <p class="text-sm text-red-700"><%= listing.errors[:photos].to_sentence %></p>
     <% end %>
-    <p class="field-hint">1–<%= Listing::MAX_PHOTOS %> photos. First in order is the cover. Trash removes immediately.</p>
   </div>
 
   <div class="<%= listing.persisted? ? "hidden" : "" %>"

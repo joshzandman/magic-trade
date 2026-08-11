@@ -1,49 +1,68 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Reorder existing photos. Immediate delete is handled via Turbo button_to.
-// Arrow buttons are shown only when that move is possible.
+// Reorder existing photos via drag-and-drop. Immediate delete is handled via Turbo.
 export default class extends Controller {
   static targets = ["item", "list"]
 
-  moveUp(event) {
-    const item = event.currentTarget.closest("[data-photo-manager-target='item']")
-    const prev = item?.previousElementSibling
-    if (item && prev) {
-      item.parentNode.insertBefore(item, prev)
-      this.refreshChrome()
-      this.dispatch("order-changed", { bubbles: true })
-    }
-  }
-
-  moveDown(event) {
-    const item = event.currentTarget.closest("[data-photo-manager-target='item']")
-    const next = item?.nextElementSibling
-    if (item && next) {
-      item.parentNode.insertBefore(next, item)
-      this.refreshChrome()
-      this.dispatch("order-changed", { bubbles: true })
-    }
-  }
-
   connect() {
-    this.refreshChrome()
+    this.draggedItem = null
+    this.refreshLabels()
     // After turbo-stream replace (photo delete), re-baseline dirty form photo state.
     this.dispatch("updated", { bubbles: true })
   }
 
-  refreshChrome() {
-    this.refreshArrows()
+  dragStart(event) {
+    const item = event.currentTarget.closest("[data-photo-manager-target='item']")
+    if (!item || this.itemTargets.length < 2) {
+      event.preventDefault()
+      return
+    }
+
+    this.draggedItem = item
+    item.classList.add("opacity-50", "scale-[0.98]")
+    event.dataTransfer.effectAllowed = "move"
+    event.dataTransfer.setData("text/plain", item.id || "photo")
+
+    // Improve drag ghost a bit when dragging from the handle.
+    if (event.dataTransfer.setDragImage) {
+      event.dataTransfer.setDragImage(item, 24, 24)
+    }
+  }
+
+  dragOver(event) {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "move"
+
+    const item = event.currentTarget.closest("[data-photo-manager-target='item']")
+    if (!this.draggedItem || !item || item === this.draggedItem) return
+
+    const rect = item.getBoundingClientRect()
+    const midY = rect.top + rect.height / 2
+    if (event.clientY < midY) {
+      item.before(this.draggedItem)
+    } else {
+      item.after(this.draggedItem)
+    }
+
     this.refreshLabels()
   }
 
-  refreshArrows() {
-    const items = this.itemTargets
-    items.forEach((item, index) => {
-      const up = item.querySelector("[data-photo-manager-role='up']")
-      const down = item.querySelector("[data-photo-manager-role='down']")
-      if (up) up.classList.toggle("hidden", index === 0)
-      if (down) down.classList.toggle("hidden", index === items.length - 1)
-    })
+  drop(event) {
+    event.preventDefault()
+  }
+
+  dragEnd() {
+    if (this.draggedItem) {
+      this.draggedItem.classList.remove("opacity-50", "scale-[0.98]")
+    }
+    this.draggedItem = null
+    this.refreshLabels()
+    this.dispatch("order-changed", { bubbles: true })
+  }
+
+  // Prevent drag from starting on delete / other interactive controls.
+  ignoreDrag(event) {
+    event.preventDefault()
   }
 
   refreshLabels() {

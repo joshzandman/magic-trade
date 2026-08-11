@@ -1,4 +1,5 @@
 <% error ||= nil %>
+<% upload_form_id = dom_id(listing, :photos_upload) %>
 <div id="listing_photos_panel" class="space-y-3">
   <% if error.present? %>
     <p class="text-sm text-red-700"><%= error %></p>
@@ -6,36 +7,49 @@
 
   <% if listing.photos.attached? %>
     <div class="space-y-3" data-controller="photo-manager">
-      <p class="text-xs text-ink-500">Arrange with arrows. Trash removes immediately (keep at least one).</p>
+      <% if listing.photos.attachments.size > 1 %>
+        <p class="text-xs text-ink-500">Drag photos to reorder. First is the cover. Changes apply when you save the listing. Trash removes immediately.</p>
+      <% else %>
+        <p class="text-xs text-ink-500">Trash removes immediately. Add more photos to reorder; first is the cover.</p>
+      <% end %>
       <div class="space-y-3" data-photo-manager-target="list">
         <% attachments = listing.ordered_photo_attachments %>
         <% attachments.each_with_index do |attachment, index| %>
-          <div class="flex items-center gap-3 rounded-xl border border-ink-100 bg-ink-50/40 p-2"
+          <div class="flex items-center gap-3 rounded-xl border border-ink-100 bg-ink-50/40 p-2 transition"
                data-photo-manager-target="item"
+               data-action="dragover->photo-manager#dragOver drop->photo-manager#drop"
                id="listing_photo_<%= attachment.id %>">
             <%= hidden_field_tag "listing[photos_order][]", attachment.id %>
-            <%= image_tag attachment, class: "h-16 w-16 shrink-0 rounded-lg object-cover bg-ink-100" %>
+
+            <% if attachments.size > 1 %>
+              <div role="button"
+                   tabindex="0"
+                   class="inline-flex h-9 w-7 shrink-0 cursor-grab items-center justify-center rounded-md border border-ink-200 bg-white text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 active:cursor-grabbing"
+                   draggable="true"
+                   data-action="dragstart->photo-manager#dragStart dragend->photo-manager#dragEnd"
+                   title="Drag to reorder"
+                   aria-label="Drag to reorder photo <%= index + 1 %>">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 pointer-events-none" aria-hidden="true">
+                  <path d="M7 4a1 1 0 11-2 0 1 1 0 012 0zM7 10a1 1 0 11-2 0 1 1 0 012 0zM7 16a1 1 0 11-2 0 1 1 0 012 0zM15 4a1 1 0 11-2 0 1 1 0 012 0zM15 10a1 1 0 11-2 0 1 1 0 012 0zM15 16a1 1 0 11-2 0 1 1 0 012 0z" />
+                </svg>
+              </div>
+            <% end %>
+
+            <%= image_tag attachment,
+                  class: "h-16 w-16 shrink-0 rounded-lg object-cover bg-ink-100 pointer-events-none" %>
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium text-ink-800" data-photo-label="title">Photo <%= index + 1 %></p>
               <p class="text-xs text-ink-500" data-photo-label="subtitle"><%= index.zero? ? "Cover image" : "Gallery" %></p>
             </div>
-            <% if attachments.size > 1 %>
-              <div class="flex h-14 w-9 shrink-0 flex-col items-center justify-center gap-1">
-                <button type="button"
-                        class="rounded-md border border-ink-200 bg-white px-2 py-0.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 cursor-pointer <%= "hidden" if index.zero? %>"
-                        data-action="photo-manager#moveUp"
-                        data-photo-manager-role="up"
-                        title="Move up">↑</button>
-                <button type="button"
-                        class="rounded-md border border-ink-200 bg-white px-2 py-0.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 cursor-pointer <%= "hidden" if index == attachments.size - 1 %>"
-                        data-action="photo-manager#moveDown"
-                        data-photo-manager-role="down"
-                        title="Move down">↓</button>
-              </div>
-            <% end %>
-            <% if attachments.size > 1 %>
+
+            <% can_delete = attachments.size > 1 || listing.draft? %>
+            <% if can_delete %>
               <%= link_to listing_photo_path(listing, attachment),
-                    data: { turbo_method: :delete },
+                    data: {
+                      turbo_method: :delete,
+                      action: "dragstart->photo-manager#ignoreDrag"
+                    },
+                    draggable: false,
                     class: "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:bg-red-50",
                     title: "Remove photo",
                     aria: { label: "Remove photo" } do %>
@@ -61,20 +75,25 @@
   <% remaining = listing.photo_slots_remaining %>
   <div data-controller="file-upload"
        data-file-upload-max-value="<%= Listing::MAX_PHOTOS %>"
-       data-file-upload-existing-value="<%= listing.photos.attachments.size %>">
-    <%= file_field_tag "listing[photos][]",
-          multiple: true,
-          accept: "image/*",
-          class: "sr-only",
-          id: "listing_photos_input",
-          data: { file_upload_target: "input", action: "change->file-upload#changed" },
-          tabindex: -1,
-          aria: { hidden: true },
-          required: !listing.photos.attached? %>
+       data-file-upload-existing-value="<%= listing.photos.attachments.size %>"
+       data-file-upload-form-id-value="<%= upload_form_id %>">
+    <%# form= associates this input with the external upload form (avoids nested forms) %>
+    <input type="file"
+           name="photos[]"
+           accept="image/*"
+           multiple
+           form="<%= upload_form_id %>"
+           class="sr-only"
+           id="<%= dom_id(listing, :photos_input) %>"
+           data-file-upload-target="input"
+           data-action="change->file-upload#changed"
+           tabindex="-1"
+           aria-hidden="true" />
     <div class="flex flex-wrap items-center gap-3">
       <% if remaining.positive? %>
         <button type="button"
                 class="btn-secondary !py-2 !px-3.5 cursor-pointer"
+                data-file-upload-target="button"
                 data-action="file-upload#open">
           <%= listing.photos.attached? ? "Add photos" : "Choose photos" %>
         </button>
@@ -83,12 +102,12 @@
       <% end %>
       <span class="text-sm text-ink-500" data-file-upload-target="name">
         <% if listing.photos.attached? %>
-          <%= pluralize(listing.photos.count, "photo") %> on file
+          <%= pluralize(listing.photos.count, "photo") %> uploaded
           <% if remaining.positive? %>
             · up to <%= remaining %> more
           <% end %>
         <% else %>
-          No file chosen
+          No photos yet — upload to preview and arrange
         <% end %>
       </span>
     </div>

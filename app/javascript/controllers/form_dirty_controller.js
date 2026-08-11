@@ -2,18 +2,19 @@ import { Controller } from "@hotwired/stimulus"
 
 // Greys out Publish when the edit form is unchanged.
 // Shows ToS only when title/description change (or on new listings).
-// Immediate photo deletes re-baseline photo fields so they don't count as dirty.
+// Immediate photo upload/delete marks the form dirty so Publish stays usable.
 export default class extends Controller {
   static targets = ["publish", "tosSection", "tosCheckbox"]
   static values = { track: { type: Boolean, default: false } }
 
   connect() {
+    this.photosDirty = false
+
     if (this.trackValue) {
       this.baselineFields = this.fieldSignature()
       this.baselineTitle = this.titleValue()
       this.baselineDescription = this.descriptionValue()
       this.baselineOrder = this.photosOrderSignature()
-      this.baselineFiles = this.filesSignature()
     }
 
     this.onChange = () => this.sync()
@@ -28,15 +29,15 @@ export default class extends Controller {
     this.element.removeEventListener("change", this.onChange)
   }
 
-  // Fired after turbo replaces the photos panel (immediate delete).
+  // Fired after turbo replaces the photos panel (immediate upload/delete).
   photosUpdated() {
     if (!this.trackValue) return
+    this.photosDirty = true
     this.baselineOrder = this.photosOrderSignature()
-    this.baselineFiles = this.filesSignature()
     this.sync()
   }
 
-  // Fired when arrows rearrange photos (order is only saved on form submit).
+  // Fired when drag-and-drop rearranges photos (order is only saved on form submit).
   orderChanged() {
     this.sync()
   }
@@ -68,9 +69,9 @@ export default class extends Controller {
     if (!this.hasPublishTarget || !this.trackValue) return
 
     const dirty =
+      this.photosDirty ||
       this.fieldSignature() !== this.baselineFields ||
-      this.photosOrderSignature() !== this.baselineOrder ||
-      this.filesSignature() !== this.baselineFiles
+      this.photosOrderSignature() !== this.baselineOrder
 
     this.publishTarget.disabled = !dirty
     this.publishTarget.classList.toggle("opacity-50", !dirty)
@@ -106,13 +107,5 @@ export default class extends Controller {
     return Array.from(this.element.querySelectorAll('input[name="listing[photos_order][]"]'))
       .map((input) => input.value)
       .join(",")
-  }
-
-  filesSignature() {
-    const input = this.element.querySelector('input[type="file"][name="listing[photos][]"], input[type="file"][name="listing[photos]"]')
-    if (!input?.files?.length) return ""
-    return Array.from(input.files)
-      .map((file) => `${file.name}:${file.size}:${file.lastModified}`)
-      .join("|")
   }
 }

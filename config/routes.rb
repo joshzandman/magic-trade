@@ -12,7 +12,7 @@ Rails.application.routes.draw do
   resources :listings do
     resources :orders, only: :create
     resources :wishlist_items, only: :create
-    resources :photos, only: :destroy, controller: "listing_photos"
+    resources :photos, only: %i[create destroy], controller: "listing_photos"
     resources :conversations, only: :create
   end
 

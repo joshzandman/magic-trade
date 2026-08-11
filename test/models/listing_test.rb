@@ -123,14 +123,26 @@ class ListingTest < ActiveSupport::TestCase
     end
   end
 
-  test "requires at least one photo" do
+  test "draft allows zero photos" do
+    listing = Listing.new(
+      user: users(:seller),
+      title: "No photo yet",
+      condition: "good",
+      price_cents: 2_000,
+      currency: "USD",
+      status: "draft"
+    )
+    assert listing.valid?
+  end
+
+  test "active requires at least one photo" do
     listing = Listing.new(
       user: users(:seller),
       title: "No photo",
       condition: "good",
       price_cents: 2_000,
       currency: "USD",
-      status: "draft"
+      status: "active"
     )
     assert_not listing.valid?
     assert_includes listing.errors[:photos], "must include at least one photo"

@@ -1,8 +1,12 @@
-<% content_for :title, "Edit listing — MagicShire" %>
+<% content_for :title, (@listing.title.presence || "New listing") + " — MagicShire" %>
 
 <div class="mb-6 max-w-xl">
-  <h1 class="page-title">Edit listing</h1>
-  <p class="mt-2 text-sm text-ink-500"><%= @listing.title %></p>
+  <h1 class="page-title"><%= @listing.title.present? ? "Edit listing" : "New listing" %></h1>
+  <% if @listing.title.present? %>
+    <p class="mt-2 text-sm text-ink-500"><%= @listing.title %></p>
+  <% else %>
+    <p class="mt-2 text-sm text-ink-500">Upload and arrange photos, then fill in details and save.</p>
+  <% end %>
 </div>
 
 <%= render "form", listing: @listing %>

@@ -19,7 +19,10 @@ class Listing < ApplicationRecord
   MAX_PRICE_CENTS = 500_000
   MAX_PHOTOS = 3
 
-  validates :title, presence: true, length: { maximum: 120 }
+  # Draft shells may start with a blank title/price so photos can upload first.
+  # Publishing / non-draft rows still require a real title and price.
+  validates :title, length: { maximum: 120 }, allow_blank: true
+  validates :title, presence: true, unless: :draft?
   validates :description, length: { maximum: 5_000 }, allow_blank: true
   validates :condition, inclusion: { in: CONDITIONS.keys }
   validates :status, inclusion: { in: STATUSES }
@@ -27,7 +30,8 @@ class Listing < ApplicationRecord
     only_integer: true,
     greater_than_or_equal_to: MIN_PRICE_CENTS,
     less_than_or_equal_to: MAX_PRICE_CENTS
-  }
+  }, allow_nil: true
+  validates :price_cents, presence: true, unless: :draft?
   validates :currency, presence: true
 
   SORTS = {
@@ -73,10 +77,17 @@ class Listing < ApplicationRecord
   end
 
   def price_dollars
+    return if price_cents.nil?
+
     price_cents / 100.0
   end
 
   def price_dollars=(value)
+    if value.blank?
+      self.price_cents = nil
+      return
+    end
+
     self.price_cents = (BigDecimal(value.to_s) * 100).round
   rescue ArgumentError, TypeError
     self.price_cents = nil
@@ -84,6 +95,10 @@ class Listing < ApplicationRecord
 
   def condition_label
     CONDITIONS[condition] || condition.to_s.humanize
+  end
+
+  def draft?
+    status == "draft"
   end
 
   def active?
