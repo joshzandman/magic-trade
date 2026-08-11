@@ -1,8 +1,16 @@
 class ConversationsController < ApplicationController
-  before_action :set_conversation, only: :show
+  before_action :set_conversation, only: %i[show archive unarchive]
 
   def index
-    @conversations = Current.user.conversations.includes(:listing, :buyer, :seller, :messages)
+    @archived_view = false
+    @conversations = Current.user.active_conversations.includes(:listing, :buyer, :seller, :messages)
+    @archived_count = Current.user.archived_conversations.count
+  end
+
+  def archived
+    @archived_view = true
+    @conversations = Current.user.archived_conversations.includes(:listing, :buyer, :seller, :messages)
+    render :index
   end
 
   def show
@@ -28,6 +36,16 @@ class ConversationsController < ApplicationController
     redirect_to conversation
   rescue ActiveRecord::RecordInvalid => e
     redirect_to listing_path(listing), alert: e.record.errors.full_messages.to_sentence.presence || "Couldn’t start conversation."
+  end
+
+  def archive
+    @conversation.archive_for!(Current.user)
+    redirect_to conversations_path, notice: "Conversation archived."
+  end
+
+  def unarchive
+    @conversation.unarchive_for!(Current.user)
+    redirect_to conversation_path(@conversation), notice: "Conversation restored to inbox."
   end
 
   private

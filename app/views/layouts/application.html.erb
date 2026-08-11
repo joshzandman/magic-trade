@@ -41,16 +41,6 @@
           <nav class="hidden items-center gap-1 sm:flex">
             <%= link_to "Browse", listings_path, class: "nav-link" %>
             <% if authenticated? %>
-              <%= link_to "Sell", new_listing_path, class: "nav-link" %>
-              <%= link_to conversations_path, class: "nav-link inline-flex items-center gap-1.5" do %>
-                Messages
-                <% unread_chats = Current.user.unread_conversations_count %>
-                <% if unread_chats.positive? %>
-                  <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
-                <% end %>
-              <% end %>
-              <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
-              <%= link_to "Profile", profile_path, class: "nav-link" %>
               <% if Current.user.admin? %>
                 <%= link_to "Admin", admin_root_path, class: "nav-link" %>
               <% end %>
@@ -65,14 +55,64 @@
             <%= render "shared/header_search" %>
           </div>
           <% if authenticated? %>
-            <div class="relative" data-controller="notifications-menu">
+            <div class="relative">
               <%= link_to notifications_path, class: "relative btn-ghost !py-1.5 !px-2.5", aria: { label: "Alerts" } do %>
                 <span class="text-base leading-none">🔔</span>
                 <%= render "notifications/badge", count: Current.user.unread_notifications_count %>
               <% end %>
             </div>
-            <span class="hidden text-sm text-ink-500 md:inline"><%= Current.user.display_name %></span>
-            <%= button_to "Sign out", session_path, method: :delete, class: "btn-ghost !py-1.5 !px-3" %>
+
+            <% unread_chats = Current.user.unread_conversations_count %>
+            <div class="relative"
+                 data-controller="dropdown"
+                 data-action="click@window->dropdown#hideOnOutside keydown@window->dropdown#hideOnEscape">
+              <button type="button"
+                      data-dropdown-target="button"
+                      data-action="dropdown#toggle"
+                      class="btn-ghost inline-flex items-center gap-1.5 !py-1.5 !px-3"
+                      aria-haspopup="menu"
+                      aria-expanded="false">
+                <span>My Account</span>
+                <% if unread_chats.positive? %>
+                  <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
+                <% end %>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 text-ink-400" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+
+              <div data-dropdown-target="menu"
+                   class="absolute right-0 z-50 mt-2 hidden w-52 origin-top-right overflow-hidden rounded-xl border border-ink-200 bg-white py-1 shadow-lg ring-1 ring-ink-900/5"
+                   role="menu"
+                   aria-label="My Account">
+                <%= link_to "Profile", profile_path,
+                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } %>
+                <%= link_to conversations_path,
+                      class: "flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } do %>
+                  <span>Messages</span>
+                  <% if unread_chats.positive? %>
+                    <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
+                  <% end %>
+                <% end %>
+                <%= link_to "Sell", new_listing_path,
+                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } %>
+                <%= link_to "Wishlist", wishlist_items_path,
+                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } %>
+                <div class="my-1 border-t border-ink-100" role="separator"></div>
+                <%= button_to "Sign out", session_path, method: :delete,
+                      form: { class: "w-full", data: { action: "dropdown#hide" } },
+                      class: "block w-full cursor-pointer px-4 py-2.5 text-left text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem" %>
+              </div>
+            </div>
           <% else %>
             <%= link_to "Sign in", new_session_path, class: "btn-ghost !py-1.5 !px-3" %>
             <%= link_to "Sign up", new_registration_path, class: "btn-primary !py-1.5 !px-3.5" %>
@@ -84,11 +124,10 @@
         <%= link_to "Browse", listings_path, class: "nav-link whitespace-nowrap" %>
         <%= link_to "Search", search_path, class: "nav-link whitespace-nowrap" %>
         <% if authenticated? %>
-          <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
-          <%= link_to "Messages", conversations_path, class: "nav-link whitespace-nowrap" %>
-          <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
-          <%= link_to "Profile", profile_path, class: "nav-link whitespace-nowrap" %>
+          <% if Current.user.admin? %>
+            <%= link_to "Admin", admin_root_path, class: "nav-link whitespace-nowrap" %>
+          <% end %>
         <% else %>
           <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
         <% end %>

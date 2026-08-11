@@ -46,4 +46,47 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal 0, users(:buyer).notifications.unread.count
   end
+
+  test "destroy removes own notification" do
+    sign_in_as users(:buyer)
+    note = notifications(:buyer_unread)
+
+    assert_difference -> { users(:buyer).notifications.count }, -1 do
+      delete notification_url(note)
+    end
+
+    assert_redirected_to notifications_url
+    assert_not Notification.exists?(note.id)
+  end
+
+  test "destroy turbo stream removes item" do
+    sign_in_as users(:buyer)
+    note = notifications(:buyer_unread)
+
+    delete notification_url(note), as: :turbo_stream
+    assert_response :success
+    assert_not Notification.exists?(note.id)
+  end
+
+  test "destroy cannot remove another users notification" do
+    sign_in_as users(:buyer)
+    note = notifications(:admin_unread)
+
+    assert_no_difference "Notification.count" do
+      delete notification_url(note)
+    end
+
+    assert_response :not_found
+  end
+
+  test "destroy_all clears all alerts for current user" do
+    sign_in_as users(:buyer)
+    admin_count = users(:admin).notifications.count
+    assert users(:buyer).notifications.exists?
+
+    delete destroy_all_notifications_url
+    assert_redirected_to notifications_url
+    assert_equal 0, users(:buyer).notifications.count
+    assert_equal admin_count, users(:admin).notifications.count
+  end
 end

@@ -11,6 +11,18 @@ class Conversation < ApplicationRecord
   scope :for_user, ->(user) {
     where("buyer_id = :id OR seller_id = :id", id: user.id)
   }
+  scope :active_for, ->(user) {
+    for_user(user).where(
+      "(buyer_id = :id AND buyer_archived_at IS NULL) OR (seller_id = :id AND seller_archived_at IS NULL)",
+      id: user.id
+    )
+  }
+  scope :archived_for, ->(user) {
+    for_user(user).where(
+      "(buyer_id = :id AND buyer_archived_at IS NOT NULL) OR (seller_id = :id AND seller_archived_at IS NOT NULL)",
+      id: user.id
+    )
+  }
   scope :recent_first, -> {
     order(Arel.sql("CASE WHEN last_message_at IS NULL THEN 1 ELSE 0 END, last_message_at DESC, updated_at DESC"))
   }
@@ -20,9 +32,12 @@ class Conversation < ApplicationRecord
     raise ArgumentError, "buyer required" if buyer.blank?
     raise ArgumentError, "cannot message your own listing" if listing.user_id == buyer.id
 
-    find_or_create_by!(listing: listing, buyer: buyer) do |conversation|
-      conversation.seller = listing.user
+    conversation = find_or_create_by!(listing: listing, buyer: buyer) do |record|
+      record.seller = listing.user
     end
+    # Re-opening from a listing should unarchive for the buyer.
+    conversation.unarchive_for!(buyer) if conversation.archived_for?(buyer)
+    conversation
   end
 
   def participant?(user)
@@ -48,6 +63,39 @@ class Conversation < ApplicationRecord
     when :buyer then buyer_last_read_at
     when :seller then seller_last_read_at
     end
+  end
+
+  def archived_for?(user)
+    case role_for(user)
+    when :buyer then buyer_archived_at.present?
+    when :seller then seller_archived_at.present?
+    else false
+    end
+  end
+
+  def archive_for!(user)
+    case role_for(user)
+    when :buyer
+      update_column(:buyer_archived_at, Time.current) if buyer_archived_at.nil?
+    when :seller
+      update_column(:seller_archived_at, Time.current) if seller_archived_at.nil?
+    end
+  end
+
+  def unarchive_for!(user)
+    case role_for(user)
+    when :buyer
+      update_column(:buyer_archived_at, nil) if buyer_archived_at.present?
+    when :seller
+      update_column(:seller_archived_at, nil) if seller_archived_at.present?
+    end
+  end
+
+  def unarchive_all_participants!
+    updates = {}
+    updates[:buyer_archived_at] = nil if buyer_archived_at.present?
+    updates[:seller_archived_at] = nil if seller_archived_at.present?
+    update_columns(updates) if updates.any?
   end
 
   def unread_for?(user)

@@ -175,17 +175,6 @@
             <div class="card p-5 text-sm text-ink-600">This seller hasn’t added a PayPal email yet. Purchase is unavailable.</div>
           <% else %>
             <%= form_with url: listing_orders_path(@listing), method: :post, class: "card space-y-4 p-5" do %>
-              <div class="rounded-xl bg-ink-50 p-3 text-sm">
-                <p class="font-medium text-ink-800">PayPal payee</p>
-                <p class="mt-1 font-mono text-xs text-ink-700"><%= @listing.user.paypal_email %></p>
-                <p class="mt-2 text-xs text-ink-500">
-                  Item: <%= @listing.title %> · $<%= number_with_precision(@listing.price_dollars, precision: 2) %> <%= @listing.currency %>
-                </p>
-              </div>
-              <div>
-                <label class="label" for="buyer_notes">Note to seller</label>
-                <textarea name="buyer_notes" id="buyer_notes" rows="3" class="input" placeholder="Shipping address, meetup, questions…"></textarea>
-              </div>
               <label class="flex items-start gap-3 text-sm text-ink-700">
                 <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
                 <span>

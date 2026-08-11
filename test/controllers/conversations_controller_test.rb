@@ -72,4 +72,41 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_not conversation.reload.unread_for?(users(:seller))
   end
+
+  test "archive hides conversation from inbox" do
+    sign_in_as users(:buyer)
+    conversation = conversations(:wand_chat)
+
+    post archive_conversation_url(conversation)
+    assert_redirected_to conversations_url
+    assert conversation.reload.archived_for?(users(:buyer))
+
+    get conversations_url
+    assert_response :success
+    assert_no_match listings(:active_wand).title, response.body
+  end
+
+  test "archived index lists archived conversations" do
+    sign_in_as users(:buyer)
+    conversation = conversations(:wand_chat)
+    conversation.archive_for!(users(:buyer))
+
+    get archived_conversations_url
+    assert_response :success
+    assert_match "Archived messages", response.body
+    assert_match listings(:active_wand).title, response.body
+  end
+
+  test "unarchive restores conversation to inbox" do
+    sign_in_as users(:buyer)
+    conversation = conversations(:wand_chat)
+    conversation.archive_for!(users(:buyer))
+
+    post unarchive_conversation_url(conversation)
+    assert_redirected_to conversation_url(conversation)
+    assert_not conversation.reload.archived_for?(users(:buyer))
+
+    get conversations_url
+    assert_match listings(:active_wand).title, response.body
+  end
 end

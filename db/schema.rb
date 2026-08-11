@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_11_002221) do
+ActiveRecord::Schema[8.0].define(version: 2026_08_11_015916) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -48,6 +48,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_11_002221) do
     t.datetime "seller_last_read_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "buyer_archived_at"
+    t.datetime "seller_archived_at"
     t.index ["buyer_id"], name: "index_conversations_on_buyer_id"
     t.index ["last_message_at"], name: "index_conversations_on_last_message_at"
     t.index ["listing_id", "buyer_id"], name: "index_conversations_on_listing_id_and_buyer_id", unique: true

@@ -31,4 +31,20 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_no_match listings(:draft_item).title, response.body
     assert_no_match removed.title, response.body
   end
+
+  test "shows Unfollow when current user already follows the profile" do
+    sign_in_as users(:buyer)
+    get user_url(users(:seller))
+    assert_response :success
+    assert_match "Unfollow", response.body
+    assert_no_match(/>Follow</, response.body)
+  end
+
+  test "shows Follow when current user does not follow the profile" do
+    sign_in_as users(:buyer)
+    get user_url(users(:other_seller))
+    assert_response :success
+    assert_match "Follow", response.body
+    assert_no_match "Unfollow", response.body
+  end
 end

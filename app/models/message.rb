@@ -23,6 +23,8 @@ class Message < ApplicationRecord
   def after_create_hooks
     conversation.touch_last_message!
     conversation.mark_read_for!(user)
+    # New activity brings the thread back for both participants.
+    conversation.unarchive_all_participants!
     # Notify first so a Cable/broadcast glitch never skips the in-app alert.
     notify_recipient
     broadcast_to_thread

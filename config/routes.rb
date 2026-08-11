@@ -17,9 +17,10 @@ Rails.application.routes.draw do
   end
 
   resources :wishlist_items, only: %i[index destroy]
-  resources :notifications, only: :index do
+  resources :notifications, only: %i[index destroy] do
     collection do
       post :mark_all_read
+      delete :destroy_all
     end
     member do
       post :mark_read
@@ -27,6 +28,13 @@ Rails.application.routes.draw do
   end
 
   resources :conversations, only: %i[index show] do
+    collection do
+      get :archived
+    end
+    member do
+      post :archive
+      post :unarchive
+    end
     resources :messages, only: :create
   end
 

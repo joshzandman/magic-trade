@@ -49,4 +49,30 @@ class ConversationTest < ActiveSupport::TestCase
     conversation.mark_read_for!(seller)
     assert_not conversation.unread_for?(seller)
   end
+
+  test "archive is per participant" do
+    conversation = conversations(:wand_chat)
+    buyer = users(:buyer)
+    seller = users(:seller)
+
+    conversation.archive_for!(buyer)
+    assert conversation.archived_for?(buyer)
+    assert_not conversation.archived_for?(seller)
+
+    assert_includes Conversation.archived_for(buyer), conversation
+    assert_not_includes Conversation.active_for(buyer), conversation
+    assert_includes Conversation.active_for(seller), conversation
+  end
+
+  test "new message unarchives both participants" do
+    conversation = conversations(:wand_chat)
+    conversation.archive_for!(users(:buyer))
+    conversation.archive_for!(users(:seller))
+
+    Message.create!(conversation: conversation, user: users(:buyer), body: "Still around?")
+
+    conversation.reload
+    assert_not conversation.archived_for?(users(:buyer))
+    assert_not conversation.archived_for?(users(:seller))
+  end
 end

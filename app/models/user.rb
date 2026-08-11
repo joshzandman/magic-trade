@@ -64,8 +64,16 @@ class User < ApplicationRecord
     Conversation.for_user(self).recent_first
   end
 
+  def active_conversations
+    Conversation.active_for(self).recent_first
+  end
+
+  def archived_conversations
+    Conversation.archived_for(self).recent_first
+  end
+
   def unread_conversations_count
-    conversations.count { |c| c.unread_for?(self) }
+    Conversation.active_for(self).count { |c| c.unread_for?(self) }
   end
 
   private

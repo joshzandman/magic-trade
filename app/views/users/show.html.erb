@@ -24,9 +24,9 @@
   <% end %>
 </div>
 
-<% if authenticated? && Current.user.id != @user.id %>
+<% if authenticated? && Current.user.id != @user.id && !@follow %>
   <p class="mb-6 text-sm text-ink-500">
-    Follow to get an <strong class="text-ink-700">in-app alert</strong> when they publish a new listing.
+    Follow to get notified when they publish a new listing.
   </p>
 <% end %>
 
