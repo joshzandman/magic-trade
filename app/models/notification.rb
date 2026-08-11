@@ -52,7 +52,7 @@ class Notification < ApplicationRecord
     if notifiable.is_a?(Message)
       notifiable.conversation
     elsif url.present?
-      id = url.to_s[ %r{/conversations/(\d+)}, 1 ]
+      id = url.to_s[%r{/conversations/(\d+)}, 1]
       Conversation.find_by(id: id) if id
     end
   end
