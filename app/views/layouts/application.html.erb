@@ -7,6 +7,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <% if authenticated? %>
+      <meta name="current-user-id" content="<%= Current.user.id %>">
+    <% end %>
     <%= yield :head %>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -39,6 +42,13 @@
             <%= link_to "Browse", listings_path, class: "nav-link" %>
             <% if authenticated? %>
               <%= link_to "Sell", new_listing_path, class: "nav-link" %>
+              <%= link_to conversations_path, class: "nav-link inline-flex items-center gap-1.5" do %>
+                Messages
+                <% unread_chats = Current.user.unread_conversations_count %>
+                <% if unread_chats.positive? %>
+                  <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
+                <% end %>
+              <% end %>
               <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
               <%= link_to "Profile", profile_path, class: "nav-link" %>
               <% if Current.user.admin? %>
@@ -75,6 +85,7 @@
         <%= link_to "Search", search_path, class: "nav-link whitespace-nowrap" %>
         <% if authenticated? %>
           <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
+          <%= link_to "Messages", conversations_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Profile", profile_path, class: "nav-link whitespace-nowrap" %>

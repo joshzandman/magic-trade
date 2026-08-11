@@ -7,6 +7,9 @@ class User < ApplicationRecord
   has_many :wishlist_items, dependent: :destroy
   has_many :wishlist_listings, through: :wishlist_items, source: :listing
   has_many :notifications, dependent: :destroy
+  has_many :conversations_as_buyer, class_name: "Conversation", foreign_key: :buyer_id, inverse_of: :buyer, dependent: :destroy
+  has_many :conversations_as_seller, class_name: "Conversation", foreign_key: :seller_id, inverse_of: :seller, dependent: :destroy
+  has_many :messages, dependent: :destroy
 
   has_many :active_follows, class_name: "Follow", foreign_key: :follower_id, dependent: :destroy, inverse_of: :follower
   has_many :passive_follows, class_name: "Follow", foreign_key: :followed_id, dependent: :destroy, inverse_of: :followed
@@ -55,6 +58,14 @@ class User < ApplicationRecord
 
   def unread_notifications_count
     notifications.unread.count
+  end
+
+  def conversations
+    Conversation.for_user(self).recent_first
+  end
+
+  def unread_conversations_count
+    conversations.count { |c| c.unread_for?(self) }
   end
 
   private

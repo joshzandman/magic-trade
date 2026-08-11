@@ -1,0 +1,75 @@
+require "test_helper"
+
+class ConversationsControllerTest < ActionDispatch::IntegrationTest
+  test "requires authentication" do
+    get conversations_url
+    assert_redirected_to new_session_url
+  end
+
+  test "index lists current user conversations" do
+    sign_in_as users(:buyer)
+    get conversations_url
+    assert_response :success
+    assert_match "Messages", response.body
+    assert_match listings(:active_wand).title, response.body
+  end
+
+  test "create starts conversation from listing as buyer" do
+    sign_in_as users(:buyer)
+    listing = listings(:cheap_silks)
+
+    assert_difference "Conversation.count", 1 do
+      post listing_conversations_url(listing)
+    end
+
+    conversation = Conversation.order(:id).last
+    assert_equal listing, conversation.listing
+    assert_equal users(:buyer), conversation.buyer
+    assert_equal listing.user, conversation.seller
+    assert_redirected_to conversation_url(conversation)
+  end
+
+  test "create reuses existing conversation" do
+    sign_in_as users(:buyer)
+    listing = listings(:active_wand)
+
+    assert_no_difference "Conversation.count" do
+      post listing_conversations_url(listing)
+    end
+
+    assert_redirected_to conversation_url(conversations(:wand_chat))
+  end
+
+  test "seller cannot start conversation on own listing" do
+    sign_in_as users(:seller)
+
+    assert_no_difference "Conversation.count" do
+      post listing_conversations_url(listings(:active_wand))
+    end
+
+    assert_redirected_to listing_url(listings(:active_wand))
+  end
+
+  test "show conversation for participant" do
+    sign_in_as users(:seller)
+    get conversation_url(conversations(:wand_chat))
+    assert_response :success
+    assert_match "is the wand still available", response.body.downcase
+  end
+
+  test "show forbidden for outsider" do
+    sign_in_as users(:admin)
+    get conversation_url(conversations(:wand_chat))
+    assert_response :not_found
+  end
+
+  test "show marks conversation read" do
+    sign_in_as users(:seller)
+    conversation = conversations(:wand_chat)
+    assert conversation.unread_for?(users(:seller))
+
+    get conversation_url(conversation)
+    assert_response :success
+    assert_not conversation.reload.unread_for?(users(:seller))
+  end
+end

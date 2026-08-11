@@ -1,0 +1,69 @@
+class Message < ApplicationRecord
+  belongs_to :conversation
+  belongs_to :user
+
+  validates :body, presence: true, length: { maximum: 5_000 }
+  validate :sender_is_participant
+
+  after_create_commit :after_create_hooks
+
+  def preview
+    body.to_s.squish.truncate(100)
+  end
+
+  private
+
+  def sender_is_participant
+    return if conversation.blank? || user.blank?
+    return if conversation.participant?(user)
+
+    errors.add(:user, "is not a participant in this conversation")
+  end
+
+  def after_create_hooks
+    conversation.touch_last_message!
+    conversation.mark_read_for!(user)
+    # Notify first so a Cable/broadcast glitch never skips the in-app alert.
+    notify_recipient
+    broadcast_to_thread
+  end
+
+  def broadcast_to_thread
+    broadcast_remove_to(conversation, target: "messages_empty")
+    broadcast_append_to(
+      conversation,
+      target: "messages",
+      partial: "messages/message",
+      locals: { message: self }
+    )
+  end
+
+  def notify_recipient
+    recipient = conversation.other_party(user)
+    return if recipient.blank?
+
+    path = Rails.application.routes.url_helpers.conversation_path(conversation)
+    listing_title = conversation.listing.title.to_s.truncate(48)
+    # Prior messages exclude this one only if count was already > 1 after insert.
+    prior_count = conversation.messages.where.not(id: id).count
+    reply = prior_count.positive?
+
+    title = if reply
+      "#{user.display_name} replied"
+    else
+      "New message from #{user.display_name}"
+    end
+
+    body = "“#{listing_title}” · #{preview}"
+
+    Notification.notify!(
+      user: recipient,
+      actor: user,
+      kind: "new_message",
+      title: title,
+      body: body,
+      url: path,
+      notifiable: self
+    )
+  end
+end

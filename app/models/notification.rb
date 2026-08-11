@@ -3,7 +3,7 @@ class Notification < ApplicationRecord
   belongs_to :actor, class_name: "User", optional: true
   belongs_to :notifiable, polymorphic: true, optional: true
 
-  KINDS = %w[new_follower new_listing order_paid system].freeze
+  KINDS = %w[new_follower new_listing order_paid new_message system].freeze
 
   validates :kind, inclusion: { in: KINDS }
   validates :title, presence: true
@@ -36,19 +36,20 @@ class Notification < ApplicationRecord
   private
 
   def broadcast_create
-    broadcast_prepend_later_to(
+    # Sync broadcasts so toasts/badge update immediately in dev (same process as Cable).
+    broadcast_prepend_to(
       [ user, :notifications ],
       target: "notifications_list",
       partial: "notifications/item",
       locals: { notification: self }
     )
-    broadcast_replace_later_to(
+    broadcast_replace_to(
       [ user, :notifications ],
       target: "notifications_badge",
       partial: "notifications/badge",
       locals: { count: user.unread_notifications_count }
     )
-    broadcast_prepend_later_to(
+    broadcast_prepend_to(
       [ user, :notifications ],
       target: "notification_toasts",
       partial: "notifications/toast",

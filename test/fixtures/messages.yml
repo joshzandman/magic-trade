@@ -1,0 +1,6 @@
+buyer_hello:
+  conversation: wand_chat
+  user: buyer
+  body: Hi — is the wand still available?
+  created_at: <%= 1.hour.ago %>
+  updated_at: <%= 1.hour.ago %>

@@ -145,11 +145,14 @@
 
     <div class="mt-6 flex flex-wrap gap-3">
       <% if authenticated? && !@listing.owned_by?(Current.user) %>
+        <%= button_to "Message seller", listing_conversations_path(@listing), method: :post, class: "btn-secondary" %>
         <% if @wishlist_item %>
           <%= button_to "♥ Saved", wishlist_item_path(@wishlist_item), method: :delete, class: "btn-secondary" %>
         <% else %>
           <%= button_to "♡ Wishlist", listing_wishlist_items_path(@listing), method: :post, class: "btn-secondary" %>
         <% end %>
+      <% elsif !authenticated? && @listing.active? %>
+        <%= link_to "Message seller", new_session_path, class: "btn-secondary" %>
       <% end %>
     </div>
 

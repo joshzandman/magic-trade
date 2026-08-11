@@ -2,6 +2,7 @@ class Listing < ApplicationRecord
   belongs_to :user
   has_many :orders, dependent: :restrict_with_exception
   has_many :wishlist_items, dependent: :destroy
+  has_many :conversations, dependent: :destroy
   has_many_attached :photos
 
   CONDITIONS = {

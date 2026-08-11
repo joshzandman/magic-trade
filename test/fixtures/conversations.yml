@@ -1,0 +1,7 @@
+wand_chat:
+  listing: active_wand
+  buyer: buyer
+  seller: seller
+  last_message_at: <%= 1.hour.ago %>
+  buyer_last_read_at: <%= 2.hours.ago %>
+  seller_last_read_at: <%= 2.hours.ago %>

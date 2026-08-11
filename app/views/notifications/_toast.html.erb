@@ -1,12 +1,26 @@
 <%= tag.div id: "toast_#{notification.id}",
-      class: "pointer-events-auto rounded-xl border border-ink-200 bg-white p-3 shadow-lg ring-1 ring-ink-900/5",
-      data: { controller: "toast", toast_timeout_value: 6000 } do %>
-  <p class="text-sm font-semibold text-ink-900"><%= notification.title %></p>
-  <% if notification.body.present? %>
-    <p class="mt-0.5 text-xs text-ink-500 line-clamp-2"><%= notification.body %></p>
-  <% end %>
-  <div class="mt-2 flex gap-2">
-    <%= link_to "View", mark_read_notification_path(notification), data: { turbo_method: :post }, class: "text-xs font-medium text-gold-700 underline" %>
-    <button type="button" class="text-xs text-ink-400 hover:text-ink-700" data-action="toast#dismiss">Dismiss</button>
+      class: "pointer-events-auto overflow-hidden rounded-xl border border-ink-200 bg-white shadow-lg ring-1 ring-ink-900/5",
+      data: { controller: "toast", toast_timeout_value: 8000 } do %>
+  <div class="flex items-start gap-3 p-3">
+    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full <%= notification.kind == "new_message" ? "bg-gold-100 text-gold-800" : "bg-ink-100 text-ink-600" %>">
+      <% if notification.kind == "new_message" %>
+        <span class="text-base leading-none" aria-hidden="true">💬</span>
+      <% else %>
+        <span class="text-base leading-none" aria-hidden="true">🔔</span>
+      <% end %>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-semibold text-ink-900"><%= notification.title %></p>
+      <% if notification.body.present? %>
+        <p class="mt-0.5 text-xs text-ink-500 line-clamp-2"><%= notification.body %></p>
+      <% end %>
+      <div class="mt-2 flex items-center gap-3">
+        <%= link_to (notification.kind == "new_message" ? "Open chat" : "View"),
+              mark_read_notification_path(notification),
+              data: { turbo_method: :post },
+              class: "text-xs font-semibold text-gold-800 underline decoration-gold-300 underline-offset-2 hover:text-ink-900" %>
+        <button type="button" class="cursor-pointer text-xs font-medium text-ink-400 hover:text-ink-700" data-action="toast#dismiss">Dismiss</button>
+      </div>
+    </div>
   </div>
 <% end %>

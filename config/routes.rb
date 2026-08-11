@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     resources :orders, only: :create
     resources :wishlist_items, only: :create
     resources :photos, only: :destroy, controller: "listing_photos"
+    resources :conversations, only: :create
   end
 
   resources :wishlist_items, only: %i[index destroy]
@@ -23,6 +24,10 @@ Rails.application.routes.draw do
     member do
       post :mark_read
     end
+  end
+
+  resources :conversations, only: %i[index show] do
+    resources :messages, only: :create
   end
 
   resources :orders, only: :show do
