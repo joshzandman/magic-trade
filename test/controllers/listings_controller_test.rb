@@ -24,6 +24,24 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match listings(:active_wand).title, response.body
   end
 
+  test "guest sees create account CTA instead of buy button" do
+    get listing_url(listings(:active_wand))
+    assert_response :success
+    assert_match "Create an Account to purchase", response.body
+    assert_no_match "Buy with PayPal", response.body
+    assert_match(/Message seller/, response.body)
+    assert_match(/disabled/, response.body)
+  end
+
+  test "signed-in buyer sees paypal buy and active message seller" do
+    sign_in_as users(:buyer)
+    get listing_url(listings(:active_wand))
+    assert_response :success
+    assert_match "Buy with PayPal", response.body
+    assert_no_match "Create an Account to purchase", response.body
+    assert_match listing_conversations_path(listings(:active_wand)), response.body
+  end
+
   # --- new ---
   test "new requires authentication" do
     get new_listing_url

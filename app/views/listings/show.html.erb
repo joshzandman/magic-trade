@@ -164,7 +164,13 @@
           <%= button_to "♡ Wishlist", listing_wishlist_items_path(@listing), method: :post, class: "btn-secondary" %>
         <% end %>
       <% elsif !authenticated? && @listing.active? %>
-        <%= link_to "Message seller", new_session_path, class: "btn-secondary" %>
+        <button type="button"
+                class="btn-secondary cursor-not-allowed opacity-50"
+                disabled
+                title="Create an account to message the seller"
+                aria-disabled="true">
+          Message seller
+        </button>
       <% end %>
     </div>
 
@@ -200,12 +206,13 @@
             <% end %>
           <% end %>
         <% else %>
-          <div class="card flex flex-wrap items-center justify-between gap-3 p-5">
-            <p class="text-sm text-ink-600">Sign in to buy or wishlist this item.</p>
-            <div class="flex gap-2">
-              <%= link_to "Sign in", new_session_path, class: "btn-secondary" %>
-              <%= link_to "Sign up", new_registration_path, class: "btn-primary" %>
-            </div>
+          <div class="card space-y-3 p-5">
+            <p class="text-sm text-ink-600">You need a MagicShire account to purchase from sellers.</p>
+            <%= link_to "Create an Account to purchase", new_registration_path, class: "btn-primary w-full sm:w-auto" %>
+            <p class="text-xs text-ink-500">
+              Already have an account?
+              <%= link_to "Sign in", new_session_path, class: "font-medium text-ink-700 underline decoration-gold-300 underline-offset-2 hover:text-ink-900" %>
+            </p>
           </div>
         <% end %>
       <% end %>
