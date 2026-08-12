@@ -36,10 +36,19 @@ Simpler than Hatchbox/Kamal for a first launch. No root SSH.
    - Runtime: **Ruby**
    - Branch: `main`
    - Build: `./bin/render-build.sh`
-   - Start: `bundle exec puma -C config/puma.rb`
+   - Start: `./bin/render-start.sh` (runs `db:prepare` then Puma)
    - Health check path: `/up`
 3. Env vars: link `DATABASE_URL` from the Postgres instance; set the table above
 4. Deploy
+
+## If deploy fails with “Exited with status 1”
+
+1. Open the **failed deploy → Logs**
+2. Common causes:
+   - **Wrong/missing `RAILS_MASTER_KEY`** → paste exact contents of local `config/master.key`
+   - **`DATABASE_URL` missing at runtime** → in web service Env, ensure DB is linked; copy **Internal Database URL** from Postgres → Connect into `DATABASE_URL` manually if needed
+   - **Build-time migrate** → use latest `main` (migrations run on **start**, not build)
+3. After fixing env: **Manual Deploy → Clear build cache & deploy**
 
 ## After first deploy (blank DB — no seed)
 

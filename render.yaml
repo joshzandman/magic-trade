@@ -17,7 +17,8 @@ services:
     plan: free
     region: oregon
     buildCommand: "./bin/render-build.sh"
-    startCommand: "bundle exec puma -C config/puma.rb"
+    # Migrations at start: free-tier linked DATABASE_URL is available at runtime, not always at build.
+    startCommand: "./bin/render-start.sh"
     healthCheckPath: /up
     envVars:
       - key: DATABASE_URL
