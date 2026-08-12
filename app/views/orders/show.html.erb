@@ -1,7 +1,11 @@
 <% content_for :title, "Order ##{@order.id} — MagicShire" %>
 
 <div class="mb-6">
-  <%= link_to "← My orders", orders_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% if @order.seller_id == Current.user.id %>
+    <%= link_to "← Sold", sold_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% else %>
+    <%= link_to "← Purchases", purchases_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% end %>
 </div>
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -9,8 +13,12 @@
     <h1 class="page-title">Order #<%= @order.id %></h1>
     <span class="<%= status_badge_class(@order.status) %>"><%= @order.status.humanize %></span>
   </div>
-  <% if @order.buyer_id == Current.user.id %>
-    <%= link_to "Message seller", new_listing_conversation_path(@order.listing), class: "btn-secondary" %>
+  <% if @order.buyer_id == Current.user.id || @order.seller_id == Current.user.id %>
+    <%= link_to(
+          @order.buyer_id == Current.user.id ? "Message seller" : "Message buyer",
+          contact_order_path(@order),
+          class: "btn-secondary"
+        ) %>
   <% end %>
 </div>
 

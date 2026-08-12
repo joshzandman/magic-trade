@@ -6,36 +6,76 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
-  test "index requires auth" do
-    get orders_url
+  test "purchases requires auth" do
+    get purchases_url
     assert_redirected_to new_session_url
   end
 
-  test "buyer sees only their orders on index" do
+  test "sold requires auth" do
+    get sold_url
+    assert_redirected_to new_session_url
+  end
+
+  test "buyer sees their purchases" do
     sign_in_as users(:buyer)
-    get orders_url
+    get purchases_url
     assert_response :success
-    assert_match "My orders", response.body
+    assert_match "Purchases", response.body
     assert_match orders(:open_checkout).listing.title, response.body
     assert_match orders(:paid_sale).listing.title, response.body
     assert_match order_path(orders(:open_checkout)), response.body
-    assert_match new_listing_conversation_path(orders(:paid_sale).listing), response.body
+    assert_match contact_order_path(orders(:paid_sale)), response.body
     assert_match "Message seller", response.body
   end
 
-  test "order show includes message seller for buyer" do
+  test "seller sees paid sales on sold page" do
+    sign_in_as users(:seller)
+    get sold_url
+    assert_response :success
+    assert_match "Sold", response.body
+    assert_match orders(:paid_sale).listing.title, response.body
+    assert_match users(:buyer).display_name, response.body
+    assert_match contact_order_path(orders(:paid_sale)), response.body
+    assert_match "Message buyer", response.body
+    assert_no_match orders(:open_checkout).listing.title, response.body
+  end
+
+  test "order show includes message action for buyer" do
     sign_in_as users(:buyer)
     order = orders(:paid_sale)
     get order_url(order)
     assert_response :success
-    assert_select "a[href=?]", new_listing_conversation_path(order.listing), text: "Message seller"
+    assert_select "a[href=?]", contact_order_path(order), text: "Message seller"
   end
 
-  test "account dropdown links to orders" do
+  test "order show includes message action for seller" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+    get order_url(order)
+    assert_response :success
+    assert_select "a[href=?]", contact_order_path(order), text: "Message buyer"
+  end
+
+  test "account dropdown links to purchases and sold" do
     sign_in_as users(:buyer)
     get root_url
     assert_response :success
-    assert_select "a[href=?]", orders_path, text: "Orders"
+    assert_select "a[href=?]", purchases_path, text: "Purchases"
+    assert_select "a[href=?]", sold_path, text: "Sold"
+  end
+
+  test "contact opens conversation for order participants" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+
+    assert_difference "Conversation.count", 1 do
+      get contact_order_url(order)
+    end
+    conversation = Conversation.order(:id).last
+    assert_equal order.listing, conversation.listing
+    assert_equal order.buyer, conversation.buyer
+    assert_equal order.seller, conversation.seller
+    assert_redirected_to conversation_url(conversation)
   end
 
   test "buyer creates open order" do
@@ -51,8 +91,8 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
-  test "show requires buyer" do
-    sign_in_as users(:seller)
+  test "show rejects non participants" do
+    sign_in_as users(:other_seller)
     get order_url(orders(:open_checkout))
     assert_redirected_to root_url
   end
@@ -60,6 +100,12 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   test "buyer can view own order" do
     sign_in_as users(:buyer)
     get order_url(orders(:open_checkout))
+    assert_response :success
+  end
+
+  test "seller can view their sale order" do
+    sign_in_as users(:seller)
+    get order_url(orders(:paid_sale))
     assert_response :success
   end
 

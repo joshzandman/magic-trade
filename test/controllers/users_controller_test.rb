@@ -47,4 +47,22 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_match "Follow", response.body
     assert_no_match "Unfollow", response.body
   end
+
+  test "hides follow on pure buyer profile with no sales activity" do
+    pure_buyer = users(:buyer)
+    assert_not pure_buyer.followable?
+
+    sign_in_as users(:seller)
+    get user_url(pure_buyer)
+    assert_response :success
+    assert_no_match(/\bFollow\b/, response.body)
+    assert_no_match "Unfollow", response.body
+    assert_no_match "Sign in to follow", response.body
+  end
+
+  test "guest does not see follow CTA on non-seller profile" do
+    get user_url(users(:buyer))
+    assert_response :success
+    assert_no_match "Sign in to follow", response.body
+  end
 end

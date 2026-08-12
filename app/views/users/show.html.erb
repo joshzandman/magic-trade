@@ -24,18 +24,20 @@
     </p>
   </div>
 
-  <% if authenticated? && Current.user.id != @user.id %>
-    <% if @follow %>
-      <%= button_to "Unfollow", follow_path(@follow), method: :delete, class: "btn-secondary" %>
+  <% if @user.followable? && Current.user&.id != @user.id %>
+    <% if authenticated? %>
+      <% if @follow %>
+        <%= button_to "Unfollow", follow_path(@follow), method: :delete, class: "btn-secondary" %>
+      <% else %>
+        <%= button_to "Follow", user_follows_path(@user), method: :post, class: "btn-primary" %>
+      <% end %>
     <% else %>
-      <%= button_to "Follow", user_follows_path(@user), method: :post, class: "btn-primary" %>
+      <%= link_to "Sign in to follow", new_session_path, class: "btn-secondary" %>
     <% end %>
-  <% elsif !authenticated? %>
-    <%= link_to "Sign in to follow", new_session_path, class: "btn-secondary" %>
   <% end %>
 </div>
 
-<% if authenticated? && Current.user.id != @user.id && !@follow %>
+<% if @user.followable? && authenticated? && Current.user.id != @user.id && !@follow %>
   <p class="mb-6 text-sm text-ink-500">
     Follow to get notified when they publish a new listing.
   </p>

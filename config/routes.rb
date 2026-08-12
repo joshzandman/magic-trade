@@ -39,10 +39,14 @@ Rails.application.routes.draw do
     resources :messages, only: :create
   end
 
-  resources :orders, only: %i[index show] do
+  get "purchases", to: "orders#index", as: :purchases
+  get "sold", to: "orders#sold", as: :sold
+
+  resources :orders, only: :show do
     member do
       get :capture
       get :mock_paypal
+      get :contact
     end
     resource :rating, only: :create
   end

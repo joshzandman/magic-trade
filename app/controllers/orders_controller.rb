@@ -1,10 +1,19 @@
 class OrdersController < ApplicationController
-  before_action :set_order, only: %i[show capture mock_paypal]
-  before_action :require_buyer!, only: %i[show capture mock_paypal]
+  before_action :set_order, only: %i[show capture mock_paypal contact]
+  before_action :require_participant!, only: %i[show capture mock_paypal contact]
 
+  # Buyer purchases list
   def index
     @orders = Current.user.orders_as_buyer
       .includes(:listing, :seller, :rating)
+      .newest
+  end
+
+  # Seller sales list (paid orders)
+  def sold
+    @orders = Current.user.orders_as_seller
+      .paid
+      .includes(:listing, :buyer, :rating)
       .newest
   end
 
@@ -27,7 +36,23 @@ class OrdersController < ApplicationController
   def show
   end
 
+  # Open or create the listing conversation for this order’s buyer/seller pair.
+  def contact
+    conversation = Conversation.find_or_create_for!(
+      listing: @order.listing,
+      buyer: @order.buyer
+    )
+    redirect_to conversation
+  rescue ArgumentError, ActiveRecord::RecordInvalid => e
+    redirect_to order_path(@order), alert: e.message.presence || "Couldn’t open conversation."
+  end
+
   def capture
+    unless @order.buyer_id == Current.user.id || Current.user.admin?
+      redirect_to root_path, alert: "Not allowed."
+      return
+    end
+
     if @order.paid?
       redirect_to order_path(@order), notice: "Payment already recorded."
       return
@@ -58,8 +83,8 @@ class OrdersController < ApplicationController
     @order = Order.find(params[:id])
   end
 
-  def require_buyer!
-    return if @order.buyer_id == Current.user.id || Current.user.admin?
+  def require_participant!
+    return if @order.buyer_id == Current.user.id || @order.seller_id == Current.user.id || Current.user.admin?
 
     redirect_to root_path, alert: "Not allowed."
   end

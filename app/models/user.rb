@@ -54,6 +54,11 @@ class User < ApplicationRecord
     paypal_email.present?
   end
 
+  # Profiles only offer Follow when the user is (or has been) selling.
+  def followable?
+    listings.active.exists? || listings.sold.exists? || completed_sales_count.positive?
+  end
+
   def average_rating
     Rating.average_for(self)
   end

@@ -41,11 +41,21 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cannot follow self" do
-    sign_in_as users(:buyer)
+    sign_in_as users(:seller)
+    assert_no_difference "Follow.count" do
+      post user_follows_url(users(:seller))
+    end
+    assert_response :redirect
+    assert flash[:alert].present?
+  end
+
+  test "cannot follow pure buyer with no sales activity" do
+    sign_in_as users(:seller)
+    assert_not users(:buyer).followable?
     assert_no_difference "Follow.count" do
       post user_follows_url(users(:buyer))
     end
     assert_response :redirect
-    assert flash[:alert].present?
+    assert_match(/sellers/i, flash[:alert].to_s)
   end
 end

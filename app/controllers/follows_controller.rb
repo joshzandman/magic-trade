@@ -1,6 +1,12 @@
 class FollowsController < ApplicationController
   def create
     followed = User.find(params[:user_id])
+
+    unless followed.followable?
+      redirect_back fallback_location: user_path(followed), alert: "You can only follow sellers."
+      return
+    end
+
     follow = Current.user.active_follows.find_or_initialize_by(followed: followed)
 
     if follow.persisted? || follow.save

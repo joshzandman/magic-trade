@@ -42,6 +42,12 @@ class UserTest < ActiveSupport::TestCase
     assert_not users(:seller).following?(users(:buyer))
   end
 
+  test "followable when selling or sold" do
+    assert users(:seller).followable?
+    assert users(:other_seller).followable?
+    assert_not users(:buyer).followable?
+  end
+
   test "syncs full name from first and last" do
     user = users(:buyer)
     user.update!(first_name: "Ada", last_name: "Lovelace")
