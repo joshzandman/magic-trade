@@ -71,4 +71,3 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert order.reload.paid?
   end
 end
-

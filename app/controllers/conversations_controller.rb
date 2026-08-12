@@ -102,4 +102,3 @@ class ConversationsController < ApplicationController
     true
   end
 end
-
