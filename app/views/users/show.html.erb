@@ -2,7 +2,18 @@
 
 <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
   <div>
-    <h1 class="page-title"><%= @user.display_name %></h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="page-title"><%= @user.display_name %></h1>
+      <% if @user.ratings_count.positive? %>
+        <span class="inline-flex items-center gap-1.5 pt-1">
+          <%= star_rating(@user.average_rating) %>
+          <span class="text-sm font-medium text-ink-600">
+            <%= number_with_precision(@user.average_rating, precision: 1) %>
+            <span class="font-normal text-ink-400">(<%= @user.ratings_count %>)</span>
+          </span>
+        </span>
+      <% end %>
+    </div>
     <p class="mt-2 text-sm text-ink-500">
       <%= pluralize(@user.completed_sales_count, "completed sale") %>
       · <%= pluralize(@user.followers.count, "follower") %>

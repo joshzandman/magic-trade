@@ -58,6 +58,7 @@ seller_two.assign_attributes(
 )
 seller_two.save!
 
+# sold: true → listing marked sold + paid order + 5★ rating from buyer
 products = [
   {
     seller: seller,
@@ -73,7 +74,9 @@ products = [
     description: "Leather close-up wallet and pad. Light wear on corners, gimmick intact. Great for restaurant work.",
     condition: "good",
     price_cents: 4_500,
-    image: "01-wallet.jpg"
+    image: "01-wallet.jpg",
+    sold: true,
+    sold_days_ago: 12
   },
   {
     seller: seller,
@@ -89,7 +92,9 @@ products = [
     description: "Bright foam sponge balls for comedy / kid shows. Clean and soft. Includes original pouch.",
     condition: "like_new",
     price_cents: 1_800,
-    image: "03-sponge.jpg"
+    image: "03-sponge.jpg",
+    sold: true,
+    sold_days_ago: 8
   },
   {
     seller: seller_two,
@@ -105,7 +110,9 @@ products = [
     description: "Classic linking rings set. Polished, no deep scratches. Ready for stage or parlor.",
     condition: "good",
     price_cents: 5_500,
-    image: "05-rings.jpg"
+    image: "05-rings.jpg",
+    sold: true,
+    sold_days_ago: 5
   },
   {
     seller: seller_two,
@@ -113,7 +120,9 @@ products = [
     description: "Brass coin set with half-dollar shells. Used for close-up; still looks sharp under lights.",
     condition: "like_new",
     price_cents: 7_500,
-    image: "06-coins.jpg"
+    image: "06-coins.jpg",
+    sold: true,
+    sold_days_ago: 3
   },
   {
     seller: seller,
@@ -141,7 +150,8 @@ products = [
   }
 ]
 
-# Ensure these demo listings are present with photos (re-seed friendly)
+# Ensure these demo listings are present with photos (re-seed friendly).
+# Draft first so photo validation allows an empty attach, then publish/sold.
 products.each do |attrs|
   listing = Listing.find_or_initialize_by(user: attrs[:seller], title: attrs[:title])
   listing.assign_attributes(
@@ -149,11 +159,45 @@ products.each do |attrs|
     condition: attrs[:condition],
     price_cents: attrs[:price_cents],
     currency: "USD",
-    status: "active",
+    status: "draft",
     product_url: nil
   )
   listing.save!
   attach_seed_photo!(listing, images_dir.join(attrs[:image]))
+  listing.update!(status: attrs[:sold] ? "sold" : "active")
+end
+
+# Paid sales + 5★ ratings for sold demo listings
+products.select { |p| p[:sold] }.each_with_index do |attrs, index|
+  listing = Listing.find_by!(user: attrs[:seller], title: attrs[:title])
+  paid_at = (attrs[:sold_days_ago] || (index + 2)).days.ago
+
+  order = Order.find_or_initialize_by(listing: listing, buyer: buyer)
+  order.assign_attributes(
+    seller: listing.user,
+    amount_cents: listing.price_cents,
+    currency: listing.currency,
+    status: "paid",
+    paypal_order_id: "SEED-PAID-#{listing.id}",
+    paypal_capture_id: "SEED-CAPTURE-#{listing.id}",
+    paid_at: paid_at,
+    tos_accepted_at: paid_at
+  )
+  order.save!
+
+  rating = Rating.find_or_initialize_by(order: order)
+  rating.assign_attributes(
+    listing: listing,
+    buyer: buyer,
+    seller: listing.user,
+    score: 5
+  )
+  rating.save!
+end
+
+# Keep completed_sales_count in sync with paid orders
+[seller, seller_two].each do |user|
+  user.update!(completed_sales_count: Order.paid.where(seller: user).count)
 end
 
 # Attach leftover local-dev listing if present (from earlier smoke tests)
@@ -177,3 +221,6 @@ end
 photo_count = Listing.active.count { |l| l.photos.attached? }
 puts "Seeded users: admin@ / seller@ / maya@ / buyer@magictrade.local (password: password123)"
 puts "Active listings with photos: #{photo_count}/#{Listing.active.count}"
+puts "Sold listings: #{Listing.sold.count}"
+puts "Paid orders: #{Order.paid.count} · 5★ ratings: #{Rating.where(score: 5).count}"
+puts "Demo Seller avg: #{seller.reload.average_rating} (#{seller.ratings_count}) · Maya avg: #{seller_two.reload.average_rating} (#{seller_two.ratings_count})"

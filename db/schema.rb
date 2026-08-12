@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_11_212758) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_12_012513) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -146,6 +146,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_212758) do
     t.index ["status"], name: "index_orders_on_status"
   end
 
+  create_table "ratings", force: :cascade do |t|
+    t.integer "buyer_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "listing_id", null: false
+    t.integer "order_id", null: false
+    t.integer "score", null: false
+    t.integer "seller_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["buyer_id"], name: "index_ratings_on_buyer_id"
+    t.index ["listing_id"], name: "index_ratings_on_listing_id"
+    t.index ["order_id"], name: "index_ratings_on_order_id", unique: true
+    t.index ["seller_id"], name: "index_ratings_on_seller_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -197,6 +211,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_212758) do
   add_foreign_key "orders", "listings"
   add_foreign_key "orders", "users", column: "buyer_id"
   add_foreign_key "orders", "users", column: "seller_id"
+  add_foreign_key "ratings", "listings"
+  add_foreign_key "ratings", "orders"
+  add_foreign_key "ratings", "users", column: "buyer_id"
+  add_foreign_key "ratings", "users", column: "seller_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "wishlist_items", "listings"
   add_foreign_key "wishlist_items", "users"

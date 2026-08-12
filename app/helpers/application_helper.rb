@@ -21,4 +21,24 @@ module ApplicationHelper
   def money(amount, precision: 2)
     "$#{number_with_precision(amount.to_f, precision: precision)}"
   end
+
+  # Renders filled/empty stars for a 1–5 rating (or average).
+  def star_rating(score, size: :md)
+    return "".html_safe if score.blank?
+
+    filled = score.to_f.round.clamp(1, 5)
+    empty = 5 - filled
+    text_size = size == :sm ? "text-sm" : "text-lg"
+
+    content_tag(
+      :span,
+      class: "inline-flex items-center gap-0.5 #{text_size} leading-none text-gold-500",
+      aria: { label: "#{number_with_precision(score, precision: 1)} out of 5 stars" }
+    ) do
+      safe_join(
+        Array.new(filled) { "★" } +
+        Array.new(empty) { content_tag(:span, "★", class: "text-ink-200") }
+      )
+    end
+  end
 end

@@ -8,6 +8,8 @@ class User < ApplicationRecord
   has_many :wishlist_listings, through: :wishlist_items, source: :listing
   has_many :notifications, dependent: :destroy
   has_many :listing_flags, dependent: :destroy
+  has_many :ratings_as_buyer, class_name: "Rating", foreign_key: :buyer_id, inverse_of: :buyer, dependent: :destroy
+  has_many :ratings_as_seller, class_name: "Rating", foreign_key: :seller_id, inverse_of: :seller, dependent: :destroy
   has_many :conversations_as_buyer, class_name: "Conversation", foreign_key: :buyer_id, inverse_of: :buyer, dependent: :destroy
   has_many :conversations_as_seller, class_name: "Conversation", foreign_key: :seller_id, inverse_of: :seller, dependent: :destroy
   has_many :messages, dependent: :destroy
@@ -50,6 +52,14 @@ class User < ApplicationRecord
   # Seller Terms are accepted on the listing form (and stored on the user when first accepted).
   def can_sell?
     paypal_email.present?
+  end
+
+  def average_rating
+    Rating.average_for(self)
+  end
+
+  def ratings_count
+    Rating.count_for(self)
   end
 
   def display_name

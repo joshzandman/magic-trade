@@ -2,6 +2,7 @@ class Order < ApplicationRecord
   belongs_to :listing
   belongs_to :buyer, class_name: "User"
   belongs_to :seller, class_name: "User"
+  has_one :rating, dependent: :destroy
 
   STATUSES = %w[open paid cancelled disputed].freeze
 
@@ -23,6 +24,10 @@ class Order < ApplicationRecord
 
   def amount_dollars
     amount_cents / 100.0
+  end
+
+  def rateable_by?(user)
+    paid? && user.present? && buyer_id == user.id && rating.blank?
   end
 
   def self.total_paid_cents

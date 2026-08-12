@@ -54,4 +54,27 @@
     <p class="font-semibold">Payment recorded</p>
     <p class="mt-1 leading-relaxed">Arrange shipping directly with the seller. The platform is not part of the peer payment.</p>
   </div>
+
+  <% if @order.buyer_id == Current.user.id || Current.user.admin? %>
+    <div class="card mt-6 max-w-xl space-y-3 p-5">
+      <h2 class="text-sm font-semibold text-ink-900">Rate this seller</h2>
+      <% if @order.rating %>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= star_rating(@order.rating.score) %>
+          <span class="text-sm text-ink-600">You rated <%= @order.rating.score %>/5</span>
+        </div>
+      <% elsif @order.rateable_by?(Current.user) %>
+        <p class="text-sm text-ink-600">How was your experience? Ratings are public on the seller’s profile.</p>
+        <%= form_with url: order_rating_path(@order), scope: :rating, class: "flex flex-wrap items-center gap-2" do |f| %>
+          <% Rating::SCORES.reverse_each do |n| %>
+            <%= f.button type: "submit", name: "rating[score]", value: n,
+                  class: "inline-flex cursor-pointer items-center gap-1 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:border-gold-300 hover:bg-gold-50" do %>
+              <span class="text-gold-500" aria-hidden="true"><%= "★" * n %></span>
+              <span class="text-xs text-ink-500"><%= n %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>

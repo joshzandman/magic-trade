@@ -44,6 +44,7 @@ Rails.application.routes.draw do
       get :capture
       get :mock_paypal
     end
+    resource :rating, only: :create
   end
 
   namespace :webhooks do
