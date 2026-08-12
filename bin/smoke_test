@@ -1,0 +1,186 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Production / staging smoke checks.
+# Usage:
+#   bin/smoke_test              # local app + ENV (loads Rails / dotenv)
+#   bin/smoke_test --remote     # HTTP checks against APP_HOST only
+#
+# Never prints secret values.
+
+require "net/http"
+require "uri"
+require "json"
+
+remote = ARGV.include?("--remote")
+failures = []
+warnings = []
+
+def ok(msg)
+  puts "  ✓ #{msg}"
+end
+
+def fail!(failures, msg)
+  failures << msg
+  puts "  ✗ #{msg}"
+end
+
+def warn!(warnings, msg)
+  warnings << msg
+  puts "  ! #{msg}"
+end
+
+def env_set?(value)
+  !value.to_s.strip.empty?
+end
+
+def http_get(url, limit: 5)
+  uri = URI(url)
+  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 10) do |http|
+    req = Net::HTTP::Get.new(uri)
+    res = http.request(req)
+    if res.is_a?(Net::HTTPRedirection) && limit.positive?
+      return http_get(res["location"], limit: limit - 1)
+    end
+    res
+  end
+end
+
+puts "MagicShire smoke test (#{remote ? "remote" : "local"})"
+puts "=" * 48
+
+# Load Rails (and dotenv) for local mode so APP_HOST / PayPal keys are available.
+unless remote
+  begin
+    require_relative "../config/environment"
+  rescue StandardError => e
+    puts "\nRails boot failed: #{e.class}: #{e.message}"
+    exit 1
+  end
+end
+
+app_host = ENV["APP_HOST"].to_s.strip
+mode = ENV.fetch("PAYPAL_MODE", "mock")
+client_id = ENV["PAYPAL_CLIENT_ID"]
+client_secret = ENV["PAYPAL_CLIENT_SECRET"]
+webhook_id = ENV["PAYPAL_WEBHOOK_ID"]
+admin_email = ENV["ADMIN_NOTIFY_EMAIL"]
+
+if !remote && defined?(AppConfig)
+  app_host = AppConfig.app_host.to_s.strip if app_host.empty?
+  mode = AppConfig.paypal_mode
+  client_id = AppConfig.paypal_client_id
+  client_secret = AppConfig.paypal_client_secret
+  webhook_id = AppConfig.paypal_webhook_id
+  admin_email = AppConfig.admin_notify_email if admin_email.to_s.strip.empty?
+end
+
+# --- ENV ---
+puts "\nEnvironment"
+if env_set?(app_host)
+  ok "APP_HOST is set"
+  warn!(warnings, "APP_HOST should use https:// in production") if app_host.start_with?("http://") && !app_host.include?("127.0.0.1") && !app_host.include?("localhost")
+  warn!(warnings, "APP_HOST has a trailing slash; prefer no trailing slash") if app_host.end_with?("/")
+else
+  fail!(failures, "APP_HOST is missing")
+end
+
+case mode
+when "live"
+  ok "PAYPAL_MODE=live"
+when "sandbox"
+  ok "PAYPAL_MODE=sandbox"
+  warn!(warnings, "sandbox mode — fine for staging, not for real money")
+when "mock"
+  warn!(warnings, "PAYPAL_MODE=mock — local demos only, not production")
+else
+  fail!(failures, "PAYPAL_MODE invalid (#{mode.inspect}); use mock|sandbox|live")
+end
+
+if %w[sandbox live].include?(mode)
+  env_set?(client_id) ? ok("PAYPAL_CLIENT_ID present") : fail!(failures, "PAYPAL_CLIENT_ID missing")
+  env_set?(client_secret) ? ok("PAYPAL_CLIENT_SECRET present") : fail!(failures, "PAYPAL_CLIENT_SECRET missing")
+  if env_set?(webhook_id)
+    ok "PAYPAL_WEBHOOK_ID present"
+  else
+    msg = "PAYPAL_WEBHOOK_ID missing (required for reliable paid webhooks)"
+    mode == "live" ? fail!(failures, msg) : warn!(warnings, msg)
+  end
+end
+
+env_set?(admin_email) ? ok("ADMIN_NOTIFY_EMAIL present") : warn!(warnings, "ADMIN_NOTIFY_EMAIL not set")
+
+# --- HTTP ---
+puts "\nHTTP"
+if env_set?(app_host)
+  begin
+    up_url = "#{app_host.chomp("/")}/up"
+    res = http_get(up_url)
+    if res.is_a?(Net::HTTPSuccess)
+      ok "#{up_url} → #{res.code}"
+    else
+      fail!(failures, "#{up_url} → #{res.code}")
+    end
+  rescue StandardError => e
+    fail!(failures, "Could not reach #{app_host}: #{e.class}: #{e.message}")
+  end
+
+  if app_host.start_with?("https://")
+    begin
+      home = http_get(app_host)
+      if home.is_a?(Net::HTTPSuccess) || home.is_a?(Net::HTTPRedirection)
+        ok "Home responds (#{home.code})"
+      else
+        warn!(warnings, "Home returned #{home.code}")
+      end
+    rescue StandardError => e
+      warn!(warnings, "Home check failed: #{e.message}")
+    end
+  end
+else
+  warn!(warnings, "Skipping HTTP checks (no APP_HOST)")
+end
+
+# --- Local Rails checks ---
+unless remote
+  puts "\nRails (local)"
+  ok "Rails booted (#{Rails.env})"
+
+  if User.admins.exists? || (env_set?(admin_email) && User.exists?(email_address: admin_email.to_s.strip.downcase))
+    ok "Admin user exists in DB"
+  else
+    warn!(warnings, "No admin user found — create one before launch")
+  end
+
+  if %w[sandbox live].include?(AppConfig.paypal_mode)
+    begin
+      token = Paypal::Client.new.access_token
+      env_set?(token) ? ok("PayPal OAuth succeeded") : fail!(failures, "PayPal OAuth returned empty token")
+    rescue Paypal::Client::Error => e
+      fail!(failures, "PayPal OAuth failed (status=#{e.status})")
+    rescue StandardError => e
+      fail!(failures, "PayPal OAuth error: #{e.class}: #{e.message}")
+    end
+  else
+    ok "Skipping PayPal OAuth (mock mode)"
+  end
+
+  pending = Listing.pending.count
+  if pending.positive?
+    warn!(warnings, "#{pending} listing(s) pending admin approval")
+  else
+    ok "No pending listings waiting for approval"
+  end
+end
+
+puts "\n" + ("=" * 48)
+if failures.empty?
+  puts "RESULT: PASS (#{warnings.size} warning#{'s' if warnings.size != 1})"
+  warnings.each { |w| puts "  - #{w}" }
+  exit 0
+else
+  puts "RESULT: FAIL (#{failures.size} error#{'s' if failures.size != 1}, #{warnings.size} warning#{'s' if warnings.size != 1})"
+  failures.each { |f| puts "  - #{f}" }
+  warnings.each { |w| puts "  - warning: #{w}" }
+  exit 1
+end

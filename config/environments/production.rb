@@ -58,7 +58,12 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  # Prefer APP_HOST (e.g. https://magicshire.example.com) so emails match the live domain.
+  mailer_uri = URI.parse(ENV.fetch("APP_HOST", "https://example.com"))
+  config.action_mailer.default_url_options = {
+    host: mailer_uri.host,
+    protocol: mailer_uri.scheme.presence || "https"
+  }.compact
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
   # config.action_mailer.smtp_settings = {

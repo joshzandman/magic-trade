@@ -41,12 +41,23 @@ Open http://localhost:3000
 
 ## Env
 
+Local (see `.env.example` if present, or copy from below into `.env`):
+
 ```
-APP_HOST=http://localhost:3000
+APP_HOST=http://127.0.0.1:3000
 PAYPAL_MODE=mock
 PAYPAL_CLIENT_ID=
 PAYPAL_CLIENT_SECRET=
 PAYPAL_WEBHOOK_ID=
+ADMIN_NOTIFY_EMAIL=joshzandman@gmail.com
+```
+
+Production template: [`config/env.production.example`](./config/env.production.example)  
+Launch checklist: [`docs/LAUNCH.md`](./docs/LAUNCH.md)
+
+```bash
+bin/smoke_test          # local checks
+bin/smoke_test --remote # against APP_HOST
 ```
 
 Webhook URL: `POST /webhooks/paypal`

@@ -11,7 +11,9 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     get profile_url
     assert_response :success
     assert_match "PayPal email", response.body
-    assert_no_match "Edit profile", response.body
+    # Account dropdown header links here as "Edit profile"
+    assert_match "Edit profile", response.body
+    assert_match profile_path, response.body
   end
 
   test "edit redirects to show" do
