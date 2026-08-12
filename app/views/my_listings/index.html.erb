@@ -1,0 +1,63 @@
+<% content_for :title, "My listings — MagicShire" %>
+
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="page-title">My listings</h1>
+    <p class="mt-2 text-sm text-ink-500">Manage drafts, pending, live, and sold items. Active listings appear first.</p>
+  </div>
+  <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
+</div>
+
+<% if @listings.any? %>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Price</th>
+          <th>Updated</th>
+          <th class="!text-right"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @listings.each do |listing| %>
+          <tr>
+            <td class="font-medium text-ink-900">
+              <%= listing.title.presence || "Untitled draft" %>
+            </td>
+            <td>
+              <span class="<%= status_badge_class(listing.status) %>"><%= listing.status.humanize %></span>
+            </td>
+            <td class="whitespace-nowrap font-semibold tabular-nums">
+              <% if listing.price_cents.present? %>
+                $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+              <% else %>
+                <span class="font-normal text-ink-400">—</span>
+              <% end %>
+            </td>
+            <td class="whitespace-nowrap text-sm text-ink-600">
+              <%= listing.updated_at.to_fs(:short) %>
+            </td>
+            <td class="!text-right">
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <% if listing.removable? || listing.draft? || listing.pending? || listing.active? %>
+                  <% unless listing.sold? || listing.removed? %>
+                    <%= link_to "Edit", edit_listing_path(listing), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+                  <% end %>
+                <% end %>
+                <%= link_to "View", listing_path(listing), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="card border-dashed p-12 text-center">
+    <p class="font-display text-xl text-ink-800">No listings yet</p>
+    <p class="mt-2 text-sm text-ink-500">Create a listing to start selling used magic effects.</p>
+    <%= link_to "Create a listing", new_listing_path, class: "btn-primary mt-6" %>
+  </div>
+<% end %>

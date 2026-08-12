@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resource :registration, only: %i[new create]
   resource :profile, only: %i[show edit update]
+  get "my_listings", to: "my_listings#index", as: :my_listings
 
   resources :users, only: :show do
     resources :follows, only: %i[create]

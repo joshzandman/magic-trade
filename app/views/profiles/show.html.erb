@@ -132,42 +132,13 @@
         <th class="!text-ink-500">Followers / following</th>
         <td><%= @user.followers.count %> / <%= @user.following.count %></td>
       </tr>
+      <tr>
+        <th class="!text-ink-500">Listings</th>
+        <td>
+          <%= link_to "Manage your listings", my_listings_path, class: "font-medium text-ink-800 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
+          <span class="text-ink-400"> · <%= pluralize(@user.listings.count, "listing") %></span>
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>
-
-<div class="flex items-center justify-between gap-3 mb-4">
-  <h2 class="section-title">Your listings</h2>
-  <%= link_to "New listing", new_listing_path, class: "btn-primary !py-1.5 !px-3 text-xs" %>
-</div>
-
-<% listings = @user.listings.order(created_at: :desc) %>
-<% if listings.any? %>
-  <div class="table-shell">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Status</th>
-          <th>Price</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% listings.each do |listing| %>
-          <tr>
-            <td class="font-medium"><%= listing.title %></td>
-            <td><span class="<%= status_badge_class(listing.status) %>"><%= listing.status %></span></td>
-            <td>$<%= number_with_precision(listing.price_dollars, precision: 2) %></td>
-            <td class="text-right"><%= link_to "View", listing, class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-900" %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% else %>
-  <div class="card border-dashed p-8 text-center text-sm text-ink-500">
-    No listings yet.
-    <%= link_to "Create one", new_listing_path, class: "font-medium text-ink-800 underline" %>.
-  </div>
-<% end %>
