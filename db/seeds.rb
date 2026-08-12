@@ -1,3 +1,8 @@
+# Never seed production — demos only (password123, fake listings).
+if Rails.env.production?
+  abort "Refusing to seed production. Create an admin in the console instead."
+end
+
 images_dir = Rails.root.join("db/seeds/images")
 
 def attach_seed_photo!(listing, path)

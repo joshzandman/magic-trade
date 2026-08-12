@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Start script for Render web service.
-# Runs migrations then boots Puma (Solid Queue runs inside Puma when SOLID_QUEUE_IN_PUMA=true).
+# Use db:migrate (NOT db:prepare) — prepare seeds empty DBs and breaks production.
 set -o errexit
 
-bin/rails db:prepare
+echo "[render-start] Running migrations..."
+bin/rails db:migrate
+
+echo "[render-start] Starting Puma..."
 exec bundle exec puma -C config/puma.rb

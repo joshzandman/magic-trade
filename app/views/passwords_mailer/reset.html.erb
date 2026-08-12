@@ -1,4 +1,21 @@
-<p>
-  You can reset your password within the next 15 minutes on
-  <%= link_to "this password reset page", edit_password_url(@user.password_reset_token) %>.
+<p style="margin:0 0 12px;font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5;color:#1c1917;">
+  Hi <%= @user.display_name %>,
+</p>
+<p style="margin:0 0 12px;font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5;color:#1c1917;">
+  We received a request to reset your MagicShire password. Click the button below within the next
+  <strong>15 minutes</strong> to choose a new one.
+</p>
+<p style="margin:20px 0;">
+  <%= link_to "Reset password",
+        edit_password_url(@user.password_reset_token),
+        style: "display:inline-block;padding:12px 18px;background:#1c1917;color:#faf7f2;text-decoration:none;border-radius:8px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;font-weight:600;" %>
+</p>
+<p style="margin:0 0 12px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.5;color:#57534e;">
+  Or paste this link into your browser:<br>
+  <%= link_to edit_password_url(@user.password_reset_token),
+        edit_password_url(@user.password_reset_token),
+        style: "color:#b45309;word-break:break-all;" %>
+</p>
+<p style="margin:16px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.5;color:#57534e;">
+  If you didn’t ask for this, you can ignore this email — your password won’t change.
 </p>

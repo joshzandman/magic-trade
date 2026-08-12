@@ -43,12 +43,15 @@ Simpler than Hatchbox/Kamal for a first launch. No root SSH.
 
 ## If deploy fails with “Exited with status 1”
 
-1. Open the **failed deploy → Logs**
-2. Common causes:
-   - **Wrong/missing `RAILS_MASTER_KEY`** → paste exact contents of local `config/master.key`
-   - **`DATABASE_URL` missing at runtime** → in web service Env, ensure DB is linked; copy **Internal Database URL** from Postgres → Connect into `DATABASE_URL` manually if needed
-   - **Build-time migrate** → use latest `main` (migrations run on **start**, not build)
-3. After fixing env: **Manual Deploy → Clear build cache & deploy**
+1. Open the **failed deploy → Logs** (Events → deploy → Logs). The GitHub commit link alone is not the error.
+2. Common causes we already fixed on `main`:
+   - **`db:prepare` seeding production** → start script uses `db:migrate` only
+   - **Missing Solid Queue tables** → migration creates them on primary Postgres
+   - **Build-time migrate** without `DATABASE_URL` → migrations run at **start**
+3. Still check:
+   - **Wrong/missing `RAILS_MASTER_KEY`** → exact contents of local `config/master.key`
+   - **`DATABASE_URL` missing** → Postgres → Connect → Internal URL on the web service
+4. After pulling latest `main`: **Manual Deploy → Clear build cache & deploy**
 
 ## After first deploy (blank DB — no seed)
 

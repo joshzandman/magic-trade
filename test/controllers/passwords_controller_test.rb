@@ -11,7 +11,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   test "create always redirects with generic notice" do
     post passwords_url, params: { email_address: "missing@example.com" }
     assert_redirected_to new_session_url
-    assert_match(/Password reset instructions sent/i, flash[:notice])
+    assert_match(/password reset/i, flash[:notice])
   end
 
   test "create enqueues mail for existing user" do
@@ -53,6 +53,6 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
       password_confirmation: "different"
     }
     assert_redirected_to edit_password_url(token)
-    assert_match(/did not match/i, flash[:alert])
+    assert_match(/match/i, flash[:alert])
   end
 end

@@ -31,14 +31,26 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Open password-reset (and other) emails in the browser in development.
+  config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.perform_deliveries = true
+  config.action_mailer.delivery_method = :letter_opener
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  # Prefer APP_HOST so reset links match how you open the app (127.0.0.1 vs localhost).
+  mailer_host = ENV.fetch("APP_HOST", "http://127.0.0.1:3000")
+  begin
+    mailer_uri = URI.parse(mailer_host)
+    config.action_mailer.default_url_options = {
+      host: mailer_uri.host || "127.0.0.1",
+      port: mailer_uri.port,
+      protocol: mailer_uri.scheme.presence || "http"
+    }.compact
+  rescue URI::InvalidURIError
+    config.action_mailer.default_url_options = { host: "127.0.0.1", port: 3000 }
+  end
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
