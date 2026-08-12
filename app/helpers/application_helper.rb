@@ -11,7 +11,7 @@ module ApplicationHelper
   def status_badge_class(status)
     case status.to_s
     when "active", "paid" then "badge-success"
-    when "open", "draft" then "badge-warn"
+    when "open", "draft", "pending" then "badge-warn"
     when "sold" then "badge-gold"
     when "failed", "cancelled", "disputed", "removed" then "badge-muted"
     else "badge-muted"

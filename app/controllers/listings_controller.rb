@@ -130,7 +130,8 @@ class ListingsController < ApplicationController
       if tos_accepted? && Current.user.tos_accepted_at.blank?
         Current.user.update_column(:tos_accepted_at, Time.current)
       end
-      listing.status = "active"
+      # Already-live listings stay live on update; new publishes need admin approval.
+      listing.status = listing.active? ? "active" : "pending"
     elsif listing.new_record?
       listing.status = "draft"
     end
@@ -165,6 +166,8 @@ class ListingsController < ApplicationController
   def listing_notice(listing)
     if listing.draft?
       "Draft saved."
+    elsif listing.pending?
+      "Submitted for admin approval. It will go live once approved."
     elsif listing.previously_new_record? || listing.saved_change_to_status?
       "Listing published."
     else

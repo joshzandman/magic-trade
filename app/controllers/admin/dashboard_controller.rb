@@ -8,12 +8,14 @@ module Admin
         users: User.count,
         sellers_ready: User.where.not(paypal_email: [ nil, "" ]).count,
         active_listings: Listing.active.count,
+        pending_listings: Listing.pending.count,
         draft_listings: Listing.where(status: "draft").count,
         sold_listings: Listing.where(status: "sold").count,
         wishlists: WishlistItem.count,
         follows: Follow.count
       }
 
+      @pending_listings = Listing.pending.includes(:user).order(updated_at: :desc)
       @orders = Order.includes(:listing, :buyer, :seller).newest.limit(12)
       @listings = Listing.includes(:user).order(created_at: :desc).limit(10)
       @users = User.order(created_at: :desc).limit(10)

@@ -1,0 +1,35 @@
+module Admin
+  class ListingsController < BaseController
+    before_action :set_listing, only: %i[approve reject]
+
+    def approve
+      unless @listing.pending?
+        redirect_to admin_root_path, alert: "That listing is not awaiting approval."
+        return
+      end
+
+      @listing.approve!
+      redirect_to admin_root_path, notice: "Approved “#{@listing.title}”. It’s live in the marketplace."
+    rescue StandardError => e
+      redirect_to admin_root_path, alert: e.message
+    end
+
+    def reject
+      unless @listing.pending?
+        redirect_to admin_root_path, alert: "That listing is not awaiting approval."
+        return
+      end
+
+      @listing.reject!(reason: params[:reason].presence)
+      redirect_to admin_root_path, notice: "Rejected “#{@listing.title}”. Seller was notified."
+    rescue StandardError => e
+      redirect_to admin_root_path, alert: e.message
+    end
+
+    private
+
+    def set_listing
+      @listing = Listing.find(params[:id])
+    end
+  end
+end

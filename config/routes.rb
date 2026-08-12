@@ -57,6 +57,12 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "dashboard#show"
+    resources :listings, only: [] do
+      member do
+        post :approve
+        post :reject
+      end
+    end
   end
 
   get "terms", to: "pages#terms"

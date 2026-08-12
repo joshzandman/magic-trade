@@ -25,7 +25,7 @@
   <%= admin_stat_card(
         label: "Active listings",
         value: @stats[:active_listings],
-        hint: "#{@stats[:sold_listings]} sold all-time · #{@stats[:draft_listings]} drafts"
+        hint: "#{@stats[:pending_listings]} pending · #{@stats[:sold_listings]} sold · #{@stats[:draft_listings]} drafts"
       ) %>
   <%= admin_stat_card(
         label: "Users",
@@ -35,7 +35,11 @@
 </div>
 
 <%# Secondary metrics %>
-<div class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<div class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card p-4">
+    <p class="text-xs font-medium text-ink-500">Pending approval</p>
+    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:pending_listings] %></p>
+  </div>
   <div class="card p-4">
     <p class="text-xs font-medium text-ink-500">Draft listings</p>
     <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:draft_listings] %></p>
@@ -50,15 +54,70 @@
   </div>
 </div>
 
+<%# Pending approval queue %>
+<section class="mb-10">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="section-title">Pending approval</h2>
+    <span class="text-xs text-ink-400"><%= pluralize(@pending_listings.size, "listing") %></span>
+  </div>
+  <% if @pending_listings.any? %>
+    <div class="table-shell overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Seller</th>
+            <th>Price</th>
+            <th>Submitted</th>
+            <th class="!text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @pending_listings.each do |listing| %>
+            <tr>
+              <td class="max-w-[14rem]">
+                <%= link_to listing.title, listing_path(listing), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+                <p class="mt-0.5 text-xs text-ink-500"><%= listing.condition_label %></p>
+              </td>
+              <td>
+                <%= link_to listing.user.display_name, user_path(listing.user), class: "text-ink-700 underline decoration-ink-200 underline-offset-2" %>
+              </td>
+              <td class="whitespace-nowrap font-semibold tabular-nums">
+                $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+              </td>
+              <td class="whitespace-nowrap text-sm text-ink-600">
+                <%= listing.updated_at.to_fs(:short) %>
+              </td>
+              <td class="!text-right">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <%= button_to "Approve", approve_admin_listing_path(listing), method: :post,
+                        class: "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" %>
+                  <%= button_to "Reject", reject_admin_listing_path(listing), method: :post,
+                        class: "btn-secondary !px-3 !py-1.5 text-xs cursor-pointer",
+                        form: { data: { turbo_confirm: "Return this listing to draft and notify the seller?" } } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="card border-dashed p-6 text-sm text-ink-500">
+      No listings waiting for approval.
+    </div>
+  <% end %>
+</section>
+
 <div class="mb-10 grid gap-6 lg:grid-cols-2">
   <%# Listing status breakdown %>
   <section class="card p-6">
     <h2 class="section-title mb-4">Listings by status</h2>
     <% if @listing_status_counts.any? %>
       <ul class="space-y-3">
-        <% %w[active draft sold removed].each do |status| %>
+        <% %w[active pending draft sold removed].each do |status| %>
           <% count = @listing_status_counts[status].to_i %>
-          <% next if count.zero? && !%w[active sold].include?(status) %>
+          <% next if count.zero? && !%w[active sold pending].include?(status) %>
           <% total = @listing_status_counts.values.sum.to_f %>
           <% pct = total.positive? ? (count / total * 100).round : 0 %>
           <li>

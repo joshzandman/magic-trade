@@ -42,35 +42,33 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal 4250, listing.price_cents
   end
 
-  test "notifies followers when published" do
+  test "notifies followers when listing goes live" do
     listing = listings(:draft_item)
     assert_difference -> { users(:buyer).notifications.where(kind: "new_listing").count }, 1 do
       listing.update!(status: "active")
     end
   end
 
-  test "notifies admin account when someone else publishes" do
+  test "notifies admin when listing is submitted for approval" do
     admin = users(:admin)
     admin.update!(email_address: AppConfig.admin_notify_email)
 
     listing = listings(:draft_item)
     assert_not_equal admin.id, listing.user_id
 
-    assert_difference -> { admin.notifications.where(kind: "new_listing").count }, 1 do
-      listing.update!(status: "active", title: "Admin should see this listing")
+    assert_difference -> { admin.notifications.where(kind: "listing_pending").count }, 1 do
+      listing.update!(status: "pending", title: "Admin should review this listing")
     end
 
-    note = admin.notifications.where(kind: "new_listing").order(:id).last
-    assert_match "Admin should see this listing", note.title
-    assert_match listing.user.display_name, note.title
+    note = admin.notifications.where(kind: "listing_pending").order(:id).last
+    assert_match "Admin should review this listing", note.title
+    assert_equal Rails.application.routes.url_helpers.admin_root_path, note.url
   end
 
-  test "notifies admin when listing is created already active" do
-    admin = users(:admin)
-    admin.update!(email_address: AppConfig.admin_notify_email)
+  test "notifies seller when listing is created already active" do
     seller = users(:other_seller)
 
-    assert_difference -> { admin.notifications.where(kind: "new_listing").count }, 1 do
+    assert_difference -> { seller.notifications.where(kind: "system").count }, 1 do
       listing = Listing.new(
         user: seller,
         title: "Created active listing",
@@ -85,22 +83,54 @@ class ListingTest < ActiveSupport::TestCase
     end
   end
 
-  test "does not notify admin when admin publishes their own listing" do
-    admin = users(:admin)
-    admin.update!(email_address: AppConfig.admin_notify_email, paypal_email: "admin@paypal.com", tos_accepted_at: Time.current)
+  test "approve moves pending listing to active and notifies followers" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending")
+    listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg") unless listing.photos.attached?
 
-    assert_no_difference -> { admin.notifications.where(kind: "new_listing").count } do
-      listing = Listing.new(
-        user: admin,
-        title: "Admin own listing",
-        condition: "good",
-        price_cents: 2_500,
-        currency: "USD",
-        status: "active"
-      )
-      listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg")
-      listing.save!
+    assert_difference -> { users(:buyer).notifications.where(kind: "new_listing").count }, 1 do
+      listing.approve!
     end
+    assert listing.reload.active?
+  end
+
+  test "approve clears pending approval alerts for that listing" do
+    admin = users(:admin)
+    admin.update!(email_address: AppConfig.admin_notify_email)
+    listing = listings(:draft_item)
+    listing.update!(status: "pending", title: "Needs review then approve")
+    listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg") unless listing.photos.attached?
+
+    assert Notification.exists?(kind: "listing_pending", notifiable: listing)
+    listing.approve!
+    assert_not Notification.exists?(kind: "listing_pending", notifiable: listing)
+    assert listing.reload.active?
+  end
+
+  test "reject returns pending listing to draft and notifies seller" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending")
+    seller = listing.user
+
+    assert_difference -> { seller.notifications.where(kind: "system").count }, 1 do
+      listing.reject!(reason: "Needs clearer photos")
+    end
+    assert listing.reload.draft?
+    note = seller.notifications.where(kind: "system").order(:id).last
+    assert_match(/Not approved/i, note.title)
+    assert_match(/clearer photos/i, note.body)
+  end
+
+  test "reject clears pending approval alerts for that listing" do
+    admin = users(:admin)
+    admin.update!(email_address: AppConfig.admin_notify_email)
+    listing = listings(:draft_item)
+    listing.update!(status: "pending", title: "Needs review then reject")
+    listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg") unless listing.photos.attached?
+
+    assert Notification.exists?(kind: "listing_pending", notifiable: listing)
+    listing.reject!
+    assert_not Notification.exists?(kind: "listing_pending", notifiable: listing)
   end
 
   test "does not notify when staying active" do

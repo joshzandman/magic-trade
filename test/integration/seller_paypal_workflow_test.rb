@@ -75,6 +75,6 @@ class SellerPaypalWorkflowTest < ActionDispatch::IntegrationTest
       }
     }
     assert_redirected_to listing_url(draft)
-    assert_equal "active", draft.reload.status
+    assert_equal "pending", draft.reload.status
   end
 end

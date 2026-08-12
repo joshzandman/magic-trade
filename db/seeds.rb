@@ -23,6 +23,17 @@ admin.assign_attributes(
 )
 admin.save!
 
+josh_admin = User.find_or_initialize_by(email_address: "joshzandman@gmail.com")
+josh_admin.assign_attributes(
+  password: "password123",
+  password_confirmation: "password123",
+  first_name: "Josh",
+  last_name: "Zandman",
+  role: "admin",
+  tos_accepted_at: Time.current
+)
+josh_admin.save!
+
 seller = User.find_or_initialize_by(email_address: "seller@magictrade.local")
 seller.assign_attributes(
   password: "password123",
@@ -219,7 +230,7 @@ if (sample = Listing.active.where.not(user: buyer).first)
 end
 
 photo_count = Listing.active.count { |l| l.photos.attached? }
-puts "Seeded users: admin@ / seller@ / maya@ / buyer@magictrade.local (password: password123)"
+puts "Seeded users: admin@magictrade.local / joshzandman@gmail.com / seller@ / maya@ / buyer@ (password: password123)"
 puts "Active listings with photos: #{photo_count}/#{Listing.active.count}"
 puts "Sold listings: #{Listing.sold.count}"
 puts "Paid orders: #{Order.paid.count} · 5★ ratings: #{Rating.where(score: 5).count}"

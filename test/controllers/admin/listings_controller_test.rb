@@ -1,0 +1,45 @@
+require "test_helper"
+
+class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @listing = listings(:draft_item)
+    @listing.update!(status: "pending")
+    @listing.photos.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "sample.jpg",
+      content_type: "image/jpeg"
+    ) unless @listing.photos.attached?
+  end
+
+  test "approve requires admin" do
+    sign_in_as users(:seller)
+    post approve_admin_listing_url(@listing)
+    assert_redirected_to root_url
+    assert @listing.reload.pending?
+  end
+
+  test "admin can approve pending listing" do
+    sign_in_as users(:admin)
+    post approve_admin_listing_url(@listing)
+    assert_redirected_to admin_root_url
+    assert @listing.reload.active?
+    assert_match(/Approved/i, flash[:notice].to_s)
+  end
+
+  test "admin can reject pending listing" do
+    sign_in_as users(:admin)
+    post reject_admin_listing_url(@listing)
+    assert_redirected_to admin_root_url
+    assert @listing.reload.draft?
+    assert_match(/Rejected/i, flash[:notice].to_s)
+  end
+
+  test "dashboard shows pending queue" do
+    sign_in_as users(:admin)
+    get admin_root_url
+    assert_response :success
+    assert_match "Pending approval", response.body
+    assert_match @listing.title, response.body
+    assert_match approve_admin_listing_path(@listing), response.body
+  end
+end

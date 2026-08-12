@@ -15,7 +15,7 @@ class Listing < ApplicationRecord
     "poor" => "Poor"
   }.freeze
 
-  STATUSES = %w[draft active sold removed].freeze
+  STATUSES = %w[draft pending active sold removed].freeze
 
   MIN_PRICE_CENTS = 100
   MAX_PRICE_CENTS = 500_000
@@ -43,6 +43,7 @@ class Listing < ApplicationRecord
   }.freeze
 
   scope :active, -> { where(status: "active") }
+  scope :pending, -> { where(status: "pending") }
   scope :sold, -> { where(status: "sold") }
   scope :profile_visible, -> { where(status: %w[active sold]) }
   scope :newest, -> { order(created_at: :desc) }
@@ -116,6 +117,10 @@ class Listing < ApplicationRecord
     status == "draft"
   end
 
+  def pending?
+    status == "pending"
+  end
+
   def active?
     status == "active"
   end
@@ -127,6 +132,35 @@ class Listing < ApplicationRecord
   def removed?
     status == "removed"
   end
+
+  def approve!
+    raise "Only pending listings can be approved" unless pending?
+
+    update!(status: "active")
+    clear_pending_approval_alerts!
+  end
+
+  def reject!(reason: nil)
+    raise "Only pending listings can be rejected" unless pending?
+
+    update!(status: "draft")
+    clear_pending_approval_alerts!
+    path = Rails.application.routes.url_helpers.edit_listing_path(self)
+    body = reason.presence || "An admin returned this listing to draft. Edit and publish again when ready."
+    Notification.notify!(
+      user: user,
+      kind: "system",
+      title: "Not approved: “#{title}”",
+      body: body,
+      url: path,
+      notifiable: self
+    )
+  end
+
+  def clear_pending_approval_alerts!
+    Notification.where(kind: "listing_pending", notifiable: self).delete_all
+  end
+  private :clear_pending_approval_alerts!
 
   def owned_by?(user)
     user.present? && user_id == user.id

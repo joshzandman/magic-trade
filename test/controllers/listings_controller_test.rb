@@ -163,7 +163,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
       }
     }
     assert_redirected_to listing_url(draft)
-    assert_equal "active", draft.reload.status
+    assert_equal "pending", draft.reload.status
+    assert_match(/approval/i, flash[:notice].to_s)
   end
 
   # --- create (legacy POST still works) ---
@@ -205,13 +206,13 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to listing_url(listing)
   end
 
-  test "create published notifies admin in-app" do
+  test "create published submits for admin approval" do
     admin = users(:admin)
     admin.update!(email_address: AppConfig.admin_notify_email)
     seller = users(:other_seller)
     sign_in_as seller
 
-    assert_difference -> { admin.notifications.where(kind: "new_listing").count }, 1 do
+    assert_difference -> { admin.notifications.where(kind: "listing_pending").count }, 1 do
       post listings_url, params: {
         listing: {
           title: "Brand new effect for sale",
@@ -226,14 +227,15 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     end
 
     listing = Listing.order(:id).last
-    assert_equal "active", listing.status
+    assert_equal "pending", listing.status
     assert_equal seller, listing.user
     assert listing.photos.attached?
     assert_redirected_to listing_url(listing)
+    assert_match(/approval/i, flash[:notice].to_s)
 
-    note = admin.notifications.where(kind: "new_listing").order(:id).last
+    note = admin.notifications.where(kind: "listing_pending").order(:id).last
     assert_match "Brand new effect for sale", note.title
-    assert_equal listing_path(listing), note.url
+    assert_equal admin_root_path, note.url
   end
 
   test "create publish without photo fails" do
@@ -360,13 +362,13 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal "Changed title needs tos", listing.reload.title
   end
 
-  test "draft to published notifies admin" do
+  test "draft to pending notifies admin for approval" do
     admin = users(:admin)
     admin.update!(email_address: AppConfig.admin_notify_email)
     sign_in_as users(:seller)
     listing = listings(:draft_item)
 
-    assert_difference -> { admin.notifications.where(kind: "new_listing").count }, 1 do
+    assert_difference -> { admin.notifications.where(kind: "listing_pending").count }, 1 do
       patch listing_url(listing), params: {
         listing: {
           title: listing.title,
@@ -378,7 +380,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
         }
       }
     end
-    assert_equal "active", listing.reload.status
+    assert_equal "pending", listing.reload.status
   end
 
   test "non owner cannot update" do

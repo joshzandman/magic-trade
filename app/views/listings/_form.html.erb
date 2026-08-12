@@ -124,12 +124,26 @@
   </div>
 
   <% can_publish = Current.user&.can_sell? %>
-  <% already_published = listing.persisted? && !listing.draft? %>
-  <% primary_action_label = already_published ? "Update listing" : "Publish listing" %>
-  <%# Only grey primary action for dirtiness on already-live listings; drafts can always publish once PayPal is set. %>
-  <% gate_publish_on_dirty = already_published %>
+  <% live = listing.persisted? && listing.active? %>
+  <% pending_review = listing.persisted? && listing.pending? %>
+  <% primary_action_label =
+       if live
+         "Update listing"
+       elsif pending_review
+         "Update & resubmit"
+       else
+         "Publish listing"
+       end %>
+  <%# Only grey primary action for dirtiness on already-live listings; drafts/pending can always publish once PayPal is set. %>
+  <% gate_publish_on_dirty = live %>
+  <% if pending_review %>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <p class="font-medium">Awaiting admin approval</p>
+      <p class="mt-1 text-amber-900/80">This listing is not public yet. An admin must approve it before buyers can see it.</p>
+    </div>
+  <% end %>
   <div class="flex flex-wrap items-center gap-3 border-t border-ink-100 pt-5">
-    <% unless already_published %>
+    <% unless live || pending_review %>
       <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
     <% end %>
     <% if can_publish %>

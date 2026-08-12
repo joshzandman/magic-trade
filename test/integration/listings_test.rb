@@ -72,7 +72,7 @@ class ListingsTest < ActionDispatch::IntegrationTest
       }
     }
     listing = Listing.order(:id).last
-    assert_equal "active", listing.status
+    assert_equal "pending", listing.status
     assert listing.photos.attached?
     assert_redirected_to listing_url(listing)
   end

@@ -2,24 +2,48 @@ module Listing::PublishNotifications
   extend ActiveSupport::Concern
 
   included do
-    after_save :track_published_transition
-    after_commit :notify_on_published, on: [ :create, :update ]
+    after_save :track_status_transitions
+    after_commit :notify_on_status_transitions, on: [ :create, :update ]
   end
 
   private
 
-  def track_published_transition
-    @just_published = saved_change_to_status? &&
-                      status == "active" &&
-                      status_before_last_save != "active"
+  def track_status_transitions
+    return unless saved_change_to_status?
+
+    @just_submitted_for_review = status == "pending" && status_before_last_save != "pending"
+    @just_published = status == "active" && status_before_last_save != "active"
   end
 
-  def notify_on_published
-    return unless @just_published
+  def notify_on_status_transitions
+    if @just_submitted_for_review
+      notify_admins_of_pending_review!
+    elsif @just_published
+      notify_followers_and_seller_of_live_listing!
+    end
+  ensure
+    @just_submitted_for_review = false
+    @just_published = false
+  end
 
+  def notify_admins_of_pending_review!
+    path = Rails.application.routes.url_helpers.admin_root_path
+    body = "$#{format("%.2f", price_dollars)} · #{condition_label} · Review in Admin"
+    notice_title = "Pending approval: “#{self.title}”"
+
+    notify_admins_in_app!(
+      title: notice_title,
+      body: body,
+      url: path,
+      kind: "listing_pending",
+      skip_user_ids: [ user_id ]
+    )
+  end
+
+  def notify_followers_and_seller_of_live_listing!
     path = Rails.application.routes.url_helpers.listing_path(self)
     body = "$#{format("%.2f", price_dollars)} · #{condition_label}"
-    notice_title = "#{user.display_name} listed “#{title}”"
+    notice_title = "#{user.display_name} listed “#{self.title}”"
 
     notified_ids = Set.new
 
@@ -36,12 +60,20 @@ module Listing::PublishNotifications
       notified_ids << follower.id
     end
 
-    notify_admins_in_app!(title: notice_title, body: body, url: path, skip_user_ids: notified_ids)
-  ensure
-    @just_published = false
+    # Seller confirmation when listing goes live (admin approval or seed/admin set active).
+    unless notified_ids.include?(user_id)
+      Notification.notify!(
+        user: user,
+        kind: "system",
+        title: "Live: “#{self.title}”",
+        body: "Your listing is approved and visible in the marketplace.",
+        url: path,
+        notifiable: self
+      )
+    end
   end
 
-  def notify_admins_in_app!(title:, body:, url:, skip_user_ids: [])
+  def notify_admins_in_app!(title:, body:, url:, kind: "new_listing", skip_user_ids: [])
     admin_email = AppConfig.admin_notify_email.to_s.strip.downcase
 
     recipients = User.where(role: "admin")
@@ -50,13 +82,12 @@ module Listing::PublishNotifications
     end
 
     recipients.find_each do |admin|
-      next if admin.id == user_id
       next if skip_user_ids.include?(admin.id)
 
       Notification.notify!(
         user: admin,
         actor: user,
-        kind: "new_listing",
+        kind: kind,
         title: title,
         body: body,
         url: url,
