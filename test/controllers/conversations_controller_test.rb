@@ -31,37 +31,81 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, seller.notifications.unread.where(kind: "new_message").count
   end
 
-  test "create starts conversation from listing as buyer" do
+  test "new compose does not create a conversation until first message" do
     sign_in_as users(:buyer)
     listing = listings(:cheap_silks)
 
-    assert_difference "Conversation.count", 1 do
-      post listing_conversations_url(listing)
+    assert_no_difference "Conversation.count" do
+      get new_listing_conversation_url(listing)
+    end
+
+    assert_response :success
+    assert_match "Start the conversation", response.body
+    assert_match listing.title, response.body
+  end
+
+  test "new redirects to existing conversation when messages already exist" do
+    sign_in_as users(:buyer)
+    get new_listing_conversation_url(listings(:active_wand))
+    assert_redirected_to conversation_url(conversations(:wand_chat))
+  end
+
+  test "message seller does not unarchive until a new message is sent" do
+    sign_in_as users(:buyer)
+    conversation = conversations(:wand_chat)
+    conversation.archive_for!(users(:buyer))
+    assert conversation.archived_for?(users(:buyer))
+
+    get new_listing_conversation_url(listings(:active_wand))
+    assert_redirected_to conversation_url(conversation)
+    assert conversation.reload.archived_for?(users(:buyer)),
+           "opening Message seller must not unarchive without a new message"
+
+    post conversation_messages_url(conversation), params: {
+      message: { body: "Still interested!" }
+    }
+    assert_redirected_to conversation_url(conversation)
+    assert_not conversation.reload.archived_for?(users(:buyer)),
+               "sending a message should unarchive the conversation"
+  end
+
+  test "create with message body creates conversation and first message" do
+    sign_in_as users(:buyer)
+    listing = listings(:cheap_silks)
+
+    assert_difference [ "Conversation.count", "Message.count" ], 1 do
+      post listing_conversations_url(listing), params: {
+        message: { body: "Is this still available?" }
+      }
     end
 
     conversation = Conversation.order(:id).last
     assert_equal listing, conversation.listing
     assert_equal users(:buyer), conversation.buyer
     assert_equal listing.user, conversation.seller
+    assert_equal "Is this still available?", conversation.messages.sole.body
     assert_redirected_to conversation_url(conversation)
   end
 
-  test "create reuses existing conversation" do
+  test "create without message body does not create conversation" do
     sign_in_as users(:buyer)
-    listing = listings(:active_wand)
+    listing = listings(:cheap_silks)
 
-    assert_no_difference "Conversation.count" do
-      post listing_conversations_url(listing)
+    assert_no_difference [ "Conversation.count", "Message.count" ] do
+      post listing_conversations_url(listing), params: {
+        message: { body: "   " }
+      }
     end
 
-    assert_redirected_to conversation_url(conversations(:wand_chat))
+    assert_response :unprocessable_entity
+    assert_match(/blank/i, response.body)
   end
 
   test "seller cannot start conversation on own listing" do
     sign_in_as users(:seller)
 
     assert_no_difference "Conversation.count" do
-      post listing_conversations_url(listings(:active_wand))
+      get new_listing_conversation_url(listings(:active_wand))
     end
 
     assert_redirected_to listing_url(listings(:active_wand))

@@ -155,7 +155,7 @@
         <% else %>
           <%= button_to "♡ Wishlist", listing_wishlist_items_path(@listing), method: :post, class: "btn-secondary" %>
         <% end %>
-        <%= button_to "Message seller", listing_conversations_path(@listing), method: :post, class: "btn-secondary" %>
+        <%= link_to "Message seller", new_listing_conversation_path(@listing), class: "btn-secondary" %>
       <% elsif !authenticated? && @listing.active? %>
         <button type="button"
                 class="btn-secondary cursor-not-allowed opacity-50"

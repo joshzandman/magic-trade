@@ -19,23 +19,56 @@ class ConversationsController < ApplicationController
     @conversation.mark_read_for!(Current.user)
   end
 
+  # Compose UI only — does not create a conversation until the first message is sent.
+  def new
+    @listing = Listing.find(params[:listing_id])
+    return unless ensure_can_message_listing!(@listing)
+
+    existing = Conversation.find_for(listing: @listing, buyer: Current.user)
+    if existing&.messages&.exists?
+      # Do not unarchive here — only a new message brings the thread back to the inbox.
+      redirect_to existing
+      return
+    end
+
+    # Drop abandoned empty shells from the old click-to-create flow.
+    existing&.destroy if existing && existing.messages.none?
+
+    @message = Message.new
+  end
+
+  # Creates the conversation only when the first message body is present.
   def create
-    listing = Listing.find(params[:listing_id])
+    @listing = Listing.find(params[:listing_id])
+    return unless ensure_can_message_listing!(@listing)
 
-    unless listing.publicly_visible? || listing.owned_by?(Current.user) || Current.user.admin?
-      redirect_to listings_path, alert: "That listing isn’t available."
+    body = params.dig(:message, :body).to_s
+    @message = Message.new(body: body, user: Current.user)
+
+    if body.strip.blank?
+      @message.errors.add(:body, "can't be blank")
+      render :new, status: :unprocessable_entity
       return
     end
 
-    if listing.owned_by?(Current.user)
-      redirect_to listing, alert: "You can’t message yourself."
-      return
+    conversation = nil
+    Conversation.transaction do
+      conversation = Conversation.find_or_create_for!(listing: @listing, buyer: Current.user)
+      @message.conversation = conversation
+      raise ActiveRecord::Rollback unless @message.save
     end
 
-    conversation = Conversation.find_or_create_for!(listing: listing, buyer: Current.user)
-    redirect_to conversation
-  rescue ActiveRecord::RecordInvalid => e
-    redirect_to listing_path(listing), alert: e.record.errors.full_messages.to_sentence.presence || "Couldn’t start conversation."
+    if @message.persisted?
+      redirect_to conversation
+    else
+      # If create failed after building conversation, clean empty shell.
+      if conversation&.persisted? && conversation.messages.none?
+        conversation.destroy
+      end
+      render :new, status: :unprocessable_entity
+    end
+  rescue ArgumentError, ActiveRecord::RecordInvalid => e
+    redirect_to listing_path(@listing), alert: e.message.presence || "Couldn’t start conversation."
   end
 
   def archive
@@ -52,5 +85,19 @@ class ConversationsController < ApplicationController
 
   def set_conversation
     @conversation = Conversation.for_user(Current.user).find(params[:id])
+  end
+
+  def ensure_can_message_listing!(listing)
+    unless listing.publicly_visible? || listing.owned_by?(Current.user) || Current.user.admin?
+      redirect_to listings_path, alert: "That listing isn’t available."
+      return false
+    end
+
+    if listing.owned_by?(Current.user)
+      redirect_to listing, alert: "You can’t message yourself."
+      return false
+    end
+
+    true
   end
 end

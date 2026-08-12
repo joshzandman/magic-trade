@@ -39,7 +39,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Buy with PayPal", response.body
     assert_no_match "Create an Account to purchase", response.body
-    assert_match listing_conversations_path(listings(:active_wand)), response.body
+    assert_match new_listing_conversation_path(listings(:active_wand)), response.body
   end
 
   # --- new ---

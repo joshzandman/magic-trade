@@ -17,14 +17,16 @@ class Conversation < ApplicationRecord
   scope :for_user, ->(user) {
     where("buyer_id = :id OR seller_id = :id", id: user.id)
   }
+  # Only threads that actually have messages (no empty shells from abandoned composes).
+  scope :with_messages, -> { where.not(last_message_at: nil) }
   scope :active_for, ->(user) {
-    for_user(user).where(
+    with_messages.for_user(user).where(
       "(buyer_id = :id AND buyer_archived_at IS NULL) OR (seller_id = :id AND seller_archived_at IS NULL)",
       id: user.id
     )
   }
   scope :archived_for, ->(user) {
-    for_user(user).where(
+    with_messages.for_user(user).where(
       "(buyer_id = :id AND buyer_archived_at IS NOT NULL) OR (seller_id = :id AND seller_archived_at IS NOT NULL)",
       id: user.id
     )
@@ -33,17 +35,22 @@ class Conversation < ApplicationRecord
     order(Arel.sql("CASE WHEN last_message_at IS NULL THEN 1 ELSE 0 END, last_message_at DESC, updated_at DESC"))
   }
 
+  def self.find_for(listing:, buyer:)
+    raise ArgumentError, "listing required" if listing.blank?
+    raise ArgumentError, "buyer required" if buyer.blank?
+
+    find_by(listing: listing, buyer: buyer)
+  end
+
   def self.find_or_create_for!(listing:, buyer:)
     raise ArgumentError, "listing required" if listing.blank?
     raise ArgumentError, "buyer required" if buyer.blank?
     raise ArgumentError, "cannot message your own listing" if listing.user_id == buyer.id
 
-    conversation = find_or_create_by!(listing: listing, buyer: buyer) do |record|
+    find_or_create_by!(listing: listing, buyer: buyer) do |record|
       record.seller = listing.user
     end
-    # Re-opening from a listing should unarchive for the buyer.
-    conversation.unarchive_for!(buyer) if conversation.archived_for?(buyer)
-    conversation
+    # Unarchive only happens when a new message is sent (Message after_create hooks).
   end
 
   def participant?(user)
