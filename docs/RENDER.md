@@ -1,0 +1,103 @@
+# Deploy MagicShire on Render
+
+Simpler than Hatchbox/Kamal for a first launch. No root SSH.
+
+## Prerequisites
+
+- GitHub repo up to date on `main`
+- Local `config/master.key` (for `RAILS_MASTER_KEY`)
+- PayPal **sandbox** Client ID + Secret (optional for first boot; needed for checkout)
+
+## Option A — Blueprint (recommended)
+
+1. Push this repo to GitHub (includes `render.yaml` + `bin/render-build.sh`).
+2. Go to [dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint**
+3. Connect the **magic-trade** repo
+4. Render creates:
+   - Postgres (`magicshire-db`, free plan)
+   - Web service (`magicshire`, free plan)
+5. When prompted for secrets, set:
+
+| Key | Value |
+|-----|--------|
+| `RAILS_MASTER_KEY` | contents of `config/master.key` |
+| `APP_HOST` | `https://magicshire.onrender.com` (or your custom domain later — **no trailing slash**) |
+| `PAYPAL_CLIENT_ID` | sandbox ID |
+| `PAYPAL_CLIENT_SECRET` | sandbox secret |
+| `PAYPAL_WEBHOOK_ID` | leave blank until webhook exists |
+
+6. Deploy. Wait for build + migrate (`db:prepare` in build script).
+7. Open `https://YOUR-SERVICE.onrender.com/up` — should be OK.
+
+## Option B — Manual (same result)
+
+1. **New → PostgreSQL** → free, same region as app (e.g. Oregon)
+2. **New → Web Service** → connect repo
+   - Runtime: **Ruby**
+   - Branch: `main`
+   - Build: `./bin/render-build.sh`
+   - Start: `bundle exec puma -C config/puma.rb`
+   - Health check path: `/up`
+3. Env vars: link `DATABASE_URL` from the Postgres instance; set the table above
+4. Deploy
+
+## After first deploy (blank DB — no seed)
+
+**Shell** on the web service (Render dashboard → Shell):
+
+```ruby
+User.create!(
+  email_address: "joshzandman@gmail.com",
+  password: "USE_A_STRONG_PASSWORD",
+  password_confirmation: "USE_A_STRONG_PASSWORD",
+  first_name: "Josh",
+  last_name: "Zandman",
+  role: "admin",
+  tos_accepted_at: Time.current
+)
+```
+
+Sign in at `/session/new`.
+
+## Free tier notes
+
+- Free web services **spin down** after idle; first request can take ~30–60s
+- Free Postgres has limits; fine for private beta
+- Upgrade when you take real payments / need always-on
+
+## PayPal webhook (after HTTPS URL is known)
+
+1. PayPal Developer → Sandbox app → Webhooks  
+2. URL: `https://YOUR-SERVICE.onrender.com/webhooks/paypal`  
+3. Copy Webhook ID → Render env `PAYPAL_WEBHOOK_ID` → redeploy  
+4. Keep `PAYPAL_MODE=sandbox` until E2E works  
+
+## E2E smoke
+
+1. `/up` healthy  
+2. Admin signs in  
+3. Seller publishes listing → **pending**  
+4. Admin approves → **active**  
+5. Buyer sandbox PayPal checkout → **paid** / **sold**  
+6. Seller alert → order  
+
+## Custom domain (later)
+
+Render → service → **Settings → Custom Domains** → add domain → set `APP_HOST` to `https://yourdomain.com` → redeploy.
+
+## Active Storage photos
+
+Disk storage is ephemeral on free web instances (lost on redeploy). For lasting photos:
+
+- Add a **persistent disk** on a paid instance, or  
+- Configure S3/R2 later  
+
+For first “does the site boot?” deploy, this is OK.
+
+## Local master key
+
+```bash
+cat config/master.key
+```
+
+Never commit that file or paste it into public chat.
