@@ -196,7 +196,7 @@ products.select { |p| p[:sold] }.each_with_index do |attrs, index|
 end
 
 # Keep completed_sales_count in sync with paid orders
-[seller, seller_two].each do |user|
+[ seller, seller_two ].each do |user|
   user.update!(completed_sales_count: Order.paid.where(seller: user).count)
 end
 

@@ -86,4 +86,3 @@ class RatingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match("(1)", response.body)
   end
 end
-
