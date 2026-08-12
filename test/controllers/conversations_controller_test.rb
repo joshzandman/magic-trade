@@ -44,6 +44,23 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_match listing.title, response.body
   end
 
+  test "buyer can message seller on a sold listing they purchased" do
+    sign_in_as users(:buyer)
+    listing = listings(:sold_item)
+    assert listing.sold?
+    assert orders(:paid_sale).buyer_id == users(:buyer).id
+
+    get new_listing_conversation_url(listing)
+    assert_response :success
+    assert_match "Start the conversation", response.body
+  end
+
+  test "stranger cannot message sold listing" do
+    sign_in_as users(:other_seller)
+    get new_listing_conversation_url(listings(:sold_item))
+    assert_redirected_to listings_url
+  end
+
   test "new redirects to existing conversation when messages already exist" do
     sign_in_as users(:buyer)
     get new_listing_conversation_url(listings(:active_wand))

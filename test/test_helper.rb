@@ -2,6 +2,10 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 
+# Never hit real PayPal during tests (dotenv may load sandbox keys from .env).
+# Individual tests can temporarily set PAYPAL_MODE and replace Paypal::Client.new.
+ENV["PAYPAL_MODE"] = "mock"
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers

@@ -2,6 +2,12 @@ class OrdersController < ApplicationController
   before_action :set_order, only: %i[show capture mock_paypal]
   before_action :require_buyer!, only: %i[show capture mock_paypal]
 
+  def index
+    @orders = Current.user.orders_as_buyer
+      .includes(:listing, :seller, :rating)
+      .newest
+  end
+
   def create
     listing = Listing.find(params[:listing_id])
     tos = ActiveModel::Type::Boolean.new.cast(params[:tos_accepted])

@@ -88,7 +88,8 @@ class ConversationsController < ApplicationController
   end
 
   def ensure_can_message_listing!(listing)
-    unless listing.publicly_visible? || listing.owned_by?(Current.user) || Current.user.admin?
+    buyer_of_listing = Order.exists?(listing_id: listing.id, buyer_id: Current.user.id)
+    unless listing.publicly_visible? || listing.owned_by?(Current.user) || Current.user.admin? || buyer_of_listing
       redirect_to listings_path, alert: "That listing isn’t available."
       return false
     end
@@ -101,3 +102,4 @@ class ConversationsController < ApplicationController
     true
   end
 end
+

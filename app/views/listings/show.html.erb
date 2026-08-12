@@ -212,7 +212,8 @@
           <% if @listing.user.paypal_email.blank? %>
             <div class="card p-5 text-sm text-ink-600">This seller hasn’t added a PayPal email yet. Purchase is unavailable.</div>
           <% else %>
-            <%= form_with url: listing_orders_path(@listing), method: :post, class: "card space-y-4 p-5" do %>
+            <%# turbo: false — redirect goes to PayPal (cross-origin); Turbo fetch would hit CORS %>
+            <%= form_with url: listing_orders_path(@listing), method: :post, data: { turbo: false }, class: "card space-y-4 p-5" do %>
               <label class="flex items-start gap-3 text-sm text-ink-700">
                 <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
                 <span>

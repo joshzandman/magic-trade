@@ -24,9 +24,10 @@ module Paypal
 
     def mock_create
       paypal_id = "MOCK-#{order.id}-#{SecureRandom.hex(4)}"
+      # Relative path so Turbo stays same-origin (localhost vs 127.0.0.1).
       Result.new(
         paypal_order_id: paypal_id,
-        approve_url: url_helpers.mock_paypal_order_url(order, **url_options)
+        approve_url: url_helpers.mock_paypal_order_path(order)
       )
     end
 

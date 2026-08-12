@@ -1,0 +1,64 @@
+<% content_for :title, "My orders — MagicShire" %>
+
+<div class="mb-8">
+  <h1 class="page-title">My orders</h1>
+  <p class="mt-2 text-sm text-ink-500">Purchases you’ve started or completed as a buyer.</p>
+</div>
+
+<% if @orders.any? %>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Item</th>
+          <th>Seller</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th class="!text-right"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @orders.each do |order| %>
+          <tr>
+            <td class="font-medium text-ink-900">#<%= order.id %></td>
+            <td>
+              <%= link_to order.listing.title, order_path(order), class: "font-medium text-ink-800 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
+            </td>
+            <td>
+              <%= link_to order.seller.display_name, user_path(order.seller), class: "text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
+            </td>
+            <td class="whitespace-nowrap font-semibold tabular-nums">
+              $<%= number_with_precision(order.amount_dollars, precision: 2) %>
+            </td>
+            <td>
+              <span class="<%= status_badge_class(order.status) %>"><%= order.status.humanize %></span>
+              <% if order.rateable_by?(Current.user) %>
+                <span class="mt-1 block text-xs text-ink-500">Rate seller</span>
+              <% elsif order.rating.present? %>
+                <span class="mt-1 block text-xs text-ink-500">Rated <%= order.rating.score %>/5</span>
+              <% end %>
+            </td>
+            <td class="whitespace-nowrap text-sm text-ink-600">
+              <%= (order.paid_at || order.created_at).to_fs(:short) %>
+            </td>
+            <td class="!text-right">
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <%= link_to "Message seller", new_listing_conversation_path(order.listing),
+                      class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+                <%= link_to "View", order_path(order), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="card border-dashed p-12 text-center">
+    <p class="font-display text-xl text-ink-800">No orders yet</p>
+    <p class="mt-2 text-sm text-ink-500">When you buy something, it will show up here.</p>
+    <%= link_to "Browse listings", listings_path, class: "btn-primary mt-6" %>
+  </div>
+<% end %>
