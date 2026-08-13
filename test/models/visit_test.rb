@@ -23,4 +23,17 @@ class VisitTest < ActiveSupport::TestCase
     assert_equal 1, today[:guests]
     assert_equal 3, today[:total]
   end
+
+  test "month_rows groups days under the current month" do
+    Visit.record!(user: users(:buyer))
+    Visit.record!(guest_token: "g1")
+
+    current = Visit.month_rows.first
+    assert current[:current]
+    assert_equal Date.current.beginning_of_month, current[:month]
+    assert_equal 1, current[:members]
+    assert_equal 1, current[:guests]
+    assert_equal 2, current[:total]
+    assert current[:days].any? { |row| row[:date] == Date.current && row[:total] == 2 }
+  end
 end

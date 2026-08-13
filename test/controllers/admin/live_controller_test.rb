@@ -27,6 +27,7 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     assert_match "Member", response.body
     assert_match "Guests", response.body
     assert_match "Total visits", response.body
+    assert_match Date.current.strftime("%B %Y"), response.body
     assert_match "3", response.body
     assert_match event.title, response.body
     assert_match "Sold", response.body

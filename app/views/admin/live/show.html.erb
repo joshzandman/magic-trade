@@ -11,13 +11,13 @@
   <%= link_to "Dashboard", admin_root_path, class: "btn-secondary" %>
 </div>
 
-<div class="grid gap-4 lg:grid-cols-2">
+<div class="grid items-start gap-4 lg:grid-cols-2">
   <%= render "admin/live/presence",
         viewers: @viewers,
         member_count: @member_count,
         guest_count: @guest_count %>
   <%= render "admin/live/visits",
-        days: @visit_days,
+        months: @visit_months,
         today_total: @today_visits %>
 </div>
 

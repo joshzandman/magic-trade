@@ -42,7 +42,7 @@
   }
 
   body {
-    --ms-asset-rev: 24;
+    --ms-asset-rev: 25;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -293,6 +293,35 @@
 
   .admin-live-events:empty {
     display: none;
+  }
+
+  .admin-live-visits-scroll.is-scrollable {
+    max-height: calc(5 * 2.75rem);
+    overflow-y: auto;
+  }
+
+  .admin-live-visits-scroll summary {
+    list-style: none;
+  }
+
+  .admin-live-visits-scroll summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .admin-live-visits-scroll summary::before {
+    content: "";
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-right: 0.5rem;
+    border-right: 1.5px solid var(--color-ink-400);
+    border-bottom: 1.5px solid var(--color-ink-400);
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+
+  .admin-live-visits-scroll details[open] > summary::before {
+    transform: rotate(45deg);
   }
 
   .my-listings-price {
