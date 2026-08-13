@@ -8,7 +8,7 @@
   <% end %>
 </div>
 
-<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+<div class="mb-6 space-y-3">
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="page-title">Order #<%= @order.id %></h1>
     <span class="<%= status_badge_class(@order.status) %>"><%= @order.status.humanize %></span>
@@ -49,6 +49,25 @@
         <th class="!text-ink-500">Paid at</th>
         <td><%= @order.paid_at&.to_fs(:long) || "—" %></td>
       </tr>
+      <tr>
+        <th class="!text-ink-500">Shipping</th>
+        <td>
+          <% if @order.shipped? %>
+            <span class="<%= status_badge_class("shipped") %>">Shipped</span>
+            <span class="ml-2 text-sm text-ink-600"><%= @order.shipped_at.to_fs(:long) %></span>
+          <% elsif @order.paid? %>
+            <span class="text-sm text-ink-600">Not shipped yet</span>
+          <% else %>
+            —
+          <% end %>
+        </td>
+      </tr>
+      <% if @order.tracking_number.present? %>
+        <tr>
+          <th class="!text-ink-500">Tracking</th>
+          <td class="font-mono text-sm text-ink-800"><%= @order.tracking_number %></td>
+        </tr>
+      <% end %>
     </tbody>
   </table>
 </div>
@@ -62,10 +81,47 @@
   </div>
 <% end %>
 
+<% if @order.refunded? %>
+  <div class="max-w-xl rounded-2xl border border-ink-200 bg-ink-50 p-5 text-sm text-ink-800">
+    <p class="font-semibold">Refunded</p>
+    <p class="mt-1 leading-relaxed">This PayPal payment was refunded. Arrange any remaining details directly with the other party.</p>
+  </div>
+<% end %>
+
+<% if @order.paid? && (@order.seller_id == Current.user.id || Current.user.admin?) %>
+  <div class="card mb-6 max-w-xl space-y-3 p-5">
+    <h2 class="text-sm font-semibold text-ink-900"><%= @order.shipped? ? "Update shipping" : "Mark as shipped" %></h2>
+    <p class="text-sm text-ink-600">
+      <% if @order.shipped? %>
+        You can add or change the tracking number. Shipping is still between you and the buyer.
+      <% else %>
+        Let the buyer know you’ve sent the item. Tracking is optional.
+      <% end %>
+    </p>
+    <%= form_with url: ship_order_path(@order), method: :post, class: "space-y-3" do %>
+      <div>
+        <label for="tracking_number" class="label">Tracking number (optional)</label>
+        <input type="text" name="tracking_number" id="tracking_number"
+               value="<%= @order.tracking_number %>" maxlength="80" autocomplete="off"
+               class="input" placeholder="USPS / UPS / FedEx" />
+      </div>
+      <button type="submit" class="btn-primary">
+        <%= @order.shipped? ? "Save tracking" : "Mark shipped" %>
+      </button>
+    <% end %>
+  </div>
+<% end %>
+
 <% if @order.paid? %>
   <div class="max-w-xl rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
-    <p class="font-semibold">Payment recorded</p>
-    <p class="mt-1 leading-relaxed">Arrange shipping directly with the seller. The platform is not part of the peer payment.</p>
+    <p class="font-semibold"><%= @order.shipped? ? "Shipped" : "Payment recorded" %></p>
+    <p class="mt-1 leading-relaxed">
+      <% if @order.shipped? %>
+        The seller marked this as shipped<% if @order.tracking_number.present? %>; tracking <span class="font-mono"><%= @order.tracking_number %></span><% end %>. Arrange any leftover details directly.
+      <% else %>
+        Arrange shipping directly with the seller. The platform is not part of the peer payment.
+      <% end %>
+    </p>
   </div>
 
   <% if @order.buyer_id == Current.user.id || Current.user.admin? %>

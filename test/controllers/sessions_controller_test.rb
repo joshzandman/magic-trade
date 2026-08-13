@@ -28,7 +28,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "destroy signs out" do
     sign_in_as users(:buyer)
     delete session_url
-    assert_redirected_to new_session_url
+    assert_redirected_to root_url
 
     get profile_url
     assert_redirected_to new_session_url

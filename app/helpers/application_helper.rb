@@ -12,8 +12,8 @@ module ApplicationHelper
     case status.to_s
     when "active", "paid" then "badge-success"
     when "open", "draft", "pending" then "badge-warn"
-    when "sold" then "badge-gold"
-    when "failed", "cancelled", "disputed", "removed" then "badge-muted"
+    when "sold", "shipped" then "badge-gold"
+    when "failed", "cancelled", "disputed", "removed", "refunded" then "badge-muted"
     else "badge-muted"
     end
   end

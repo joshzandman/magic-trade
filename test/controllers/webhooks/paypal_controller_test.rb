@@ -68,6 +68,67 @@ class Webhooks::PaypalControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "refunded event marks paid order refunded" do
+    order = orders(:paid_sale)
+    payload = {
+      event_type: "PAYMENT.CAPTURE.REFUNDED",
+      resource: {
+        id: "REFUND-1",
+        status: "COMPLETED",
+        supplementary_data: {
+          related_ids: { order_id: order.paypal_order_id }
+        }
+      }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+
+    assert_response :ok
+    assert order.reload.refunded?
+  end
+
+  test "refunded event matches capture id from up link" do
+    order = orders(:paid_sale)
+    payload = {
+      event_type: "PAYMENT.CAPTURE.REFUNDED",
+      resource: {
+        id: "REFUND-2",
+        status: "COMPLETED",
+        links: [
+          { "rel" => "up", "href" => "https://api.paypal.com/v2/payments/captures/#{order.paypal_capture_id}" }
+        ]
+      }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+
+    assert_response :ok
+    assert order.reload.refunded?
+  end
+
+  test "refunded event is idempotent" do
+    order = orders(:paid_sale)
+    Orders::MarkRefunded.call(order)
+
+    payload = {
+      event_type: "PAYMENT.CAPTURE.REFUNDED",
+      resource: {
+        id: "REFUND-3",
+        supplementary_data: { related_ids: { order_id: order.paypal_order_id } }
+      }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+    assert_response :ok
+    assert order.reload.refunded?
+  end
+
   test "denied events return ok without changing order" do
     order = orders(:open_checkout)
     payload = {

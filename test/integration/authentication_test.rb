@@ -39,6 +39,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_response :redirect
 
     delete session_url
-    assert_redirected_to new_session_url
+    assert_redirected_to root_url
   end
 end

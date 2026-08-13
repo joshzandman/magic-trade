@@ -1,20 +1,20 @@
 class OrdersController < ApplicationController
   prepend_before_action :restore_session_from_paypal_return, only: %i[show capture]
-  before_action :set_order, only: %i[show capture mock_paypal contact]
-  before_action :require_participant!, only: %i[show capture mock_paypal contact]
+  before_action :set_order, only: %i[show capture mock_paypal contact ship]
+  before_action :require_participant!, only: %i[show capture mock_paypal contact ship]
 
   # Buyer purchases list — paid only; abandoned PayPal checkouts stay off this page.
   def index
     @orders = Current.user.orders_as_buyer
-      .paid
+      .recorded
       .includes(:listing, :seller, :rating)
       .newest
   end
 
-  # Seller sales list (paid orders)
+  # Seller sales list (paid + refunded)
   def sold
     @orders = Current.user.orders_as_seller
-      .paid
+      .recorded
       .includes(:listing, :buyer, :rating)
       .newest
   end
@@ -72,6 +72,19 @@ class OrdersController < ApplicationController
   rescue Paypal::Client::Error => e
     redirect_to order_path(@order), alert: "PayPal capture failed: #{e.message}"
   rescue StandardError => e
+    redirect_to order_path(@order), alert: e.message
+  end
+
+  def ship
+    unless @order.seller_id == Current.user.id || Current.user.admin?
+      redirect_to order_path(@order), alert: "Only the seller can mark this shipped."
+      return
+    end
+
+    Orders::MarkShipped.call(@order, tracking_number: params[:tracking_number])
+    notice = @order.tracking_number.present? ? "Marked as shipped." : "Marked as shipped. Add tracking anytime."
+    redirect_to order_path(@order), notice: notice
+  rescue Orders::MarkShipped::Error => e
     redirect_to order_path(@order), alert: e.message
   end
 

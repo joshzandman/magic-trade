@@ -11,6 +11,15 @@ class OrderTest < ActiveSupport::TestCase
     assert orders(:open_checkout).open?
     assert_not orders(:paid_sale).open?
     assert orders(:paid_sale).paid?
+    assert_not orders(:paid_sale).refunded?
+  end
+
+  test "recorded scope includes paid and refunded" do
+    order = orders(:paid_sale)
+    assert_includes Order.recorded, order
+    order.update!(status: "refunded")
+    assert_includes Order.recorded, order.reload
+    assert_not_includes Order.recorded, orders(:open_checkout)
   end
 
   test "status validation" do

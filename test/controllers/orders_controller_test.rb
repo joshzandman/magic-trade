@@ -39,6 +39,23 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_no_match orders(:open_checkout).listing.title, response.body
   end
 
+  test "refunded orders stay on purchases and sold" do
+    order = orders(:paid_sale)
+    Orders::MarkRefunded.call(order)
+
+    sign_in_as users(:buyer)
+    get purchases_url
+    assert_response :success
+    assert_match order.listing.title, response.body
+    assert_match "Refunded", response.body
+
+    sign_in_as users(:seller)
+    get sold_url
+    assert_response :success
+    assert_match order.listing.title, response.body
+    assert_match "Refunded", response.body
+  end
+
   test "order show includes message action for buyer" do
     sign_in_as users(:buyer)
     order = orders(:paid_sale)
@@ -106,6 +123,37 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:seller)
     get order_url(orders(:paid_sale))
     assert_response :success
+  end
+
+  test "seller can mark a paid order shipped" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+
+    post ship_order_url(order), params: { tracking_number: "1Z999AA10123456784" }
+    assert_redirected_to order_url(order)
+    assert order.reload.shipped?
+    assert_equal "1Z999AA10123456784", order.tracking_number
+
+    follow_redirect!
+    assert_match "Shipped", response.body
+    assert_match "1Z999AA10123456784", response.body
+  end
+
+  test "buyer cannot mark shipped" do
+    sign_in_as users(:buyer)
+    order = orders(:paid_sale)
+
+    post ship_order_url(order), params: { tracking_number: "NOPE" }
+    assert_redirected_to order_url(order)
+    assert_not order.reload.shipped?
+  end
+
+  test "seller sees mark shipped form on paid order" do
+    sign_in_as users(:seller)
+    get order_url(orders(:paid_sale))
+    assert_response :success
+    assert_select "form[action=?]", ship_order_path(orders(:paid_sale))
+    assert_match "Mark shipped", response.body
   end
 
   test "capture marks paid" do

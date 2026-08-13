@@ -34,6 +34,11 @@
             </td>
             <td>
               <span class="<%= status_badge_class(order.status) %>"><%= order.status.humanize %></span>
+              <% if order.shipped? && order.paid? %>
+                <span class="mt-1 block text-xs text-ink-500">Shipped</span>
+              <% elsif order.paid? %>
+                <span class="mt-1 block text-xs text-ink-500">Not shipped</span>
+              <% end %>
               <% if order.rating.present? %>
                 <span class="mt-1 block text-xs text-ink-500">Buyer rated <%= order.rating.score %>/5</span>
               <% end %>

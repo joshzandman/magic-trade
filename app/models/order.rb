@@ -4,17 +4,21 @@ class Order < ApplicationRecord
   belongs_to :seller, class_name: "User"
   has_one :rating, dependent: :destroy
 
-  STATUSES = %w[open paid cancelled disputed].freeze
+  STATUSES = %w[open paid cancelled disputed refunded].freeze
   PAYPAL_RETURN_PURPOSE = :paypal_return
   PAYPAL_RETURN_EXPIRES_IN = 2.hours
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
   validates :currency, presence: true
+  validates :tracking_number, length: { maximum: 80 }, allow_blank: true
 
   scope :newest, -> { order(created_at: :desc) }
   scope :paid, -> { where(status: "paid") }
+  scope :refunded, -> { where(status: "refunded") }
   scope :open_orders, -> { where(status: "open") }
+  # Purchases / Sold: finished payments, including later refunds.
+  scope :recorded, -> { where(status: %w[paid refunded]) }
 
   def paid?
     status == "paid"
@@ -22,6 +26,14 @@ class Order < ApplicationRecord
 
   def open?
     status == "open"
+  end
+
+  def refunded?
+    status == "refunded"
+  end
+
+  def shipped?
+    shipped_at.present?
   end
 
   def amount_dollars

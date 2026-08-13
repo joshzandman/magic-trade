@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_12_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_040000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -135,9 +135,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_070000) do
     t.string "paypal_capture_id"
     t.string "paypal_order_id"
     t.integer "seller_id", null: false
+    t.datetime "shipped_at"
     t.text "shipping_notes"
     t.string "status", default: "open", null: false
     t.datetime "tos_accepted_at"
+    t.string "tracking_number"
     t.datetime "updated_at", null: false
     t.index ["buyer_id"], name: "index_orders_on_buyer_id"
     t.index ["listing_id"], name: "index_orders_on_listing_id"
