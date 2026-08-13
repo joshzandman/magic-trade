@@ -37,6 +37,38 @@ class UserTest < ActiveSupport::TestCase
     assert_not users(:buyer).admin?
   end
 
+  test "banned?" do
+    assert_not users(:seller).banned?
+    users(:seller).update!(banned_at: Time.current)
+    assert users(:seller).banned?
+    assert users(:seller).inactive?
+  end
+
+  test "deleted accounts are inactive" do
+    user = users(:buyer)
+    assert_not user.deleted?
+    assert_not user.inactive?
+    user.update!(deleted_at: Time.current)
+    assert user.deleted?
+    assert user.inactive?
+    assert_not user.banned?
+  end
+
+  test "admin_email prefers the address from before deletion" do
+    user = users(:buyer)
+    assert_equal user.email_address, user.admin_email
+
+    user.update!(removed_email: "kept@example.com", email_address: "deleted-1@deleted.invalid")
+    assert_equal "kept@example.com", user.admin_email
+  end
+
+  test "bannable_by rejects self and admins" do
+    assert users(:seller).bannable_by?(users(:admin))
+    assert_not users(:admin).bannable_by?(users(:admin))
+    assert_not users(:seller).bannable_by?(users(:seller))
+    assert_not users(:buyer).bannable_by?(users(:seller))
+  end
+
   test "following?" do
     assert users(:buyer).following?(users(:seller))
     assert_not users(:seller).following?(users(:buyer))

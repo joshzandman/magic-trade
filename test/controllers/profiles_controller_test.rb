@@ -59,4 +59,49 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_match "Email address has already been taken", response.body
   end
+
+  test "profile shows delete account with DELETE confirmation" do
+    sign_in_as users(:seller)
+    get profile_url
+    assert_response :success
+    assert_match "Delete account and remove all data", response.body
+    assert_match "unrecoverable", response.body
+    assert_match "Type DELETE to confirm", response.body
+  end
+
+  test "destroy requires DELETE confirmation" do
+    sign_in_as users(:seller)
+
+    assert_no_difference -> { User.where.not(deleted_at: nil).count } do
+      delete profile_url, params: { confirmation: "please" }
+    end
+
+    assert_redirected_to profile_url
+    assert_match(/Type DELETE/i, flash[:alert].to_s)
+    assert_not users(:seller).reload.deleted?
+  end
+
+  test "destroy deletes the account and signs out" do
+    seller = users(:seller)
+    email = seller.email_address
+    sign_in_as seller
+
+    delete profile_url, params: { confirmation: "DELETE" }
+    assert_redirected_to root_url
+    assert_match(/deleted/i, flash[:notice].to_s)
+    assert seller.reload.deleted?
+
+    get profile_url
+    assert_redirected_to new_session_url
+
+    post session_url, params: { email_address: email, password: "password123" }
+    assert_redirected_to new_session_url
+  end
+
+  test "admin does not see delete account" do
+    sign_in_as users(:admin)
+    get profile_url
+    assert_response :success
+    assert_no_match "Delete account and remove all data", response.body
+  end
 end

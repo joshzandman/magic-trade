@@ -1,0 +1,154 @@
+<% content_for :title, "#{@user.display_name} — Admin — MagicShire" %>
+
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
+    <div class="mt-1 flex flex-wrap items-center gap-2">
+      <h1 class="page-title"><%= @user.display_name %></h1>
+      <% if @user.admin? %>
+        <span class="badge-gold">admin</span>
+      <% else %>
+        <span class="badge-muted">member</span>
+      <% end %>
+      <% if @user.banned? %>
+        <span class="badge-danger">banned</span>
+      <% elsif @user.deleted? %>
+        <span class="badge-muted">Removed</span>
+      <% end %>
+    </div>
+    <p class="mt-2 text-sm text-ink-500"><%= @user.admin_email %></p>
+    <% if @user.paypal_email.present? %>
+      <p class="mt-0.5 font-mono text-xs text-ink-400"><%= @user.paypal_email %></p>
+    <% end %>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= link_to "All users", admin_users_path, class: "btn-secondary" %>
+    <%= link_to "Public profile", user_path(@user), class: "btn-secondary" %>
+    <% unless @user.admin? || @user == Current.user || @user.deleted? %>
+      <%= button_to "View as this user", impersonate_admin_user_path(@user), method: :post, class: "btn-primary cursor-pointer" %>
+    <% end %>
+    <% if @user.banned? && !@user.deleted? %>
+      <%= button_to "Unban", unban_admin_user_path(@user), method: :post, class: "btn-secondary cursor-pointer" %>
+    <% elsif @user.bannable_by?(Current.user) %>
+      <%= button_to "Ban user", ban_admin_user_path(@user), method: :post,
+            class: "btn-danger cursor-pointer",
+            form: { data: { turbo_confirm: "Ban #{@user.display_name}? Their listings and open offers will be removed, and they won’t be able to sign in." } } %>
+    <% end %>
+  </div>
+</div>
+
+<% if @user.deleted? %>
+  <p class="flash-alert mb-6">Removed their account <%= pretty_time(@user.deleted_at, format: :long) %>. Name and email stay here for orders and support. Paid orders stay on record.</p>
+<% elsif @user.banned? %>
+  <p class="flash-alert mb-6">No longer active as of <%= pretty_time(@user.banned_at, format: :long) %>. Live listings were removed. Paid orders stay on record.</p>
+<% end %>
+
+<div class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <%= admin_stat_card(label: "Live listings", value: @listing_counts["active"].to_i, hint: "#{@listing_counts["draft"].to_i} drafts · #{@listing_counts["removed"].to_i} removed") %>
+  <%= admin_stat_card(label: "Sold listings", value: @listing_counts["sold"].to_i) %>
+  <%= admin_stat_card(label: "Purchases", value: @purchase_count) %>
+  <%= admin_stat_card(label: "Sales", value: @sale_count, hint: "#{pluralize(@user.completed_sales_count, "completed sale")}") %>
+</div>
+
+<section class="mb-10">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="section-title">Listings</h2>
+    <span class="text-xs text-ink-400"><%= pluralize(@listings.size, "listing") %></span>
+  </div>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Price</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @listings.any? %>
+          <% @listings.each do |listing| %>
+            <tr>
+              <td class="max-w-[16rem] truncate font-medium">
+                <%= link_to listing.title.presence || "Untitled", listing, class: "underline decoration-ink-200 underline-offset-2" %>
+              </td>
+              <td><span class="<%= status_badge_class(listing.status) %>"><%= listing.status %></span></td>
+              <td class="whitespace-nowrap"><%= listing.price_cents.present? ? admin_money(listing.price_cents) : "—" %></td>
+              <td class="whitespace-nowrap text-sm text-ink-600"><%= pretty_time(listing.updated_at) %></td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr><td colspan="4" class="!text-ink-500">No listings.</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid gap-10 lg:grid-cols-2">
+  <section>
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <h2 class="section-title">Purchases</h2>
+      <span class="text-xs text-ink-400"><%= pluralize(@purchase_count, "order") %></span>
+    </div>
+    <div class="table-shell overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Seller</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @purchases.any? %>
+            <% @purchases.each do |order| %>
+              <tr>
+                <td class="max-w-[10rem] truncate"><%= link_to order.listing.title, order, class: "underline decoration-ink-200 underline-offset-2" %></td>
+                <td class="text-sm text-ink-600"><%= order.seller.display_name %></td>
+                <td class="whitespace-nowrap font-semibold"><%= admin_money(order.amount_cents) %></td>
+                <td><span class="<%= status_badge_class(order.status) %>"><%= order.status %></span></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr><td colspan="4" class="!text-ink-500">No purchases.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <h2 class="section-title">Sold</h2>
+      <span class="text-xs text-ink-400"><%= pluralize(@sale_count, "order") %></span>
+    </div>
+    <div class="table-shell overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Buyer</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @sales.any? %>
+            <% @sales.each do |order| %>
+              <tr>
+                <td class="max-w-[10rem] truncate"><%= link_to order.listing.title, order, class: "underline decoration-ink-200 underline-offset-2" %></td>
+                <td class="text-sm text-ink-600"><%= order.buyer.display_name %></td>
+                <td class="whitespace-nowrap font-semibold"><%= admin_money(order.amount_cents) %></td>
+                <td><span class="<%= status_badge_class(order.status) %>"><%= order.status %></span></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr><td colspan="4" class="!text-ink-500">No sales.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

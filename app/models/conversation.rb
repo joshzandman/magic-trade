@@ -64,6 +64,10 @@ class Conversation < ApplicationRecord
     nil
   end
 
+  def messaging_blocked?
+    buyer&.inactive? || seller&.inactive?
+  end
+
   def role_for(user)
     return :buyer if user&.id == buyer_id
     return :seller if user&.id == seller_id

@@ -27,10 +27,14 @@
   </div>
 
   <div class="border-t border-ink-100 bg-white p-3">
-    <%= render "support/form",
-          thread: thread,
-          message: message,
-          url: support_messages_path,
-          autofocus: false %>
+    <% if Current.user&.inactive? %>
+      <%= render "shared/banned_messaging_notice" %>
+    <% else %>
+      <%= render "support/form",
+            thread: thread,
+            message: message,
+            url: support_messages_path,
+            autofocus: false %>
+    <% end %>
   </div>
 </div>

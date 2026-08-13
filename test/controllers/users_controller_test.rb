@@ -65,4 +65,16 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_no_match "Sign in to follow", response.body
   end
+
+  test "banned profile hides listings and follow" do
+    seller = users(:seller)
+    Users::Ban.call(user: seller, by: users(:admin))
+
+    get user_url(seller)
+    assert_response :success
+    assert_match "no longer active", response.body
+    assert_no_match listings(:active_wand).title, response.body
+    assert_no_match listings(:sold_item).title, response.body
+    assert_no_match(/\bFollow\b/, response.body)
+  end
 end

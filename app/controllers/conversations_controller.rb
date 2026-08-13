@@ -31,6 +31,8 @@ class ConversationsController < ApplicationController
       return
     end
 
+    return unless ensure_messaging_allowed!(@listing)
+
     # Drop abandoned empty shells from the old click-to-create flow.
     existing&.destroy if existing && existing.messages.none?
 
@@ -41,6 +43,7 @@ class ConversationsController < ApplicationController
   def create
     @listing = Listing.find(params[:listing_id])
     return unless ensure_can_message_listing!(@listing)
+    return unless ensure_messaging_allowed!(@listing)
 
     body = params.dig(:message, :body).to_s
     @message = Message.new(body: body, user: Current.user)
@@ -96,6 +99,15 @@ class ConversationsController < ApplicationController
 
     if listing.owned_by?(Current.user)
       redirect_to listing, alert: "You can’t message yourself."
+      return false
+    end
+
+    true
+  end
+
+  def ensure_messaging_allowed!(listing)
+    if listing.user.inactive? || Current.user.inactive?
+      redirect_to listing, alert: "This user is no longer active. You can’t send messages."
       return false
     end
 

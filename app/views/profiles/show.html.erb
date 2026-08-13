@@ -142,3 +142,37 @@
     </tbody>
   </table>
 </div>
+
+<% unless @user.admin? || impersonating? %>
+  <section class="card max-w-2xl border-red-200 p-6 sm:p-8">
+    <h2 class="font-display text-xl font-semibold tracking-tight text-red-900">Delete account</h2>
+    <p class="mt-2 text-sm leading-relaxed text-ink-600">
+      This permanently deletes your account and removes your data — listings, saved searches, wishlist, follows, and profile details.
+      Messages and support chats stay in the other person’s inbox as from an account that
+      <strong>is no longer active</strong>.
+      <strong>This cannot be undone.</strong> Deleted data is unrecoverable.
+    </p>
+
+    <%= form_with url: profile_path, method: :delete, class: "mt-5 space-y-4",
+          data: {
+            controller: "confirm-delete",
+            turbo_confirm: "Deleting your account removes your data permanently. This cannot be undone."
+          } do %>
+      <div>
+        <label for="delete_confirmation" class="label">Type DELETE to confirm <%= req %></label>
+        <%= text_field_tag :confirmation, nil,
+              id: "delete_confirmation",
+              autocomplete: "off",
+              autocapitalize: "characters",
+              spellcheck: false,
+              class: "input font-mono tracking-wide",
+              placeholder: "DELETE",
+              data: { confirm_delete_target: "input", action: "input->confirm-delete#sync" } %>
+      </div>
+      <%= submit_tag "Delete account and remove all data",
+            class: "btn-danger cursor-pointer",
+            data: { confirm_delete_target: "button" },
+            disabled: true %>
+    <% end %>
+  </section>
+<% end %>

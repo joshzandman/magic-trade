@@ -76,4 +76,57 @@ class Admin::SupportThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Customer service", response.body
     assert_match @buyer.display_name, response.body
   end
+
+  test "banned member hides reply on open and closed support chats" do
+    Users::Ban.call(user: @buyer, by: @admin)
+    sign_in_as @admin
+
+    get admin_support_threads_url
+    assert_response :success
+    assert_match "is no longer active", response.body
+
+    get admin_support_thread_url(@thread)
+    assert_response :success
+    assert_match(/is no longer active/i, response.body)
+    assert_no_match 'id="new_support_message"', response.body
+    assert_no_match 'value="Reply"', response.body
+
+    @thread.resolve!(@admin)
+    get admin_support_thread_url(@thread)
+    assert_response :success
+    assert_match(/is no longer active/i, response.body)
+    assert_no_match 'id="new_support_message"', response.body
+    assert_no_match 'value="Reply"', response.body
+    assert_no_match "This chat is closed. Replying reopens", response.body
+
+    assert_no_difference "SupportMessage.count" do
+      post admin_support_thread_messages_url(@thread), params: {
+        support_message: { body: "Can you still see this?" }
+      }
+    end
+    assert_redirected_to admin_support_thread_url(@thread)
+  end
+
+  test "deleted member hides reply on support chats" do
+    Users::DeleteAccount.call(user: @buyer, confirmation: "DELETE")
+    sign_in_as @admin
+
+    get admin_support_thread_url(@thread)
+    assert_response :success
+    assert_match(/is no longer active/i, response.body)
+    assert_no_match 'id="new_support_message"', response.body
+    assert_no_match 'value="Reply"', response.body
+  end
+
+  test "unbanning a member restores support replies" do
+    Users::Ban.call(user: @buyer, by: @admin)
+    Users::Unban.call(user: @buyer, by: @admin)
+    sign_in_as @admin
+
+    get admin_support_thread_url(@thread)
+    assert_response :success
+    assert_match 'id="new_support_message"', response.body
+    assert_match 'value="Reply"', response.body
+    assert_no_match(/is no longer active/i, response.body)
+  end
 end

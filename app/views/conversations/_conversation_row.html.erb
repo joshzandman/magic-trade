@@ -16,6 +16,9 @@
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold text-ink-900">
             <%= other&.display_name || "Unknown" %>
+            <% if other&.inactive? %>
+              <span class="badge-danger ml-1 align-middle">is no longer active</span>
+            <% end %>
             <% if unread %>
               <span class="ml-1 inline-block h-2 w-2 rounded-full bg-gold-500 align-middle" aria-label="Unread"></span>
             <% end %>

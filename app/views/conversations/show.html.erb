@@ -29,7 +29,12 @@
       <% end %>
     </div>
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-semibold text-ink-900"><%= other&.display_name %></p>
+      <p class="flex flex-wrap items-center gap-2 truncate text-sm font-semibold text-ink-900">
+        <span class="truncate"><%= other&.display_name %></span>
+        <% if other&.inactive? %>
+          <span class="badge-danger shrink-0">is no longer active</span>
+        <% end %>
+      </p>
       <p class="truncate text-xs text-ink-500">
         About <%= listing.title %>
         · $<%= number_with_precision(listing.price_dollars, precision: 2) %>
@@ -69,6 +74,10 @@
   </div>
 
   <div class="border-t border-ink-100 bg-white p-3 sm:p-4">
-    <%= render "messages/form", conversation: @conversation, message: @message %>
+    <% if @conversation.messaging_blocked? %>
+      <%= render "shared/banned_messaging_notice", name: other&.display_name %>
+    <% else %>
+      <%= render "messages/form", conversation: @conversation, message: @message %>
+    <% end %>
   </div>
 </div>

@@ -1,0 +1,11 @@
+<% name = local_assigns[:name] %>
+<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+  <p class="font-semibold">
+    <% if name.present? %>
+      <%= name %> is no longer active
+    <% else %>
+      This account is no longer active
+    <% end %>
+  </p>
+  <p class="mt-0.5 text-red-800/90">Replies are turned off. If their account is restored, this chat will work again.</p>
+</div>

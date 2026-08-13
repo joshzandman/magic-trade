@@ -42,7 +42,10 @@
               <%= link_to admin_support_thread_path(thread), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" do %>
                 <%= thread.user.display_name %>
               <% end %>
-              <p class="mt-0.5 text-xs text-ink-500"><%= thread.user.email_address %></p>
+              <% if thread.user.inactive? %>
+                <span class="badge-danger ml-1 align-middle">is no longer active</span>
+              <% end %>
+              <p class="mt-0.5 text-xs text-ink-500"><%= thread.user.admin_email %></p>
             </td>
             <td class="max-w-[22rem]">
               <p class="truncate text-sm text-ink-700"><%= thread.preview.presence || "—" %></p>

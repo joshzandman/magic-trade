@@ -71,4 +71,18 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_match(/New message|replied/, note.title)
     assert_equal conversation_path(conversation), note.url
   end
+
+  test "cannot reply when the other party is banned" do
+    Users::Ban.call(user: users(:seller), by: users(:admin))
+    sign_in_as users(:buyer)
+
+    assert_no_difference "Message.count" do
+      post conversation_messages_url(conversations(:wand_chat)), params: {
+        message: { body: "Are you there?" }
+      }
+    end
+
+    assert_redirected_to conversation_url(conversations(:wand_chat))
+    assert_match(/no longer active/i, flash[:alert].to_s)
+  end
 end

@@ -214,4 +214,74 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     get conversations_url
     assert_match listings(:active_wand).title, response.body
   end
+
+  test "banned other party hides reply on open and archived chats" do
+    seller = users(:seller)
+    Users::Ban.call(user: seller, by: users(:admin))
+    conversation = conversations(:wand_chat)
+
+    sign_in_as users(:buyer)
+    get conversation_url(conversation)
+    assert_response :success
+    assert_match(/is no longer active/i, response.body)
+    assert_no_match 'id="new_message"', response.body
+    assert_no_match 'value="Reply"', response.body
+
+    conversation.archive_for!(users(:buyer))
+    get archived_conversations_url
+    assert_response :success
+    assert_match "is no longer active", response.body
+
+    get conversation_url(conversation)
+    assert_response :success
+    assert_match(/is no longer active/i, response.body)
+    assert_no_match 'id="new_message"', response.body
+    assert_no_match 'value="Reply"', response.body
+  end
+
+  test "unbanning restores the reply form" do
+    seller = users(:seller)
+    Users::Ban.call(user: seller, by: users(:admin))
+    Users::Unban.call(user: seller, by: users(:admin))
+
+    sign_in_as users(:buyer)
+    get conversation_url(conversations(:wand_chat))
+    assert_response :success
+    assert_match 'id="new_message"', response.body
+    assert_match 'value="Reply"', response.body
+    assert_no_match(/is no longer active/i, response.body)
+  end
+
+  test "deleted other party hides reply like a banned user" do
+    Users::DeleteAccount.call(user: users(:seller), confirmation: "DELETE")
+    conversation = conversations(:wand_chat)
+
+    sign_in_as users(:buyer)
+    get conversation_url(conversation)
+    assert_response :success
+    assert_match(/is no longer active/i, response.body)
+    assert_no_match 'id="new_message"', response.body
+    assert_no_match 'value="Reply"', response.body
+
+    conversation.archive_for!(users(:buyer))
+    get archived_conversations_url
+    assert_response :success
+    assert_match "is no longer active", response.body
+  end
+
+  test "cannot start a new conversation with a banned seller" do
+    Users::Ban.call(user: users(:seller), by: users(:admin))
+    listing = listings(:sold_item)
+
+    sign_in_as users(:buyer)
+    get new_listing_conversation_url(listing)
+    assert_redirected_to listing_url(listing)
+
+    assert_no_difference "Message.count" do
+      post listing_conversations_url(listing), params: {
+        message: { body: "About my order" }
+      }
+    end
+    assert_redirected_to listing_url(listing)
+  end
 end

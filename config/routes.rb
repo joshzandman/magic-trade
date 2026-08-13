@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
   resource :registration, only: %i[new create]
-  resource :profile, only: %i[show edit update]
+  resource :profile, only: %i[show edit update destroy]
   get "my_listings", to: "my_listings#index", as: :my_listings
 
   resources :users, only: :show do
@@ -85,6 +85,14 @@ Rails.application.routes.draw do
         post :reject
       end
     end
+    resources :users, only: %i[index show] do
+      member do
+        post :ban
+        post :unban
+        post :impersonate
+      end
+    end
+    resource :impersonation, only: :destroy
     resources :support_threads, only: %i[index show] do
       member do
         post :resolve

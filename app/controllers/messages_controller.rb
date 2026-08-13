@@ -2,6 +2,11 @@ class MessagesController < ApplicationController
   before_action :set_conversation
 
   def create
+    if @conversation.messaging_blocked?
+      redirect_to @conversation, alert: "This user is no longer active. You can’t send messages."
+      return
+    end
+
     @message = @conversation.messages.build(message_params)
     @message.user = Current.user
 

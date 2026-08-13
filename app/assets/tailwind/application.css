@@ -42,7 +42,7 @@
   }
 
   body {
-    --ms-asset-rev: 22;
+    --ms-asset-rev: 23;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -117,6 +117,10 @@
     @apply inline-flex items-center rounded-full bg-ink-900 px-2.5 py-0.5 text-xs font-medium text-white;
   }
 
+  .badge-danger {
+    @apply inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-800 ring-1 ring-inset ring-red-200;
+  }
+
   .page-title {
     @apply font-display text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl;
   }
@@ -131,6 +135,18 @@
 
   .flash-alert {
     @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 shadow-sm;
+  }
+
+  .impersonation-banner {
+    @apply flex flex-wrap items-center justify-between gap-2 bg-ink-900 px-4 py-2.5 text-sm text-white sm:px-6;
+  }
+
+  .impersonation-banner-email {
+    @apply ml-1 text-white/70;
+  }
+
+  .impersonation-banner-stop {
+    @apply inline-flex items-center rounded-md border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white/20;
   }
 
   .table-shell {
@@ -273,13 +289,6 @@
     margin-top: 0.2rem;
     font-size: 0.8125rem;
     color: var(--color-ink-500);
-  }
-
-  .order-refunded-label {
-    margin-top: 0.15rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: #9b1c1c;
   }
 
   .my-listings-price {

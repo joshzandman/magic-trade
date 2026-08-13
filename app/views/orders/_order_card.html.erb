@@ -15,12 +15,18 @@
 
   <div class="my-listings-body">
     <%= link_to listing.title, order_path(order), class: "my-listings-title" %>
-    <% if buyer_view && order.refunded? %>
-      <p class="order-refunded-label">Refunded</p>
+    <% if order.refunded? %>
+      <p class="mt-1">
+        <span class="<%= buyer_view ? "badge-success" : "badge-danger" %>">Refunded</span>
+      </p>
+    <% elsif !buyer_view && order.shipped? %>
+      <p class="mt-1"><span class="badge-success">Shipped</span></p>
+    <% elsif !buyer_view && order.paid? %>
+      <p class="mt-1"><span class="badge-warn">Need to ship</span></p>
     <% end %>
     <p class="my-listings-meta">
       <%= link_to counterpart.display_name, user_path(counterpart), class: "hover:underline" %>
-      <% unless buyer_view && order.refunded? %>
+      <% unless order.refunded? || (!buyer_view && (order.shipped? || order.paid?)) %>
         · <%= order_state_label(order) %>
       <% end %>
       <% if buyer_view && order.rateable_by?(Current.user) %>

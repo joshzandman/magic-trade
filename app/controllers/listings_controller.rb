@@ -113,6 +113,10 @@ class ListingsController < ApplicationController
 
   def assign_status!(listing)
     if publishing?
+      if Current.user.inactive?
+        listing.errors.add(:base, "This account is no longer active.")
+        return
+      end
       unless Current.user.can_sell?
         listing.errors.add(:base, "Add your PayPal email in your profile before publishing.")
         return

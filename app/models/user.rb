@@ -27,6 +27,27 @@ class User < ApplicationRecord
   ROLES = %w[member admin].freeze
 
   scope :admins, -> { where(role: "admin") }
+  scope :banned, -> { where.not(banned_at: nil) }
+  scope :not_banned, -> { where(banned_at: nil) }
+  scope :deleted, -> { where.not(deleted_at: nil) }
+  scope :not_deleted, -> { where(deleted_at: nil) }
+
+  def self.search(query)
+    q = query.to_s.strip
+    return all if q.blank?
+
+    term = "%#{sanitize_sql_like(q.downcase)}%"
+    where(
+      <<~SQL.squish,
+        LOWER(users.email_address) LIKE :term
+        OR LOWER(COALESCE(users.removed_email, '')) LIKE :term
+        OR LOWER(COALESCE(users.name, '')) LIKE :term
+        OR LOWER(COALESCE(users.first_name, '')) LIKE :term
+        OR LOWER(COALESCE(users.last_name, '')) LIKE :term
+      SQL
+      term: term
+    )
+  end
 
   # Admins plus the optional ADMIN_NOTIFY_EMAIL account (for in-app moderation alerts).
   def self.admin_recipients
@@ -37,6 +58,7 @@ class User < ApplicationRecord
   end
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :removed_email, with: ->(e) { e.present? ? e.strip.downcase : e }
   normalizes :paypal_email, with: ->(e) { e.present? ? e.strip.downcase : e }
   normalizes :first_name, with: ->(n) { n.to_s.strip.presence }
   normalizes :last_name, with: ->(n) { n.to_s.strip.presence }
@@ -53,6 +75,33 @@ class User < ApplicationRecord
     role == "admin"
   end
 
+  def banned?
+    banned_at.present?
+  end
+
+  def deleted?
+    deleted_at.present?
+  end
+
+  def inactive?
+    banned? || deleted?
+  end
+
+  def bannable_by?(actor)
+    actor.present? && actor.admin? && !admin? && actor.id != id && !inactive?
+  end
+
+  def remove_marketplace_presence!
+    listings.where.not(status: %w[sold removed]).update_all(
+      status: "removed",
+      updated_at: Time.current
+    )
+    Offer.pending.where("buyer_id = :id OR seller_id = :id", id: id)
+      .update_all(status: "cancelled", responded_at: Time.current, updated_at: Time.current)
+    saved_searches.delete_all
+    wishlist_items.delete_all
+  end
+
   # Operational requirement to publish: a PayPal payee email.
   # Seller Terms are accepted on the listing form (and stored on the user when first accepted).
   def can_sell?
@@ -61,6 +110,8 @@ class User < ApplicationRecord
 
   # Profiles only offer Follow when the user is (or has been) selling.
   def followable?
+    return false if inactive?
+
     listings.active.exists? || listings.sold.exists? || completed_sales_count.positive?
   end
 
@@ -75,6 +126,11 @@ class User < ApplicationRecord
   def display_name
     full = [ first_name, last_name ].compact_blank.join(" ")
     full.presence || name.presence || email_address.to_s.split("@").first
+  end
+
+  # Original email for admin after a member deletes their account.
+  def admin_email
+    removed_email.presence || email_address
   end
 
   def following?(other_user)

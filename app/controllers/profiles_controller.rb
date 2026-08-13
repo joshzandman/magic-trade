@@ -24,6 +24,19 @@ class ProfilesController < ApplicationController
     end
   end
 
+  def destroy
+    if impersonating?
+      redirect_to profile_path, alert: "Stop viewing as this user first."
+      return
+    end
+
+    Users::DeleteAccount.call(user: Current.user, confirmation: params[:confirmation])
+    terminate_session
+    redirect_to root_path, notice: "Your account and data have been deleted."
+  rescue Users::DeleteAccount::Error => e
+    redirect_to profile_path, alert: e.message
+  end
+
   private
 
   def profile_params

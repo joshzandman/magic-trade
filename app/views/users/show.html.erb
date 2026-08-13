@@ -15,9 +15,13 @@
       <% end %>
     </div>
     <p class="mt-2 text-sm text-ink-500">
-      <%= pluralize(@user.completed_sales_count, "sale") %>
-      · <%= pluralize(@user.followers.count, "follower") %>
-      · <%= pluralize(@active_count, "active listing") %>
+      <% if @user.inactive? %>
+        This account is no longer active.
+      <% else %>
+        <%= pluralize(@user.completed_sales_count, "sale") %>
+        · <%= pluralize(@user.followers.count, "follower") %>
+        · <%= pluralize(@active_count, "active listing") %>
+      <% end %>
     </p>
   </div>
 
@@ -40,6 +44,7 @@
   </p>
 <% end %>
 
+<% unless @user.inactive? %>
 <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
   <div>
     <h2 class="section-title">Listings</h2>
@@ -60,7 +65,9 @@
     </select>
   <% end %>
 </div>
+<% end %>
 
+<% unless @user.inactive? %>
 <% if @listings.any? %>
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     <%= render partial: "listings/card", collection: @listings, as: :listing %>
@@ -73,4 +80,5 @@
       No listings yet.
     <% end %>
   </div>
+<% end %>
 <% end %>

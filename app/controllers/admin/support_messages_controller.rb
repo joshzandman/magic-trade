@@ -3,6 +3,11 @@ module Admin
     before_action :set_thread
 
     def create
+      if @thread.messaging_blocked?
+        redirect_to admin_support_thread_path(@thread), alert: "This member is no longer active. Replies are disabled."
+        return
+      end
+
       @message = @thread.support_messages.build(message_params)
       @message.user = Current.user
 

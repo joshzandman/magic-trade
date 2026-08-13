@@ -1,0 +1,73 @@
+<% content_for :title, "Users — Admin — MagicShire" %>
+
+<div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
+    <h1 class="page-title mt-1">Users</h1>
+    <p class="mt-2 text-sm text-ink-500">Open a member to view the app as them, or ban them and remove their listings.</p>
+  </div>
+  <%= link_to "Dashboard", admin_root_path, class: "btn-secondary" %>
+</div>
+
+<%= form_with url: admin_users_path, method: :get, class: "mb-6 flex flex-wrap items-end gap-2" do %>
+  <div class="min-w-[16rem] flex-1">
+    <label for="q" class="label">Search</label>
+    <%= text_field_tag :q, @q, id: "q", class: "input", placeholder: "Name or email" %>
+  </div>
+  <%= submit_tag "Search", class: "btn-secondary cursor-pointer" %>
+<% end %>
+
+<div class="table-shell overflow-x-auto">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Joined</th>
+        <th class="!text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @users.any? %>
+        <% @users.each do |user| %>
+          <tr>
+            <td>
+              <%= link_to user.display_name, admin_user_path(user), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+            </td>
+            <td class="text-xs text-ink-600"><%= user.admin_email %></td>
+            <td>
+              <% if user.admin? %>
+                <span class="badge-gold">admin</span>
+              <% else %>
+                <span class="badge-muted">member</span>
+              <% end %>
+            </td>
+            <td>
+              <% if user.banned? %>
+                <span class="badge-danger">banned</span>
+              <% elsif user.deleted? %>
+                <span class="badge-muted">Removed</span>
+              <% else %>
+                <span class="badge-success">active</span>
+              <% end %>
+            </td>
+            <td class="whitespace-nowrap text-sm text-ink-600"><%= pretty_date(user.created_at) %></td>
+            <td class="!text-right">
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <%= link_to "Open", admin_user_path(user), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
+                <% unless user.admin? || user == Current.user || user.deleted? %>
+                  <%= button_to "View as", impersonate_admin_user_path(user), method: :post,
+                        class: "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr><td colspan="6" class="!text-ink-500">No users match that search.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

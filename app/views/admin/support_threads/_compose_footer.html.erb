@@ -1,10 +1,14 @@
 <div id="support_compose_footer" class="shrink-0 border-t border-ink-100 bg-white p-3 sm:p-4">
-  <% if thread.done? %>
-    <p class="mb-2 text-xs text-ink-500">This chat is closed. Replying reopens it for the member.</p>
+  <% if thread.messaging_blocked? %>
+    <%= render "shared/banned_messaging_notice", name: thread.user.display_name %>
+  <% else %>
+    <% if thread.done? %>
+      <p class="mb-2 text-xs text-ink-500">This chat is closed. Replying reopens it for the member.</p>
+    <% end %>
+    <%= render "support/form",
+          thread: thread,
+          message: message,
+          url: admin_support_thread_messages_path(thread),
+          autofocus: true %>
   <% end %>
-  <%= render "support/form",
-        thread: thread,
-        message: message,
-        url: admin_support_thread_messages_path(thread),
-        autofocus: true %>
 </div>

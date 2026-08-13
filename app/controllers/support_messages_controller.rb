@@ -5,6 +5,11 @@ class SupportMessagesController < ApplicationController
       return
     end
 
+    if Current.user.inactive?
+      redirect_to support_path, alert: "This account is no longer active."
+      return
+    end
+
     body = params.dig(:support_message, :body).to_s
     @message = SupportMessage.new(body: body, user: Current.user)
 

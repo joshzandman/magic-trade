@@ -21,7 +21,12 @@
       <% end %>
     </div>
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-semibold text-ink-900"><%= seller.display_name %></p>
+      <p class="flex flex-wrap items-center gap-2 truncate text-sm font-semibold text-ink-900">
+        <span class="truncate"><%= seller.display_name %></span>
+        <% if seller.inactive? %>
+          <span class="badge-danger shrink-0">is no longer active</span>
+        <% end %>
+      </p>
       <p class="truncate text-xs text-ink-500">
         About <%= @listing.title %>
         · $<%= number_with_precision(@listing.price_dollars, precision: 2) %>
@@ -41,26 +46,30 @@
   </div>
 
   <div class="border-t border-ink-100 bg-white p-3 sm:p-4">
-    <%= form_with url: listing_conversations_path(@listing),
-          scope: :message,
-          class: "flex items-end gap-2",
-          data: { controller: "chat-form" } do |f| %>
-      <div class="min-w-0 flex-1">
-        <%= f.label :body, "Message", class: "sr-only" %>
-        <%= f.text_area :body,
-              rows: 2,
-              required: true,
-              maxlength: 5000,
-              placeholder: "Write a message…",
-              class: "input min-h-[2.75rem] resize-none",
-              data: { chat_form_target: "input", action: "keydown->chat-form#keydown" },
-              autofocus: true,
-              value: @message.body %>
-        <% if @message.errors[:body].any? %>
-          <p class="mt-1 text-xs text-red-600"><%= @message.errors[:body].to_sentence %></p>
-        <% end %>
-      </div>
-      <%= f.submit "Send", class: "btn-primary shrink-0 !px-4 !py-2.5 cursor-pointer" %>
+    <% if seller.inactive? || Current.user.inactive? %>
+      <%= render "shared/banned_messaging_notice", name: seller.inactive? ? seller.display_name : nil %>
+    <% else %>
+      <%= form_with url: listing_conversations_path(@listing),
+            scope: :message,
+            class: "flex items-end gap-2",
+            data: { controller: "chat-form" } do |f| %>
+        <div class="min-w-0 flex-1">
+          <%= f.label :body, "Message", class: "sr-only" %>
+          <%= f.text_area :body,
+                rows: 2,
+                required: true,
+                maxlength: 5000,
+                placeholder: "Write a message…",
+                class: "input min-h-[2.75rem] resize-none",
+                data: { chat_form_target: "input", action: "keydown->chat-form#keydown" },
+                autofocus: true,
+                value: @message.body %>
+          <% if @message.errors[:body].any? %>
+            <p class="mt-1 text-xs text-red-600"><%= @message.errors[:body].to_sentence %></p>
+          <% end %>
+        </div>
+        <%= f.submit "Send", class: "btn-primary shrink-0 !px-4 !py-2.5 cursor-pointer" %>
+      <% end %>
     <% end %>
   </div>
 </div>

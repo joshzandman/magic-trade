@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_13_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_240000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -376,17 +376,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_200000) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.datetime "banned_at"
     t.integer "completed_sales_count", default: 0, null: false
     t.datetime "created_at", null: false
+    t.datetime "deleted_at"
     t.string "email_address", null: false
     t.string "first_name"
     t.string "last_name"
     t.string "name"
     t.string "password_digest", null: false
     t.string "paypal_email"
+    t.string "removed_email"
     t.string "role", default: "member", null: false
     t.datetime "tos_accepted_at"
     t.datetime "updated_at", null: false
+    t.index ["banned_at"], name: "index_users_on_banned_at"
+    t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 

@@ -31,6 +31,10 @@ class SupportThread < ApplicationRecord
     status == "done"
   end
 
+  def messaging_blocked?
+    user&.inactive?
+  end
+
   def status_label
     done? ? "Closed" : status.to_s.humanize
   end

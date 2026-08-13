@@ -7,15 +7,25 @@ class SessionsController < ApplicationController
 
   def create
     if user = User.authenticate_by(params.permit(:email_address, :password))
-      start_new_session_for user
-      redirect_to after_authentication_url
+      if user.inactive?
+        redirect_to new_session_path, alert: "This account is no longer active."
+      else
+        start_new_session_for user
+        redirect_to after_authentication_url
+      end
     else
       redirect_to new_session_path, alert: "Try another email address or password."
     end
   end
 
   def destroy
-    terminate_session
-    redirect_to root_path
+    if impersonating?
+      name = Current.user.display_name
+      stop_impersonating
+      redirect_to admin_root_path, notice: "Stopped viewing as #{name}."
+    else
+      terminate_session
+      redirect_to root_path
+    end
   end
 end

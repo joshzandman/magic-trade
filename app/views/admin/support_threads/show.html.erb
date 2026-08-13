@@ -16,10 +16,13 @@
 <div class="card mx-auto flex max-w-3xl flex-col overflow-hidden" style="height: min(70vh, 720px);">
   <div class="flex shrink-0 items-center gap-3 border-b border-ink-100 bg-white px-4 py-3">
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-semibold text-ink-900">
-        <%= link_to @thread.user.display_name, user_path(@thread.user), class: "hover:underline" %>
+      <p class="flex flex-wrap items-center gap-2 truncate text-sm font-semibold text-ink-900">
+        <%= link_to @thread.user.display_name, admin_user_path(@thread.user), class: "truncate hover:underline" %>
+        <% if @thread.user.inactive? %>
+          <span class="badge-danger shrink-0">is no longer active</span>
+        <% end %>
       </p>
-      <p class="truncate text-xs text-ink-500"><%= @thread.user.email_address %></p>
+      <p class="truncate text-xs text-ink-500"><%= @thread.user.admin_email %></p>
     </div>
     <%= render "admin/support_threads/header_actions", thread: @thread %>
   </div>

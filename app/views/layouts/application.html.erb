@@ -31,7 +31,18 @@
       <% end %>
     <% end %>
 
-    <header class="sticky top-0 z-40 border-b border-ink-200 bg-white">
+    <div class="sticky top-0 z-40">
+    <% if impersonating? %>
+      <div class="impersonation-banner">
+        <p>
+          Viewing as <strong><%= Current.user.display_name %></strong>
+          <span class="impersonation-banner-email"><%= Current.user.email_address %></span>
+        </p>
+        <%= button_to "Stop", admin_impersonation_path, method: :delete, class: "impersonation-banner-stop cursor-pointer" %>
+      </div>
+    <% end %>
+
+    <header class="border-b border-ink-200 bg-white">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div class="flex items-center gap-5">
           <%= link_to root_path, class: "group flex items-center gap-2.5" do %>
@@ -48,6 +59,7 @@
               <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
               <% if Current.user.admin? %>
                 <%= link_to "Admin", admin_root_path, class: "nav-link" %>
+                <%= link_to "Users", admin_users_path, class: "nav-link" %>
                 <% support_open = open_support_threads_count %>
                 <%= link_to admin_support_threads_path, class: "nav-link inline-flex items-center gap-1.5" do %>
                   Support
@@ -159,6 +171,7 @@
           <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
           <% if Current.user.admin? %>
             <%= link_to "Admin", admin_root_path, class: "nav-link whitespace-nowrap" %>
+            <%= link_to "Users", admin_users_path, class: "nav-link whitespace-nowrap" %>
             <%= link_to "Support", admin_support_threads_path, class: "nav-link whitespace-nowrap" %>
           <% end %>
         <% else %>
@@ -170,6 +183,7 @@
         <%= render "shared/header_search" %>
       </div>
     </header>
+    </div>
 
     <% if notice = flash[:notice] %>
       <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6"

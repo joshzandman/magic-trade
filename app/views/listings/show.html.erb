@@ -190,7 +190,11 @@
         <% else %>
           <%= button_to "♡ Wishlist", listing_wishlist_items_path(@listing), method: :post, class: "btn-secondary" %>
         <% end %>
-        <%= link_to "Message seller", new_listing_conversation_path(@listing), class: "btn-secondary" %>
+        <% if @listing.user.inactive? %>
+          <span class="btn-secondary pointer-events-none opacity-60" aria-disabled="true">Message seller</span>
+        <% else %>
+          <%= link_to "Message seller", new_listing_conversation_path(@listing), class: "btn-secondary" %>
+        <% end %>
       <% elsif !authenticated? && @listing.active? %>
         <button type="button"
                 class="btn-secondary cursor-not-allowed opacity-50"
