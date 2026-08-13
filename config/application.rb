@@ -1,4 +1,5 @@
 require_relative "boot"
+require_relative "../lib/no_cache_missing_assets"
 
 require "rails"
 # Pick the frameworks you want:
@@ -38,5 +39,8 @@ module MagicTrade
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Outermost so we see the final 404 after ShowExceptions, not the raised error.
+    config.middleware.insert_before 0, NoCacheMissingAssets
   end
 end
