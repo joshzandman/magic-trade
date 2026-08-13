@@ -35,6 +35,8 @@ class Paypal::CreateOrderTest < ActiveSupport::TestCase
     end
 
     context = captured.fetch(:application_context)
+    assert_equal "BILLING", context[:landing_page]
+    assert_equal "NO_SHIPPING", context[:shipping_preference]
     assert_match %r{\Ahttps://magicshire.com/orders/#{@order.id}/capture\?paypal_return=}, context[:return_url]
     assert_match %r{\Ahttps://magicshire.com/orders/#{@order.id}\?paypal_return=}, context[:cancel_url]
 

@@ -56,7 +56,8 @@ module Paypal
         ],
         application_context: {
           brand_name: "MagicShire",
-          landing_page: "NO_PREFERENCE",
+          landing_page: "BILLING",
+          shipping_preference: "NO_SHIPPING",
           user_action: "PAY_NOW",
           return_url: return_url,
           cancel_url: cancel_url
