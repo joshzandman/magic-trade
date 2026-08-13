@@ -42,6 +42,25 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal 4250, listing.price_cents
   end
 
+  test "relistable after the only paid order is refunded" do
+    listing = listings(:sold_item)
+    assert listing.sold?
+    assert_not listing.relistable?
+
+    Orders::MarkRefunded.call(orders(:paid_sale))
+    listing.reload
+    listing.photos.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "sample.jpg",
+      content_type: "image/jpeg"
+    ) unless listing.photos.attached?
+
+    assert listing.relistable?
+    listing.relist!
+    assert listing.reload.active?
+    assert_not listing.relistable?
+  end
+
   test "notifies followers when listing goes live" do
     listing = listings(:draft_item)
     assert_difference -> { users(:buyer).notifications.where(kind: "new_listing").count }, 1 do

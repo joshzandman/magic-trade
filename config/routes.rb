@@ -50,6 +50,7 @@ Rails.application.routes.draw do
       get :contact
       post :ship
       post :refund
+      post :relist
     end
     resource :rating, only: :create
   end

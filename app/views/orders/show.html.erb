@@ -84,9 +84,24 @@
 <% end %>
 
 <% if @order.refunded? %>
-  <div class="max-w-xl rounded-2xl border border-ink-200 bg-ink-50 p-5 text-sm text-ink-800">
-    <p class="font-semibold">Refunded</p>
-    <p class="mt-1 leading-relaxed">This PayPal payment was refunded. Arrange any remaining details directly with the other party.</p>
+  <div class="card mb-6 max-w-xl space-y-4 p-5">
+    <div class="text-sm text-ink-800">
+      <p class="font-semibold text-ink-900">Refunded</p>
+      <p class="mt-1 leading-relaxed">This PayPal payment was refunded. Arrange any remaining details directly with the other party.</p>
+    </div>
+    <% if (@order.seller_id == Current.user.id || Current.user.admin?) && @order.listing.relistable? %>
+      <div class="border-t border-ink-100 pt-4">
+        <p class="mb-3 text-sm text-ink-600">The item is still marked sold. Relist it if you want it for sale again.</p>
+        <%= button_to "Relist item", relist_order_path(@order), method: :post,
+              class: "btn-primary",
+              form: { data: { turbo_confirm: "Put this listing back on MagicShire for sale?" } } %>
+      </div>
+    <% elsif (@order.seller_id == Current.user.id || Current.user.admin?) && @order.listing.active? %>
+      <p class="text-sm text-ink-600">
+        This item is listed again.
+        <%= link_to "View listing", listing_path(@order.listing), class: "font-medium underline decoration-gold-300 underline-offset-2" %>
+      </p>
+    <% end %>
   </div>
 <% end %>
 
@@ -111,9 +126,11 @@
         <%= @order.shipped? ? "Save tracking" : "Mark shipped" %>
       </button>
     <% end %>
-    <%= button_to "Mark as refunded", refund_order_path(@order), method: :post,
-          class: "btn-ghost !px-0 text-sm text-ink-500 hover:text-ink-800",
-          form: { data: { turbo_confirm: "Mark this order as refunded? Use this after you refunded the buyer on PayPal." } } %>
+    <div class="border-t border-ink-100 pt-4">
+      <%= button_to "Mark as refunded", refund_order_path(@order), method: :post,
+            class: "btn-danger",
+            form: { data: { turbo_confirm: "Mark this order as refunded? Use this after you refunded the buyer on PayPal." } } %>
+    </div>
   </div>
 <% end %>
 

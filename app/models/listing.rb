@@ -175,6 +175,16 @@ class Listing < ApplicationRecord
     sold? || orders.where(status: "paid").exists?
   end
 
+  def relistable?
+    sold? && !orders.where(status: "paid").exists? && publishable?
+  end
+
+  def relist!
+    raise "Listing cannot be relisted" unless relistable?
+
+    update!(status: "active")
+  end
+
   def removable?
     !purchased? && !removed?
   end

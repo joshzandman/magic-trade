@@ -1,7 +1,7 @@
 class OrdersController < ApplicationController
   prepend_before_action :restore_session_from_paypal_return, only: %i[show capture]
-  before_action :set_order, only: %i[show capture mock_paypal contact ship refund]
-  before_action :require_participant!, only: %i[show capture mock_paypal contact ship refund]
+  before_action :set_order, only: %i[show capture mock_paypal contact ship refund relist]
+  before_action :require_participant!, only: %i[show capture mock_paypal contact ship refund relist]
 
   # Buyer purchases list — paid only; abandoned PayPal checkouts stay off this page.
   def index
@@ -100,6 +100,23 @@ class OrdersController < ApplicationController
     else
       redirect_to order_path(@order), alert: "Only a paid order can be marked refunded."
     end
+  end
+
+  def relist
+    unless @order.seller_id == Current.user.id || Current.user.admin?
+      redirect_to order_path(@order), alert: "Only the seller can relist this item."
+      return
+    end
+    unless @order.refunded?
+      redirect_to order_path(@order), alert: "Relist is only available after a refund."
+      return
+    end
+
+    listing = @order.listing
+    listing.relist!
+    redirect_to listing_path(listing), notice: "Listing is live again."
+  rescue StandardError => e
+    redirect_to order_path(@order), alert: e.message
   end
 
   def mock_paypal

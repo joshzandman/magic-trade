@@ -191,6 +191,41 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", ship_order_path(order), count: 0
     assert_no_match "Payment recorded", response.body
     assert_no_match "Not shipped yet", response.body
+    assert_select "form[action=?]", relist_order_path(order)
+    assert_select "button.btn-danger", count: 0
+  end
+
+  test "seller can relist after refund" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+    listing = order.listing
+    listing.photos.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "sample.jpg",
+      content_type: "image/jpeg"
+    ) unless listing.photos.attached?
+    Orders::MarkRefunded.call(order)
+
+    post relist_order_url(order)
+    assert_redirected_to listing_url(listing)
+    assert listing.reload.active?
+  end
+
+  test "buyer cannot relist" do
+    order = orders(:paid_sale)
+    Orders::MarkRefunded.call(order)
+    sign_in_as users(:buyer)
+
+    post relist_order_url(order)
+    assert_redirected_to order_url(order)
+    assert order.listing.reload.sold?
+  end
+
+  test "paid order show uses danger style for refund button" do
+    sign_in_as users(:seller)
+    get order_url(orders(:paid_sale))
+    assert_response :success
+    assert_select "button.btn-danger", text: "Mark as refunded"
   end
 
   test "capture marks paid" do
