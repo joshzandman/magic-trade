@@ -17,6 +17,7 @@ class PresencesControllerTest < ActionDispatch::IntegrationTest
     post presence_url, params: { path: "/purchases" }
     assert_equal 1, Presence.count
     assert_equal "/purchases", presence.reload.path
+    assert_equal 1, Visit.where(kind: "member", visited_on: Date.current).count
   end
 
   test "guest heartbeat is counted separately" do
@@ -30,6 +31,7 @@ class PresencesControllerTest < ActionDispatch::IntegrationTest
     post presence_url, params: { path: "/how-it-works" }
     assert_equal 1, Presence.online.guests.count
     assert_equal "/how-it-works", Presence.guests.sole.path
+    assert_equal 1, Visit.where(kind: "guest", visited_on: Date.current).count
   end
 
   test "ignores protocol-relative paths" do

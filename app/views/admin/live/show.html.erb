@@ -11,10 +11,15 @@
   <%= link_to "Dashboard", admin_root_path, class: "btn-secondary" %>
 </div>
 
-<%= render "admin/live/presence",
-      viewers: @viewers,
-      member_count: @member_count,
-      guest_count: @guest_count %>
+<div class="grid gap-4 lg:grid-cols-2">
+  <%= render "admin/live/presence",
+        viewers: @viewers,
+        member_count: @member_count,
+        guest_count: @guest_count %>
+  <%= render "admin/live/visits",
+        days: @visit_days,
+        today_total: @today_visits %>
+</div>
 
 <section class="mt-8">
   <h2 class="section-title mb-4">Activity</h2>

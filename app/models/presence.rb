@@ -24,6 +24,7 @@ class Presence < ApplicationRecord
     rec.path = sanitize_path(path)
     rec.seen_at = Time.current
     rec.save!
+    Visit.record!(user: user, guest_token: user ? nil : guest_token)
     prune_stale
     broadcast_presence
     rec

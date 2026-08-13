@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_13_260000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_270000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -420,6 +420,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_260000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "visits", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.date "visited_on", null: false
+    t.string "visitor_key", null: false
+    t.index ["user_id"], name: "index_visits_on_user_id"
+    t.index ["visited_on"], name: "index_visits_on_visited_on"
+    t.index ["visitor_key", "visited_on"], name: "index_visits_on_visitor_key_and_visited_on", unique: true
+  end
+
   create_table "wishlist_items", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "listing_id", null: false
@@ -469,6 +481,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_260000) do
   add_foreign_key "support_messages", "users"
   add_foreign_key "support_threads", "users"
   add_foreign_key "support_threads", "users", column: "resolved_by_id"
+  add_foreign_key "visits", "users"
   add_foreign_key "wishlist_items", "listings"
   add_foreign_key "wishlist_items", "users"
 end
