@@ -148,8 +148,8 @@ class ListingsController < ApplicationController
       if tos_accepted? && Current.user.tos_accepted_at.blank?
         Current.user.update_column(:tos_accepted_at, Time.current)
       end
-      # Already-live listings stay live on update; new publishes need admin approval.
-      listing.status = listing.active? ? "active" : "pending"
+      # Already-live listings stay live. Admins publish immediately; everyone else waits for approval.
+      listing.status = listing.active? || Current.user.admin? ? "active" : "pending"
     elsif listing.new_record?
       listing.status = "draft"
     end

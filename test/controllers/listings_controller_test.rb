@@ -319,6 +319,34 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal admin_root_path, note.url
   end
 
+  test "admin publish goes live without approval" do
+    admin = users(:admin)
+    sign_in_as admin
+
+    assert_no_difference -> { Notification.where(kind: "listing_pending").count } do
+      assert_no_enqueued_emails do
+        post listings_url, params: {
+          listing: {
+            title: "Admin listed this themselves",
+            description: "No review needed",
+            condition: "good",
+            price_dollars: "25.00",
+            publish: "1",
+            tos_accepted: "1",
+            photos: [ sample_photo_upload ]
+          }
+        }
+      end
+    end
+
+    listing = Listing.order(:id).last
+    assert_equal "active", listing.status
+    assert_equal admin, listing.user
+    assert_redirected_to listing_url(listing)
+    assert_match(/published/i, flash[:notice].to_s)
+    assert_no_match(/approval/i, flash[:notice].to_s)
+  end
+
   test "create publish without photo fails" do
     sign_in_as users(:seller)
     assert_no_difference "Listing.count" do
