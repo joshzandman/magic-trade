@@ -114,7 +114,7 @@ module ApplicationHelper
 
     filled = score.to_f.round.clamp(1, 5)
     empty = 5 - filled
-    text_size = size == :sm ? "text-sm" : "text-lg"
+    text_size = { xs: "text-xs", sm: "text-sm" }.fetch(size, "text-lg")
 
     content_tag(
       :span,

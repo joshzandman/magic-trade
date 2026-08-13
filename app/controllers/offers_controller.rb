@@ -67,7 +67,7 @@ class OffersController < ApplicationController
   def withdraw
     @offer.withdraw!(Current.user)
     dest = return_to_location(listing_path(@offer.listing))
-    dest = listing_path(@offer.listing) if dest.to_s.match?(%r{\A/offers/#{@offer.id}(?:\?|\z)})
+    dest = listing_path(@offer.listing) if returning_to_offer?(dest, @offer)
     redirect_to dest, notice: "Offer withdrawn."
   rescue ArgumentError => e
     redirect_back_to offer_path(@offer), alert: e.message

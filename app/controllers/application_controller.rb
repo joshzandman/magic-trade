@@ -50,4 +50,17 @@ class ApplicationController < ActionController::Base
   rescue URI::InvalidURIError
     nil
   end
+
+  def path_without_query(path)
+    path.to_s.split("?", 2).first
+  end
+
+  def returning_to_listing?(path, listing)
+    base = path_without_query(path)
+    base == listing_path(listing) || base == edit_listing_path(listing)
+  end
+
+  def returning_to_offer?(path, offer)
+    path_without_query(path) == offer_path(offer)
+  end
 end

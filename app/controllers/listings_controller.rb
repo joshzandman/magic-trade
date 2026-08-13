@@ -78,7 +78,7 @@ class ListingsController < ApplicationController
 
     @listing.soft_remove!
     dest = return_to_location(my_listings_path)
-    dest = my_listings_path if dest.to_s.match?(%r{\A/listings/#{@listing.id}(?:/edit)?(?:\?|\z)})
+    dest = my_listings_path if returning_to_listing?(dest, @listing)
     redirect_to dest, notice: "Listing removed. It’s hidden from the marketplace but kept for admin records."
   end
 

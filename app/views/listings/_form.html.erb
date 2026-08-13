@@ -196,7 +196,7 @@
       </button>
     <% end %>
     <%= link_to "Cancel",
-          params[:return_to].presence || (listing.persisted? ? listing_path(listing) : listings_path),
+          (from_my_listings? ? my_listings_path : (listing.persisted? ? listing_path(listing) : listings_path)),
           class: "btn-ghost" %>
   </div>
   <% unless can_publish %>

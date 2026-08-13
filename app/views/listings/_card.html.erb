@@ -32,8 +32,16 @@
     <% if listing.charged_shipping? %>
       <p class="text-xs font-medium text-ink-500">+ $<%= number_with_precision(listing.shipping_dollars, precision: 2) %> ship</p>
     <% end %>
-    <p class="mt-2 text-xs text-ink-500">
-      <%= listing.user.display_name %>
+    <p class="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
+      <span class="truncate"><%= listing.user.display_name %></span>
+      <% seller = listing.user %>
+      <% if seller.ratings_count.positive? %>
+        <%= star_rating(seller.average_rating, size: :xs) %>
+      <% else %>
+        <span class="inline-flex items-center gap-px text-xs leading-none text-ink-200" aria-label="No ratings yet">
+          <% 5.times do %>★<% end %>
+        </span>
+      <% end %>
     </p>
   </div>
 <% end %>
