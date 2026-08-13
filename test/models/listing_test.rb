@@ -1,6 +1,7 @@
 require "test_helper"
 
 class ListingTest < ActiveSupport::TestCase
+  include ActionMailer::TestHelper
   test "condition dropdown includes short hints" do
     labels = Listing.condition_options.map(&:first)
     assert_includes labels, "Like new — barely used"
@@ -104,6 +105,28 @@ class ListingTest < ActiveSupport::TestCase
     note = admin.notifications.where(kind: "listing_pending").order(:id).last
     assert_match "Admin should review this listing", note.title
     assert_equal Rails.application.routes.url_helpers.admin_root_path, note.url
+  end
+
+  test "emails admins when listing is submitted for approval" do
+    admin = users(:admin)
+    admin.update!(email_address: AppConfig.admin_notify_email)
+    listing = listings(:draft_item)
+
+    assert_enqueued_email_with AdminMailer, :pending_approval, args: [ listing, { to: admin.email_address } ] do
+      listing.update!(status: "pending", title: "Email the admin about this")
+    end
+  end
+
+  test "does not email the seller about their own pending listing" do
+    users(:admin).update!(role: "member")
+    seller = users(:seller)
+    seller.update!(role: "admin", email_address: AppConfig.admin_notify_email)
+    listing = listings(:draft_item)
+    assert_equal seller, listing.user
+
+    assert_no_enqueued_emails do
+      listing.update!(status: "pending", title: "Seller is the only admin")
+    end
   end
 
   test "notifies seller when listing is created already active" do

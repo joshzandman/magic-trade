@@ -59,6 +59,13 @@ class User < ApplicationRecord
     scope
   end
 
+  def self.admin_notify_emails
+    emails = admin_recipients.pluck(:email_address)
+    extra = AppConfig.admin_notify_email.to_s.strip.downcase
+    emails << extra if extra.present?
+    emails.map { |e| e.to_s.strip.downcase }.uniq.select(&:present?)
+  end
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :removed_email, with: ->(e) { e.present? ? e.strip.downcase : e }
   normalizes :paypal_email, with: ->(e) { e.present? ? e.strip.downcase : e }

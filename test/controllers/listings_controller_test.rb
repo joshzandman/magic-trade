@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ListingsControllerTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
   # --- index ---
   test "index is public and lists active only" do
     get listings_url
@@ -271,17 +273,19 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as seller
 
     assert_difference -> { admin.notifications.where(kind: "listing_pending").count }, 1 do
-      post listings_url, params: {
-        listing: {
-          title: "Brand new effect for sale",
-          description: "Great condition",
-          condition: "like_new",
-          price_dollars: "42.00",
-          publish: "1",
-          tos_accepted: "1",
-          photos: [ sample_photo_upload ]
+      assert_enqueued_emails 1 do
+        post listings_url, params: {
+          listing: {
+            title: "Brand new effect for sale",
+            description: "Great condition",
+            condition: "like_new",
+            price_dollars: "42.00",
+            publish: "1",
+            tos_accepted: "1",
+            photos: [ sample_photo_upload ]
+          }
         }
-      }
+      end
     end
 
     listing = Listing.order(:id).last

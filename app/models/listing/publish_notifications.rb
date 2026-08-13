@@ -38,6 +38,16 @@ module Listing::PublishNotifications
       kind: "listing_pending",
       skip_user_ids: [ user_id ]
     )
+    notify_admins_by_email!
+  end
+
+  def notify_admins_by_email!
+    seller_email = user.email_address.to_s.strip.downcase
+    User.admin_notify_emails.each do |email|
+      next if email == seller_email
+
+      AdminMailer.pending_approval(self, to: email).deliver_later
+    end
   end
 
   def notify_followers_and_seller_of_live_listing!

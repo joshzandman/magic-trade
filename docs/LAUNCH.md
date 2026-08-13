@@ -96,7 +96,7 @@ APP_HOST=https://YOUR_DOMAIN PAYPAL_MODE=live bin/smoke_test --remote
 
 ## 7. Optional before public launch
 
-- [ ] Real SMTP for password reset + sale emails (`config/environments/production.rb`)
+- [ ] Real SMTP for password reset, sale emails, and pending-approval alerts (`SMTP_ADDRESS` / `SMTP_USERNAME` / `SMTP_PASSWORD`)
 - [ ] Cloudflare R2 public custom domain (`CLOUDFLARE_R2_PUBLIC_URL`) if you want CDN URLs without signed expiry
 - [ ] Postgres if SQLite concurrency becomes a problem
 - [ ] Stronger Terms / Privacy reviewed for your jurisdiction

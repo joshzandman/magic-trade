@@ -43,6 +43,13 @@ class UserTest < ActiveSupport::TestCase
     assert buyer.can_sell?
   end
 
+  test "admin_notify_emails includes admins and ADMIN_NOTIFY_EMAIL" do
+    emails = User.admin_notify_emails
+    assert_includes emails, users(:admin).email_address
+    assert_includes emails, AppConfig.admin_notify_email
+    assert_equal emails, emails.uniq
+  end
+
   test "admin?" do
     assert users(:admin).admin?
     assert_not users(:buyer).admin?

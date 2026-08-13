@@ -45,6 +45,14 @@ services:
         value: joshzandman@gmail.com
       - key: MAIL_FROM
         value: MagicShire <noreply@onrender.com>
+      - key: SMTP_ADDRESS
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
       - key: WEB_CONCURRENCY
         value: "1"
       - key: CLOUDFLARE_R2_ACCOUNT_ID

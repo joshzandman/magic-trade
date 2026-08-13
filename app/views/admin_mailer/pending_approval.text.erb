@@ -1,0 +1,10 @@
+A listing is waiting for approval.
+
+<%= @listing.title %>
+$<%= number_with_precision(@listing.price_dollars, precision: 2) %> · <%= @listing.condition_label %>
+Seller: <%= @seller.display_name %>
+
+Review in Admin: <%= admin_root_url %>
+Preview listing: <%= listing_url(@listing) %>
+
+— MagicShire
