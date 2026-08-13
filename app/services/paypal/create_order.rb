@@ -44,6 +44,8 @@ module Paypal
         purchase_units: [
           {
             reference_id: order.id.to_s,
+            invoice_id: order.id.to_s,
+            custom_id: order.id.to_s,
             description: order.listing.title.to_s.truncate(120),
             amount: {
               currency_code: order.currency,

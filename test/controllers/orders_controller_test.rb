@@ -156,6 +156,43 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match "Mark shipped", response.body
   end
 
+  test "seller can mark a paid order refunded" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+
+    post refund_order_url(order)
+    assert_redirected_to order_url(order)
+    assert order.reload.refunded?
+
+    follow_redirect!
+    assert_match "Refunded", response.body
+    assert_select "form[action=?]", ship_order_path(order), count: 0
+    assert_no_match "Not shipped yet", response.body
+    assert_no_match "Mark shipped", response.body
+  end
+
+  test "buyer cannot mark refunded" do
+    sign_in_as users(:buyer)
+    order = orders(:paid_sale)
+
+    post refund_order_url(order)
+    assert_redirected_to order_url(order)
+    assert order.reload.paid?
+  end
+
+  test "refunded order show hides shipping box" do
+    order = orders(:paid_sale)
+    Orders::MarkRefunded.call(order)
+
+    sign_in_as users(:seller)
+    get order_url(order)
+    assert_response :success
+    assert_select "span", text: "Refunded"
+    assert_select "form[action=?]", ship_order_path(order), count: 0
+    assert_no_match "Payment recorded", response.body
+    assert_no_match "Not shipped yet", response.body
+  end
+
   test "capture marks paid" do
     sign_in_as users(:buyer)
     order = orders(:open_checkout)

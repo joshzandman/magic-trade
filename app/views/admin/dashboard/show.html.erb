@@ -6,7 +6,7 @@
     <h1 class="page-title mt-1">Dashboard</h1>
     <p class="mt-2 text-sm text-ink-500">Marketplace health at a glance.</p>
   </div>
-  <p class="text-xs text-ink-400">Updated <%= Time.current.to_fs(:long) %></p>
+  <p class="text-xs text-ink-400">Updated <%= pretty_time(Time.current, format: :long) %></p>
 </div>
 
 <%# Primary metrics %>
@@ -86,7 +86,7 @@
                 $<%= number_with_precision(listing.price_dollars, precision: 2) %>
               </td>
               <td class="whitespace-nowrap text-sm text-ink-600">
-                <%= listing.updated_at.to_fs(:short) %>
+                <%= pretty_time(listing.updated_at) %>
               </td>
               <td class="!text-right">
                 <div class="flex flex-wrap items-center justify-end gap-2">
@@ -210,7 +210,7 @@
               </td>
               <td class="font-semibold"><%= admin_money(order.amount_cents) %></td>
               <td><span class="<%= status_badge_class(order.status) %>"><%= order.status.humanize %></span></td>
-              <td class="text-ink-500 whitespace-nowrap text-xs"><%= (order.paid_at || order.created_at).to_fs(:short) %></td>
+              <td class="text-ink-500 whitespace-nowrap text-xs"><%= pretty_time(order.paid_at || order.created_at) %></td>
             </tr>
           <% end %>
         <% else %>

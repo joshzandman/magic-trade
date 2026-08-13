@@ -29,3 +29,11 @@
 
 en:
   hello: "Hello world"
+  time:
+    formats:
+      short: "%b %-d, %-l:%M"
+      long: "%B %-d, %Y, %-l:%M"
+  date:
+    formats:
+      short: "%b %-d"
+      long: "%B %-d, %Y"

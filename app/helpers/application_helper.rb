@@ -22,6 +22,13 @@ module ApplicationHelper
     "$#{number_with_precision(amount.to_f, precision: precision)}"
   end
 
+  # Compact local time, e.g. "Aug 13, 4:14 pm"
+  def pretty_time(time, format: :short)
+    return "—" if time.blank?
+
+    I18n.l(time, format: format).squeeze(" ").strip
+  end
+
   # Renders filled/empty stars for a 1–5 rating (or average).
   def star_rating(score, size: :md)
     return "".html_safe if score.blank?

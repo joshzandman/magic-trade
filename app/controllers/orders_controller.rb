@@ -1,7 +1,7 @@
 class OrdersController < ApplicationController
   prepend_before_action :restore_session_from_paypal_return, only: %i[show capture]
-  before_action :set_order, only: %i[show capture mock_paypal contact ship]
-  before_action :require_participant!, only: %i[show capture mock_paypal contact ship]
+  before_action :set_order, only: %i[show capture mock_paypal contact ship refund]
+  before_action :require_participant!, only: %i[show capture mock_paypal contact ship refund]
 
   # Buyer purchases list — paid only; abandoned PayPal checkouts stay off this page.
   def index
@@ -86,6 +86,20 @@ class OrdersController < ApplicationController
     redirect_to order_path(@order), notice: notice
   rescue Orders::MarkShipped::Error => e
     redirect_to order_path(@order), alert: e.message
+  end
+
+  def refund
+    unless @order.seller_id == Current.user.id || Current.user.admin?
+      redirect_to order_path(@order), alert: "Only the seller can mark this refunded."
+      return
+    end
+
+    Orders::MarkRefunded.call(@order)
+    if @order.refunded?
+      redirect_to order_path(@order), notice: "Order marked as refunded."
+    else
+      redirect_to order_path(@order), alert: "Only a paid order can be marked refunded."
+    end
   end
 
   def mock_paypal

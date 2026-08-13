@@ -89,6 +89,25 @@ class Webhooks::PaypalControllerTest < ActionDispatch::IntegrationTest
     assert order.reload.refunded?
   end
 
+  test "refunded event matches magicshire invoice id" do
+    order = orders(:paid_sale)
+    payload = {
+      event_type: "PAYMENT.SALE.REFUNDED",
+      resource: {
+        id: "REFUND-INVOICE",
+        status: "COMPLETED",
+        invoice_id: order.id.to_s
+      }
+    }
+
+    post webhooks_paypal_url,
+         params: payload.to_json,
+         headers: { "CONTENT_TYPE" => "application/json" }
+
+    assert_response :ok
+    assert order.reload.refunded?
+  end
+
   test "refunded event matches capture id from up link" do
     order = orders(:paid_sale)
     payload = {

@@ -49,6 +49,7 @@ Rails.application.routes.draw do
       get :mock_paypal
       get :contact
       post :ship
+      post :refund
     end
     resource :rating, only: :create
   end

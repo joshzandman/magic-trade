@@ -37,7 +37,7 @@
               <% end %>
             </td>
             <td class="whitespace-nowrap text-sm text-ink-600">
-              <%= listing.updated_at.to_fs(:short) %>
+              <%= pretty_time(listing.updated_at) %>
             </td>
             <td class="!text-right">
               <div class="flex flex-wrap items-center justify-end gap-2">

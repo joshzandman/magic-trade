@@ -47,26 +47,28 @@
       </tr>
       <tr>
         <th class="!text-ink-500">Paid at</th>
-        <td><%= @order.paid_at&.to_fs(:long) || "—" %></td>
+        <td><%= pretty_time(@order.paid_at, format: :long) %></td>
       </tr>
-      <tr>
-        <th class="!text-ink-500">Shipping</th>
-        <td>
-          <% if @order.shipped? %>
-            <span class="<%= status_badge_class("shipped") %>">Shipped</span>
-            <span class="ml-2 text-sm text-ink-600"><%= @order.shipped_at.to_fs(:long) %></span>
-          <% elsif @order.paid? %>
-            <span class="text-sm text-ink-600">Not shipped yet</span>
-          <% else %>
-            —
-          <% end %>
-        </td>
-      </tr>
-      <% if @order.tracking_number.present? %>
+      <% unless @order.refunded? %>
         <tr>
-          <th class="!text-ink-500">Tracking</th>
-          <td class="font-mono text-sm text-ink-800"><%= @order.tracking_number %></td>
+          <th class="!text-ink-500">Shipping</th>
+          <td>
+            <% if @order.shipped? %>
+              <span class="<%= status_badge_class("shipped") %>">Shipped</span>
+              <span class="ml-2 text-sm text-ink-600"><%= pretty_time(@order.shipped_at, format: :long) %></span>
+            <% elsif @order.paid? %>
+              <span class="text-sm text-ink-600">Not shipped yet</span>
+            <% else %>
+              —
+            <% end %>
+          </td>
         </tr>
+        <% if @order.tracking_number.present? %>
+          <tr>
+            <th class="!text-ink-500">Tracking</th>
+            <td class="font-mono text-sm text-ink-800"><%= @order.tracking_number %></td>
+          </tr>
+        <% end %>
       <% end %>
     </tbody>
   </table>
@@ -88,7 +90,7 @@
   </div>
 <% end %>
 
-<% if @order.paid? && (@order.seller_id == Current.user.id || Current.user.admin?) %>
+<% if @order.paid? && !@order.refunded? && (@order.seller_id == Current.user.id || Current.user.admin?) %>
   <div class="card mb-6 max-w-xl space-y-3 p-5">
     <h2 class="text-sm font-semibold text-ink-900"><%= @order.shipped? ? "Update shipping" : "Mark as shipped" %></h2>
     <p class="text-sm text-ink-600">
@@ -109,6 +111,9 @@
         <%= @order.shipped? ? "Save tracking" : "Mark shipped" %>
       </button>
     <% end %>
+    <%= button_to "Mark as refunded", refund_order_path(@order), method: :post,
+          class: "btn-ghost !px-0 text-sm text-ink-500 hover:text-ink-800",
+          form: { data: { turbo_confirm: "Mark this order as refunded? Use this after you refunded the buyer on PayPal." } } %>
   </div>
 <% end %>
 

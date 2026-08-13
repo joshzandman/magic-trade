@@ -46,7 +46,7 @@
       </span>
     </label>
   <% else %>
-    <p class="text-sm text-ink-500">Terms accepted <%= @user.tos_accepted_at.to_fs(:long) %>.</p>
+    <p class="text-sm text-ink-500">Terms accepted <%= pretty_time(@user.tos_accepted_at, format: :long) %>.</p>
   <% end %>
 
   <div class="flex flex-wrap gap-3 border-t border-ink-100 pt-5">

@@ -11,7 +11,7 @@
       <p class="whitespace-pre-wrap text-sm leading-relaxed"><%= message.body %></p>
     </div>
     <p class="mt-1 px-1 text-left text-[10px] text-ink-400" data-chat-bubble-time>
-      <%= message.created_at.strftime("%b %-d · %-I:%M %p") %>
+      <%= pretty_time(message.created_at) %>
     </p>
   </div>
 <% end %>

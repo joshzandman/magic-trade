@@ -34,9 +34,9 @@
             </td>
             <td>
               <span class="<%= status_badge_class(order.status) %>"><%= order.status.humanize %></span>
-              <% if order.shipped? && order.paid? %>
+              <% if !order.refunded? && order.shipped? && order.paid? %>
                 <span class="mt-1 block text-xs text-ink-500">Shipped</span>
-              <% elsif order.paid? %>
+              <% elsif !order.refunded? && order.paid? %>
                 <span class="mt-1 block text-xs text-ink-500">Not shipped</span>
               <% end %>
               <% if order.rating.present? %>
@@ -44,7 +44,7 @@
               <% end %>
             </td>
             <td class="whitespace-nowrap text-sm text-ink-600">
-              <%= (order.paid_at || order.created_at).to_fs(:short) %>
+              <%= pretty_time(order.paid_at || order.created_at) %>
             </td>
             <td class="!text-right">
               <div class="flex flex-wrap items-center justify-end gap-2">
