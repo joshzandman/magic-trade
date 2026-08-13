@@ -11,6 +11,7 @@ class Order < ApplicationRecord
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :shipping_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :ship_to_country, inclusion: { in: Listing::SHIP_TO_COUNTRIES }, allow_blank: true
   validates :status, inclusion: { in: STATUSES }
   validates :currency, presence: true
   validates :tracking_number, length: { maximum: 80 }, allow_blank: true
@@ -56,6 +57,10 @@ class Order < ApplicationRecord
 
   def charged_shipping?
     shipping_cents.to_i.positive?
+  end
+
+  def ship_to_label
+    Listing.ship_to_label(ship_to_country)
   end
 
   def rateable_by?(user)

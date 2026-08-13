@@ -57,12 +57,30 @@ class ListingTest < ActiveSupport::TestCase
 
     listing.shipping_dollars = "8.50"
     assert_equal 850, listing.shipping_cents
+    assert_equal 850, listing.shipping_us_cents
+    assert_equal 850, listing.shipping_ca_cents
     assert_equal listing.price_cents + 850, listing.total_cents
     assert listing.charged_shipping?
 
     listing.shipping_dollars = ""
     assert_equal 0, listing.shipping_cents
     assert_not listing.charged_shipping?
+  end
+
+  test "USA and Canada shipping fees can differ" do
+    listing = listings(:active_wand)
+    listing.shipping_us_dollars = "8.00"
+    listing.shipping_ca_dollars = "22.00"
+    listing.valid?
+
+    assert_equal 800, listing.shipping_us_cents
+    assert_equal 2200, listing.shipping_ca_cents
+    assert_equal 800, listing.shipping_cents_for("US")
+    assert_equal 2200, listing.shipping_cents_for("CA")
+    assert_equal 2200, listing.shipping_cents
+    assert listing.shipping_fees_differ?
+    assert_equal listing.price_cents + 800, listing.total_cents_for("US")
+    assert_equal listing.price_cents + 2200, listing.total_cents_for("CA")
   end
 
   test "relistable after the only paid order is refunded" do

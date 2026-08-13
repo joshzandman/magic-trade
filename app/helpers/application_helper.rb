@@ -22,6 +22,18 @@ module ApplicationHelper
     "$#{number_with_precision(amount.to_f, precision: precision)}"
   end
 
+  def shipping_fee_summary(listing)
+    return if listing.blank? || !listing.charged_shipping?
+
+    us = number_with_precision(listing.shipping_us_dollars, precision: 2)
+    ca = number_with_precision(listing.shipping_ca_dollars, precision: 2)
+    if listing.shipping_fees_differ?
+      "+ $#{us} USA · + $#{ca} Canada"
+    else
+      "+ $#{us} shipping"
+    end
+  end
+
   def show_support_widget?
     !content_for?(:hide_support_widget)
   end

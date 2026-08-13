@@ -40,6 +40,23 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
 
     assert_equal 800, order.shipping_cents
     assert_equal @listing.price_cents + 800, order.amount_cents
+    assert_equal "US", order.ship_to_country
+  end
+
+  test "charges the Canada shipping fee when shipping to Canada" do
+    @listing.update!(shipping_us_cents: 800, shipping_ca_cents: 2200)
+
+    order = Orders::CreateCheckout.call(
+      listing: @listing,
+      buyer: @buyer,
+      tos_accepted: true,
+      country_code: "US",
+      ship_to: "CA"
+    )[:order]
+
+    assert_equal 2200, order.shipping_cents
+    assert_equal "CA", order.ship_to_country
+    assert_equal @listing.price_cents + 2200, order.amount_cents
   end
 
   test "rejects own listing" do

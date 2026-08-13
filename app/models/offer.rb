@@ -42,12 +42,12 @@ class Offer < ApplicationRecord
     self.amount_cents = nil
   end
 
-  def total_cents
-    amount_cents + listing.shipping_cents.to_i
+  def total_cents(ship_to = nil)
+    amount_cents + listing.shipping_cents_for(ship_to)
   end
 
-  def total_dollars
-    total_cents / 100.0
+  def total_dollars(ship_to = nil)
+    total_cents(ship_to) / 100.0
   end
 
   def participant?(user)
@@ -71,7 +71,7 @@ class Offer < ApplicationRecord
 
     update!(status: "accepted", accepted_at: Time.current, responded_at: Time.current)
     notify_other!(user, kind: "offer_accepted", title: "Offer accepted: “#{listing.title}”",
-                  body: "Pay $#{format("%.2f", total_dollars)} to complete the purchase.")
+                  body: "Pay $#{format("%.2f", amount_dollars)}#{listing.charged_shipping? ? " plus shipping" : ""} to complete the purchase.")
   end
 
   def decline!(user)

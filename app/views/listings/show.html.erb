@@ -117,10 +117,7 @@
       <span class="text-base font-medium text-ink-400"><%= @listing.currency %></span>
     </p>
     <% if @listing.charged_shipping? %>
-      <p class="mt-1 text-sm text-ink-600">
-        + $<%= number_with_precision(@listing.shipping_dollars, precision: 2) %> shipping
-        · <span class="font-semibold text-ink-800">$<%= number_with_precision(@listing.total_dollars, precision: 2) %> total</span>
-      </p>
+      <p class="mt-1 text-sm text-ink-600"><%= shipping_fee_summary(@listing) %></p>
     <% end %>
 
     <div class="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-ink-100 bg-ink-50/50 px-3.5 py-3">
@@ -270,7 +267,16 @@
             <div class="card p-5 text-sm text-ink-600">This seller hasn’t added a PayPal email yet. Purchase is unavailable.</div>
           <% else %>
             <%# turbo: false — redirect goes to PayPal (cross-origin); Turbo fetch would hit CORS %>
-            <%= form_with url: listing_orders_path(@listing), method: :post, data: { turbo: false }, class: "card space-y-4 p-5" do %>
+            <%= form_with url: listing_orders_path(@listing), method: :post,
+                  data: {
+                    turbo: false,
+                    controller: "ship-to",
+                    ship_to_item_value: @listing.price_cents.to_i,
+                    ship_to_us_value: @listing.shipping_us_cents.to_i,
+                    ship_to_ca_value: @listing.shipping_ca_cents.to_i
+                  },
+                  class: "card space-y-4 p-5" do %>
+              <%= render "listings/ship_to_fields", listing: @listing, ship_to: @ship_to %>
               <label class="flex items-start gap-3 text-sm text-ink-700">
                 <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
                 <span>
@@ -280,7 +286,7 @@
                 </span>
               </label>
               <button type="submit" class="btn-primary w-full sm:w-auto">
-                Buy with PayPal — $<%= number_with_precision(@listing.total_dollars, precision: 2) %>
+                Buy with PayPal — $<span data-ship-to-target="total"><%= number_with_precision(@listing.total_dollars_for(@ship_to), precision: 2) %></span>
               </button>
             <% end %>
 
@@ -303,7 +309,7 @@
                     <% if @listing.offer_min_cents.present? %>
                       (minimum $<%= number_with_precision(@listing.offer_min_dollars, precision: 2) %>)
                     <% end %>.
-                    Shipping is added if the seller set a fee.
+                    Shipping is added at checkout for the country you ship to.
                   </p>
                   <%= form_with url: listing_offers_path(@listing), scope: :offer, class: "flex flex-col gap-3 sm:flex-row sm:items-end" do |f| %>
                     <div class="min-w-0 flex-1">

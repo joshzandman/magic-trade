@@ -46,7 +46,7 @@
     <%= form.text_area :description, rows: 5, class: "input" %>
   </div>
 
-  <div class="grid gap-5 sm:grid-cols-3">
+  <div class="grid gap-5 sm:grid-cols-2">
     <div>
       <%= form.label :condition, class: "label" do %>Condition <%= req %><% end %>
       <%= form.select :condition, Listing.condition_options,
@@ -63,15 +63,36 @@
             value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
             placeholder: "0.00" %>
     </div>
+  </div>
+
+  <div class="rounded-xl border border-ink-100 bg-ink-50/40 p-4 space-y-3">
     <div>
-      <%= form.label :shipping_dollars, "Shipping", class: "label" %>
-      <%= money_field form, :shipping_dollars,
-            step: "0.01",
-            min: 0,
-            max: Listing::MAX_SHIPPING_CENTS / 100.0,
-            value: listing.charged_shipping? ? format("%.2f", listing.shipping_dollars) : nil,
-            placeholder: "0.00" %>
-      <p class="field-hint">Optional flat fee added at checkout. Leave blank for pickup or to arrange later.</p>
+      <p class="label">Flat shipping</p>
+      <p class="mt-1 text-sm leading-relaxed text-ink-600">
+        Cross-border shipping usually costs more than domestic. Set one fee for the
+        United States and one for Canada. Buyers see both; checkout charges the fee
+        for the country they ship to. Leave a field blank for pickup or to arrange later.
+      </p>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <%= form.label :shipping_us_dollars, "USA", class: "label" %>
+        <%= money_field form, :shipping_us_dollars,
+              step: "0.01",
+              min: 0,
+              max: Listing::MAX_SHIPPING_CENTS / 100.0,
+              value: listing.shipping_us_cents.to_i.positive? ? format("%.2f", listing.shipping_us_dollars) : nil,
+              placeholder: "0.00" %>
+      </div>
+      <div>
+        <%= form.label :shipping_ca_dollars, "Canada", class: "label" %>
+        <%= money_field form, :shipping_ca_dollars,
+              step: "0.01",
+              min: 0,
+              max: Listing::MAX_SHIPPING_CENTS / 100.0,
+              value: listing.shipping_ca_cents.to_i.positive? ? format("%.2f", listing.shipping_ca_dollars) : nil,
+              placeholder: "0.00" %>
+      </div>
     </div>
   </div>
 

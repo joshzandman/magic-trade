@@ -15,6 +15,7 @@ class OffersController < ApplicationController
   end
 
   def show
+    @ship_to = Listing.normalize_ship_to(request_country_code)
   end
 
   def create
@@ -101,7 +102,8 @@ class OffersController < ApplicationController
       buyer: Current.user,
       tos_accepted: tos,
       offer: @offer,
-      country_code: request_country_code
+      country_code: request_country_code,
+      ship_to: params[:ship_to]
     )
     redirect_to result[:approve_url], allow_other_host: true
   rescue Orders::CreateCheckout::Error => e

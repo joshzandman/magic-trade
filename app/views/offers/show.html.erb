@@ -22,10 +22,7 @@
     $<%= number_with_precision(@offer.amount_dollars, precision: 2) %>
   </p>
   <% if listing.charged_shipping? %>
-    <p class="mt-1 text-sm text-ink-600">
-      + $<%= number_with_precision(listing.shipping_dollars, precision: 2) %> shipping
-      · <span class="font-semibold text-ink-800">$<%= number_with_precision(@offer.total_dollars, precision: 2) %> total</span>
-    </p>
+    <p class="mt-1 text-sm text-ink-600"><%= shipping_fee_summary(listing) %></p>
   <% end %>
   <p class="mt-1 text-xs text-ink-500">
     Listing price $<%= number_with_precision(listing.price_dollars, precision: 2) %>
@@ -37,7 +34,16 @@
       <%= render "shared/region_notice", intent: (@offer.buyer_id == Current.user.id ? :purchase : :sell) %>
     </div>
   <% elsif @offer.accepted? && @offer.buyer_id == Current.user.id && listing.active? %>
-    <%= form_with url: checkout_offer_path(@offer), method: :post, data: { turbo: false }, class: "mt-6 space-y-4" do %>
+    <%= form_with url: checkout_offer_path(@offer), method: :post,
+          data: {
+            turbo: false,
+            controller: "ship-to",
+            ship_to_item_value: @offer.amount_cents.to_i,
+            ship_to_us_value: listing.shipping_us_cents.to_i,
+            ship_to_ca_value: listing.shipping_ca_cents.to_i
+          },
+          class: "mt-6 space-y-4" do %>
+      <%= render "listings/ship_to_fields", listing: listing, ship_to: @ship_to %>
       <label class="flex items-start gap-3 text-sm text-ink-700">
         <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
         <span>
@@ -46,7 +52,7 @@
         </span>
       </label>
       <button type="submit" class="btn-primary">
-        Pay with PayPal — $<%= number_with_precision(@offer.total_dollars, precision: 2) %>
+        Pay with PayPal — $<span data-ship-to-target="total"><%= number_with_precision(@offer.total_dollars(@ship_to), precision: 2) %></span>
       </button>
     <% end %>
   <% elsif @offer.accepted? && @offer.seller_id == Current.user.id %>

@@ -48,7 +48,8 @@ class OrdersController < ApplicationController
       buyer: Current.user,
       buyer_notes: params[:buyer_notes],
       tos_accepted: tos,
-      country_code: request_country_code
+      country_code: request_country_code,
+      ship_to: params[:ship_to]
     )
 
     redirect_to result[:approve_url], allow_other_host: true

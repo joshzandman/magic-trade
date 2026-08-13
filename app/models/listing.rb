@@ -28,6 +28,7 @@ class Listing < ApplicationRecord
   MAX_PRICE_CENTS = 500_000
   MAX_SHIPPING_CENTS = 50_000
   MAX_PHOTOS = 3
+  SHIP_TO_COUNTRIES = %w[US CA].freeze
 
   # Draft shells may start with a blank title/price so photos can upload first.
   # Publishing / non-draft rows still require a real title and price.
@@ -42,12 +43,14 @@ class Listing < ApplicationRecord
     less_than_or_equal_to: MAX_PRICE_CENTS
   }, allow_nil: true
   validates :price_cents, presence: true, unless: :draft?
-  validates :shipping_cents, numericality: {
+  validates :shipping_cents, :shipping_us_cents, :shipping_ca_cents, numericality: {
     only_integer: true,
     greater_than_or_equal_to: 0,
     less_than_or_equal_to: MAX_SHIPPING_CENTS
   }
   validates :currency, presence: true
+
+  before_validation :sync_shipping_columns
 
   SORTS = {
     "latest" => "Latest",
@@ -122,8 +125,52 @@ class Listing < ApplicationRecord
     self.price_cents = nil
   end
 
+  def self.normalize_ship_to(code)
+    code.to_s.upcase == "CA" ? "CA" : "US"
+  end
+
+  def self.ship_to_label(code)
+    normalize_ship_to(code) == "CA" ? "Canada" : "United States"
+  end
+
   def shipping_dollars
     shipping_cents.to_i / 100.0
+  end
+
+  def shipping_us_dollars
+    shipping_us_cents.to_i / 100.0
+  end
+
+  def shipping_ca_dollars
+    shipping_ca_cents.to_i / 100.0
+  end
+
+  def shipping_us_dollars=(value)
+    self.shipping_us_cents = dollars_to_cents(value)
+  end
+
+  def shipping_ca_dollars=(value)
+    self.shipping_ca_cents = dollars_to_cents(value)
+  end
+
+  def shipping_cents_for(country)
+    normalize_ship_to(country) == "CA" ? shipping_ca_cents.to_i : shipping_us_cents.to_i
+  end
+
+  def shipping_dollars_for(country)
+    shipping_cents_for(country) / 100.0
+  end
+
+  def total_cents_for(country)
+    price_cents.to_i + shipping_cents_for(country)
+  end
+
+  def total_dollars_for(country)
+    total_cents_for(country) / 100.0
+  end
+
+  def shipping_fees_differ?
+    shipping_us_cents.to_i != shipping_ca_cents.to_i
   end
 
   def offer_min_dollars
@@ -152,22 +199,18 @@ class Listing < ApplicationRecord
   end
 
   def shipping_dollars=(value)
-    if value.blank?
-      self.shipping_cents = 0
-      return
-    end
-
-    self.shipping_cents = (BigDecimal(value.to_s) * 100).round
-  rescue ArgumentError, TypeError
-    self.shipping_cents = 0
+    cents = dollars_to_cents(value)
+    self.shipping_us_cents = cents
+    self.shipping_ca_cents = cents
+    self.shipping_cents = cents
   end
 
   def charged_shipping?
-    shipping_cents.to_i.positive?
+    shipping_us_cents.to_i.positive? || shipping_ca_cents.to_i.positive?
   end
 
   def total_cents
-    price_cents.to_i + shipping_cents.to_i
+    price_cents.to_i + [ shipping_us_cents.to_i, shipping_ca_cents.to_i ].max
   end
 
   def total_dollars
@@ -267,5 +310,30 @@ class Listing < ApplicationRecord
     raise "Listing cannot be removed" unless removable?
 
     update_column(:status, "removed")
+  end
+
+  private
+
+  def dollars_to_cents(value)
+    return 0 if value.blank?
+
+    (BigDecimal(value.to_s) * 100).round
+  rescue ArgumentError, TypeError
+    0
+  end
+
+  def sync_shipping_columns
+    if will_save_change_to_shipping_cents? &&
+        !will_save_change_to_shipping_us_cents? &&
+        !will_save_change_to_shipping_ca_cents?
+      self.shipping_us_cents = shipping_cents
+      self.shipping_ca_cents = shipping_cents
+    else
+      self.shipping_cents = [ shipping_us_cents.to_i, shipping_ca_cents.to_i ].max
+    end
+  end
+
+  def normalize_ship_to(code)
+    self.class.normalize_ship_to(code)
   end
 end

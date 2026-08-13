@@ -105,6 +105,25 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
+  test "new listing form explains USA and Canada shipping" do
+    sign_in_as users(:seller)
+    get new_listing_url
+    assert_response :success
+    assert_match "Cross-border shipping usually costs more", response.body
+    assert_select "input[name='listing[shipping_us_dollars]']"
+    assert_select "input[name='listing[shipping_ca_dollars]']"
+  end
+
+  test "buyer sees ship-to options and the matching total" do
+    listings(:active_wand).update!(shipping_us_cents: 800, shipping_ca_cents: 2200)
+    sign_in_as users(:buyer)
+    get listing_url(listings(:active_wand)), headers: geo_headers("CA")
+    assert_response :success
+    assert_match "+ $8.00 USA · + $22.00 Canada", response.body
+    assert_select "input[name=ship_to][value=CA][checked]"
+    assert_select "[data-ship-to-target=total]", text: "62.00"
+  end
+
   test "new is available when signed in without creating a record" do
     sign_in_as users(:seller)
     assert_no_difference "Listing.count" do

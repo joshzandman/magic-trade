@@ -99,12 +99,24 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_difference "Order.count", 1 do
       post listing_orders_url(listings(:cheap_silks)), params: {
         tos_accepted: "1",
-        buyer_notes: "Meetup"
+        buyer_notes: "Meetup",
+        ship_to: "US"
       }
     end
     order = Order.order(:id).last
     assert order.open?
+    assert_equal "US", order.ship_to_country
     assert_response :redirect
+  end
+
+  test "buyer checkout uses the Canada shipping fee" do
+    listing = listings(:cheap_silks)
+    listing.update!(shipping_us_cents: 500, shipping_ca_cents: 1800)
+    sign_in_as users(:buyer)
+    post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "CA" }, headers: geo_headers("US")
+    order = Order.order(:id).last
+    assert_equal 1800, order.shipping_cents
+    assert_equal "CA", order.ship_to_country
   end
 
   test "buyer outside the US and Canada cannot start checkout" do

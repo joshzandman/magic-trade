@@ -1,0 +1,36 @@
+<% ship_to = local_assigns.fetch(:ship_to, "US") %>
+<% listing = local_assigns.fetch(:listing) %>
+
+<div>
+  <p class="label">Ship to <%= req %></p>
+  <div class="mt-1.5 grid gap-2 sm:grid-cols-2">
+    <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-700 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50">
+      <input type="radio"
+             name="ship_to"
+             value="US"
+             class="mt-0.5 h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400"
+             data-action="ship-to#sync"
+             <%= "checked" if ship_to == "US" %> />
+      <span>
+        <span class="font-medium text-ink-800">United States</span>
+        <span class="mt-0.5 block text-xs text-ink-500">
+          + $<%= number_with_precision(listing.shipping_us_dollars, precision: 2) %>
+        </span>
+      </span>
+    </label>
+    <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-700 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50">
+      <input type="radio"
+             name="ship_to"
+             value="CA"
+             class="mt-0.5 h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400"
+             data-action="ship-to#sync"
+             <%= "checked" if ship_to == "CA" %> />
+      <span>
+        <span class="font-medium text-ink-800">Canada</span>
+        <span class="mt-0.5 block text-xs text-ink-500">
+          + $<%= number_with_precision(listing.shipping_ca_dollars, precision: 2) %>
+        </span>
+      </span>
+    </label>
+  </div>
+</div>

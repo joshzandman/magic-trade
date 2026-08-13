@@ -2,24 +2,26 @@ module Orders
   class CreateCheckout
     class Error < StandardError; end
 
-    def self.call(listing:, buyer:, buyer_notes: nil, tos_accepted: false, offer: nil, country_code: nil)
+    def self.call(listing:, buyer:, buyer_notes: nil, tos_accepted: false, offer: nil, country_code: nil, ship_to: nil)
       new(
         listing: listing,
         buyer: buyer,
         buyer_notes: buyer_notes,
         tos_accepted: tos_accepted,
         offer: offer,
-        country_code: country_code
+        country_code: country_code,
+        ship_to: ship_to
       ).call
     end
 
-    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil, country_code: nil)
+    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil, country_code: nil, ship_to: nil)
       @listing = listing
       @buyer = buyer
       @buyer_notes = buyer_notes
       @tos_accepted = tos_accepted
       @offer = offer
       @country_code = country_code
+      @ship_to = Listing.normalize_ship_to(ship_to.presence || country_code)
     end
 
     def call
@@ -41,13 +43,16 @@ module Orders
           listing.price_cents
         end
 
+        shipping_cents = listing.shipping_cents_for(@ship_to)
+
         order = Order.create!(
           listing: listing,
           buyer: @buyer,
           seller: listing.user,
           offer: @offer,
-          amount_cents: item_cents + listing.shipping_cents.to_i,
-          shipping_cents: listing.shipping_cents,
+          amount_cents: item_cents + shipping_cents,
+          shipping_cents: shipping_cents,
+          ship_to_country: @ship_to,
           currency: listing.currency,
           status: "open",
           buyer_notes: @buyer_notes,

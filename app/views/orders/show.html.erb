@@ -33,10 +33,15 @@
         <th class="!text-ink-500">Price</th>
         <td>$<%= number_with_precision(@order.item_dollars, precision: 2) %> <%= @order.currency %></td>
       </tr>
-      <% if @order.charged_shipping? %>
+      <% if @order.charged_shipping? || @order.ship_to_country.present? %>
         <tr>
           <th class="!text-ink-500">Shipping</th>
-          <td>$<%= number_with_precision(@order.shipping_dollars, precision: 2) %> <%= @order.currency %></td>
+          <td>
+            $<%= number_with_precision(@order.shipping_dollars, precision: 2) %> <%= @order.currency %>
+            <% if @order.ship_to_country.present? %>
+              <span class="text-ink-500">· <%= @order.ship_to_label %></span>
+            <% end %>
+          </td>
         </tr>
       <% end %>
       <tr>
