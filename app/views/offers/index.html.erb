@@ -1,0 +1,59 @@
+<% content_for :title, "Offers — MagicShire" %>
+
+<div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="page-title">Offers</h1>
+    <p class="mt-2 text-sm text-ink-500">Accept, decline, or counter. Accepted offers check out on PayPal like a normal purchase.</p>
+  </div>
+</div>
+
+<div class="mb-6 flex flex-wrap items-center gap-2">
+  <%= link_to "Received", offers_path,
+        class: @filter == "received" ? "btn-primary !py-1.5 !px-3.5" : "btn-secondary !py-1.5 !px-3.5" %>
+  <%= link_to "Sent", offers_path(filter: "sent"),
+        class: @filter == "sent" ? "btn-primary !py-1.5 !px-3.5" : "btn-secondary !py-1.5 !px-3.5" %>
+</div>
+
+<% if @offers.any? %>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Listing</th>
+          <th><%= @filter == "sent" ? "Seller" : "Buyer" %></th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @offers.each do |offer| %>
+          <tr>
+            <td>
+              <%= link_to offer.listing.title, offer_path(offer), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+            </td>
+            <td class="text-ink-600">
+              <%= @filter == "sent" ? offer.seller.display_name : offer.buyer.display_name %>
+            </td>
+            <td class="font-semibold tabular-nums">$<%= number_with_precision(offer.amount_dollars, precision: 2) %></td>
+            <td>
+              <span class="<%= status_badge_class(offer.status) %>"><%= offer.status.humanize %></span>
+              <% if offer.pending? && offer.awaiting?(Current.user) %>
+                <p class="mt-0.5 text-[11px] font-semibold text-gold-800">Your move</p>
+              <% end %>
+            </td>
+            <td class="whitespace-nowrap text-sm text-ink-600"><%= pretty_time(offer.updated_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="card border-dashed p-8 text-center text-sm text-ink-500">
+    <% if @filter == "sent" %>
+      You haven’t sent any offers yet.
+    <% else %>
+      No offers on your listings yet.
+    <% end %>
+  </div>
+<% end %>

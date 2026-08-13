@@ -60,6 +60,14 @@ module Listing::PublishNotifications
       notified_ids << follower.id
     end
 
+    SavedSearch.find_each do |search|
+      next if notified_ids.include?(search.user_id)
+      next unless search.matches?(self)
+
+      search.notify_match!(self)
+      notified_ids << search.user_id
+    end
+
     # Seller confirmation when listing goes live (admin approval or seed/admin set active).
     unless notified_ids.include?(user_id)
       Notification.notify!(

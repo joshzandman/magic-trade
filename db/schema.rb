@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -83,6 +83,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
     t.datetime "created_at", null: false
     t.string "currency", default: "USD", null: false
     t.text "description"
+    t.integer "offer_min_cents"
+    t.boolean "offers_enabled", default: true, null: false
     t.json "photos_order", default: [], null: false
     t.integer "price_cents"
     t.string "product_url"
@@ -125,6 +127,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "offers", force: :cascade do |t|
+    t.datetime "accepted_at"
+    t.integer "amount_cents", null: false
+    t.integer "buyer_id", null: false
+    t.datetime "created_at", null: false
+    t.string "last_offered_by", default: "buyer", null: false
+    t.integer "listing_id", null: false
+    t.datetime "responded_at"
+    t.integer "seller_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.index ["buyer_id"], name: "index_offers_on_buyer_id"
+    t.index ["listing_id", "buyer_id"], name: "index_offers_on_listing_id_and_buyer_id"
+    t.index ["listing_id"], name: "index_offers_on_listing_id"
+    t.index ["seller_id"], name: "index_offers_on_seller_id"
+    t.index ["status"], name: "index_offers_on_status"
+  end
+
   create_table "orders", force: :cascade do |t|
     t.integer "amount_cents", null: false
     t.integer "buyer_id", null: false
@@ -132,6 +152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
     t.datetime "created_at", null: false
     t.string "currency", default: "USD", null: false
     t.integer "listing_id", null: false
+    t.integer "offer_id"
     t.datetime "paid_at"
     t.string "paypal_capture_id"
     t.string "paypal_order_id"
@@ -145,6 +166,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
     t.datetime "updated_at", null: false
     t.index ["buyer_id"], name: "index_orders_on_buyer_id"
     t.index ["listing_id"], name: "index_orders_on_listing_id"
+    t.index ["offer_id"], name: "index_orders_on_offer_id"
     t.index ["paypal_order_id"], name: "index_orders_on_paypal_order_id", unique: true
     t.index ["seller_id"], name: "index_orders_on_seller_id"
     t.index ["status"], name: "index_orders_on_status"
@@ -162,6 +184,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
     t.index ["listing_id"], name: "index_ratings_on_listing_id"
     t.index ["order_id"], name: "index_ratings_on_order_id", unique: true
     t.index ["seller_id"], name: "index_ratings_on_seller_id"
+  end
+
+  create_table "saved_searches", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "last_notified_at"
+    t.string "query", null: false
+    t.string "query_key", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "query_key"], name: "index_saved_searches_on_user_id_and_query_key", unique: true
+    t.index ["user_id"], name: "index_saved_searches_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -381,13 +414,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
   add_foreign_key "messages", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "notifications", "users", column: "actor_id"
+  add_foreign_key "offers", "listings"
+  add_foreign_key "offers", "users", column: "buyer_id"
+  add_foreign_key "offers", "users", column: "seller_id"
   add_foreign_key "orders", "listings"
+  add_foreign_key "orders", "offers"
   add_foreign_key "orders", "users", column: "buyer_id"
   add_foreign_key "orders", "users", column: "seller_id"
   add_foreign_key "ratings", "listings"
   add_foreign_key "ratings", "orders"
   add_foreign_key "ratings", "users", column: "buyer_id"
   add_foreign_key "ratings", "users", column: "seller_id"
+  add_foreign_key "saved_searches", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

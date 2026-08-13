@@ -150,7 +150,7 @@ class SupportThread < ApplicationRecord
   end
 
   def member_subtitle
-    return "Send us a message" if first_staff_responder.blank?
+    return "Send us a message" if done? || first_staff_responder.blank?
 
     "Support has joined the chat"
   end
@@ -227,6 +227,12 @@ class SupportThread < ApplicationRecord
       self,
       target: "support_closed_notice",
       partial: "support/closed_notice",
+      locals: { thread: self }
+    )
+    broadcast_replace_to(
+      self,
+      target: "support_subtitle",
+      partial: "support/subtitle",
       locals: { thread: self }
     )
     broadcast_replace_to(

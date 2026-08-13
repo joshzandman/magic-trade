@@ -8,6 +8,7 @@ class Listing < ApplicationRecord
   has_many :conversations, dependent: :destroy
   has_many :listing_flags, dependent: :destroy
   has_many :ratings, dependent: :destroy
+  has_many :offers, dependent: :destroy
 
   CONDITIONS = {
     "like_new" => "Like new",
@@ -123,6 +124,31 @@ class Listing < ApplicationRecord
 
   def shipping_dollars
     shipping_cents.to_i / 100.0
+  end
+
+  def offer_min_dollars
+    return if offer_min_cents.blank?
+
+    offer_min_cents / 100.0
+  end
+
+  def offer_min_dollars=(value)
+    if value.blank?
+      self.offer_min_cents = nil
+      return
+    end
+
+    self.offer_min_cents = (BigDecimal(value.to_s) * 100).round
+  rescue ArgumentError, TypeError
+    self.offer_min_cents = nil
+  end
+
+  def offer_floor_cents
+    [ offer_min_cents, MIN_PRICE_CENTS ].compact.max
+  end
+
+  def accepts_offers?
+    offers_enabled? && active?
   end
 
   def shipping_dollars=(value)

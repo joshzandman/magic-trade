@@ -79,6 +79,20 @@ class SupportThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Send us a message", response.body
   end
 
+  test "closed chat bubble subtitle is Send us a message" do
+    buyer = users(:buyer)
+    thread = SupportThread.find_or_create_for!(buyer)
+    SupportMessage.create!(support_thread: thread, user: buyer, body: "Need help")
+    SupportMessage.create!(support_thread: thread, user: users(:admin), body: "On it")
+    thread.resolve!(users(:admin))
+
+    sign_in_as buyer
+    get root_url
+    assert_response :success
+    assert_match "Send us a message", response.body
+    assert_no_match "has joined the chat", response.body
+  end
+
   test "member messages show sent until an admin reads them" do
     buyer = users(:buyer)
     thread = SupportThread.find_or_create_for!(buyer)
@@ -89,7 +103,7 @@ class SupportThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match ">sent<", response.body
     assert_no_match ">read<", response.body
-    assert_match I18n.l(Time.zone.today, format: :short), response.body
+    assert_match "#{Time.zone.today.strftime("%b")} #{Time.zone.today.day.ordinalize}", response.body
     time_label = I18n.l(thread.support_messages.last.created_at, format: :short).squeeze(" ").strip
     assert_no_match time_label, response.body
 

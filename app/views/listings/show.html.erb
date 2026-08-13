@@ -88,14 +88,18 @@
   </div>
 
   <div>
-    <div class="mb-3 flex flex-wrap items-center gap-2">
-      <span class="<%= status_badge_class(@listing.status) %>"><%= @listing.status.humanize %></span>
-      <span class="<%= condition_badge_class(@listing.condition) %>"><%= @listing.condition_label %></span>
-    </div>
+    <% if @listing.removed? || @listing.sold? %>
+      <div class="mb-3">
+        <span class="<%= status_badge_class(@listing.status) %>"><%= @listing.status.humanize %></span>
+      </div>
+    <% end %>
 
     <h1 class="font-display text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
       <%= @listing.title %>
     </h1>
+    <% if @listing.condition_label.present? %>
+      <p class="mt-1.5 text-base text-ink-500"><%= @listing.condition_label %></p>
+    <% end %>
     <p class="mt-3 text-3xl font-semibold tracking-tight text-ink-900">
       $<%= number_with_precision(@listing.price_dollars, precision: 2) %>
       <span class="text-base font-medium text-ink-400"><%= @listing.currency %></span>
@@ -249,11 +253,51 @@
                 Buy with PayPal — $<%= number_with_precision(@listing.total_dollars, precision: 2) %>
               </button>
             <% end %>
+
+            <% if @listing.accepts_offers? %>
+              <div class="mt-3 card space-y-3 p-5">
+                <% if @open_offer %>
+                  <p class="text-sm text-ink-700">
+                    You offered <span class="font-semibold">$<%= number_with_precision(@open_offer.amount_dollars, precision: 2) %></span>
+                    <% if @open_offer.awaiting?(Current.user) %>
+                      — their counter is waiting on you.
+                    <% else %>
+                      — waiting on the seller.
+                    <% end %>
+                  </p>
+                  <%= link_to "View offer", offer_path(@open_offer), class: "btn-secondary" %>
+                <% else %>
+                  <p class="text-sm font-semibold text-ink-800">Make an offer</p>
+                  <p class="text-xs text-ink-500">
+                    Propose a price for the item
+                    <% if @listing.offer_min_cents.present? %>
+                      (minimum $<%= number_with_precision(@listing.offer_min_dollars, precision: 2) %>)
+                    <% end %>.
+                    Shipping is added if the seller set a fee.
+                  </p>
+                  <%= form_with url: listing_offers_path(@listing), scope: :offer, class: "flex flex-col gap-3 sm:flex-row sm:items-end" do |f| %>
+                    <div class="min-w-0 flex-1">
+                      <%= f.label :amount_dollars, "Your offer", class: "label" %>
+                      <%= money_field f, :amount_dollars,
+                            step: "0.01",
+                            min: (@listing.offer_floor_cents / 100.0),
+                            max: @listing.price_dollars,
+                            required: true,
+                            placeholder: format("%.2f", @listing.price_dollars) %>
+                    </div>
+                    <%= f.submit "Send offer", class: "btn-secondary cursor-pointer" %>
+                  <% end %>
+                <% end %>
+              </div>
+            <% end %>
           <% end %>
         <% else %>
           <div class="card space-y-3 p-5">
             <p class="text-sm text-ink-600">You need a MagicShire account to message or purchase from sellers.</p>
             <%= link_to "Create an Account to purchase", new_registration_path, class: "btn-primary w-full sm:w-auto" %>
+            <% if @listing.accepts_offers? %>
+              <p class="text-xs text-ink-500">Sellers on this listing accept offers after you sign in.</p>
+            <% end %>
             <p class="text-xs text-ink-500">
               Already have an account?
               <%= link_to "Sign in", new_session_path, class: "font-medium text-ink-700 underline decoration-gold-300 underline-offset-2 hover:text-ink-900" %>

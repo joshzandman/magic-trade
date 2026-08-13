@@ -13,8 +13,8 @@
   <% end %>
 </nav>
 
-<div class="card mx-auto flex max-w-3xl flex-col overflow-hidden" style="min-height: min(70vh, 720px);">
-  <div class="flex items-center gap-3 border-b border-ink-100 bg-white px-4 py-3">
+<div class="card mx-auto flex max-w-3xl flex-col overflow-hidden" style="height: min(70vh, 720px);">
+  <div class="flex shrink-0 items-center gap-3 border-b border-ink-100 bg-white px-4 py-3">
     <div class="min-w-0 flex-1">
       <p class="truncate text-sm font-semibold text-ink-900">
         <%= link_to @thread.user.display_name, user_path(@thread.user), class: "hover:underline" %>
@@ -24,7 +24,7 @@
     <%= render "admin/support_threads/header_actions", thread: @thread %>
   </div>
 
-  <div class="flex flex-1 flex-col overflow-y-auto bg-cream-50/40"
+  <div class="min-h-0 flex-1 overflow-y-auto bg-cream-50/40"
        data-controller="chat-scroll"
        data-chat-scroll-target="container">
     <% if @messages.empty? %>

@@ -16,7 +16,20 @@ Rails.application.routes.draw do
     resources :photos, only: %i[create destroy], controller: "listing_photos"
     resources :conversations, only: %i[new create]
     resources :flags, only: :create, controller: "listing_flags"
+    resources :offers, only: :create
   end
+
+  resources :offers, only: %i[index show] do
+    member do
+      post :accept
+      post :decline
+      post :counter
+      post :withdraw
+      post :checkout
+    end
+  end
+
+  resources :saved_searches, only: %i[index create destroy]
 
   resources :wishlist_items, only: %i[index destroy]
   resources :notifications, only: %i[index destroy] do

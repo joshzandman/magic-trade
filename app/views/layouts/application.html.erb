@@ -114,6 +114,14 @@
                       class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
+                <%= link_to "Offers", offers_path,
+                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } %>
+                <%= link_to "Saved searches", saved_searches_path,
+                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } %>
                 <%= link_to conversations_path,
                       class: "flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
                       role: "menuitem",
@@ -122,12 +130,6 @@
                   <% if unread_chats.positive? %>
                     <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
                   <% end %>
-                <% end %>
-                <%= link_to (Current.user.admin? ? admin_support_threads_path : support_path),
-                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
-                      role: "menuitem",
-                      data: { action: "dropdown#hide" } do %>
-                  Support
                 <% end %>
                 <div class="my-1 border-t border-ink-100" role="separator"></div>
                 <%= button_to "Sign out", session_path, method: :delete,

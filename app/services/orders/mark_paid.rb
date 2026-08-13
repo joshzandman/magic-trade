@@ -29,6 +29,7 @@ module Orders
           status: "cancelled",
           updated_at: Time.current
         )
+        listing.offers.open.find_each(&:cancel_for_sale!)
 
         @order.seller.increment!(:completed_sales_count)
       end

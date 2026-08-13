@@ -1,0 +1,22 @@
+<% content_for :title, "Saved searches — MagicShire" %>
+
+<div class="mb-8">
+  <h1 class="page-title">Saved searches</h1>
+  <p class="mt-2 text-sm text-ink-500">We’ll email you and post an in-app alert when a new listing matches.</p>
+</div>
+
+<% if @saved_searches.any? %>
+  <div class="card max-w-xl divide-y divide-ink-100 overflow-hidden">
+    <% @saved_searches.each do |search| %>
+      <div class="flex items-center justify-between gap-3 px-4 py-3">
+        <%= link_to search.query, search_path(q: search.query), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+        <%= button_to "Remove", saved_search_path(search), method: :delete,
+              class: "cursor-pointer text-xs font-semibold text-ink-500 hover:text-red-600" %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card border-dashed p-8 text-center text-sm text-ink-500">
+    No saved searches yet. Run a search and click Save this search.
+  </div>
+<% end %>

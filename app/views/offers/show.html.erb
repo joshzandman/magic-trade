@@ -1,0 +1,77 @@
+<% content_for :title, "Offer · #{@offer.listing.title} — MagicShire" %>
+<% listing = @offer.listing %>
+
+<nav class="mb-4 flex flex-wrap items-center gap-2">
+  <%= link_to "All offers", offers_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <span class="text-ink-300">/</span>
+  <%= link_to listing.title, listing_path(listing), class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+</nav>
+
+<div class="card mx-auto max-w-xl p-6 sm:p-8">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="page-title !text-2xl">Offer</h1>
+    <span class="<%= status_badge_class(@offer.status) %>"><%= @offer.status.humanize %></span>
+  </div>
+
+  <p class="text-sm text-ink-600">
+    <%= @offer.buyer.display_name %> → <%= @offer.seller.display_name %>
+    · <%= listing.title %>
+  </p>
+
+  <p class="mt-4 text-3xl font-semibold tracking-tight text-ink-900">
+    $<%= number_with_precision(@offer.amount_dollars, precision: 2) %>
+  </p>
+  <% if listing.charged_shipping? %>
+    <p class="mt-1 text-sm text-ink-600">
+      + $<%= number_with_precision(listing.shipping_dollars, precision: 2) %> shipping
+      · <span class="font-semibold text-ink-800">$<%= number_with_precision(@offer.total_dollars, precision: 2) %> total</span>
+    </p>
+  <% end %>
+  <p class="mt-1 text-xs text-ink-500">
+    Listing price $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+    · last move by <%= @offer.last_offered_by %>
+  </p>
+
+  <% if @offer.accepted? && @offer.buyer_id == Current.user.id && listing.active? %>
+    <%= form_with url: checkout_offer_path(@offer), method: :post, data: { turbo: false }, class: "mt-6 space-y-4" do %>
+      <label class="flex items-start gap-3 text-sm text-ink-700">
+        <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
+        <span>
+          <span class="font-medium text-gold-700" aria-hidden="true">*</span>
+          I accept the <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
+        </span>
+      </label>
+      <button type="submit" class="btn-primary">
+        Pay with PayPal — $<%= number_with_precision(@offer.total_dollars, precision: 2) %>
+      </button>
+    <% end %>
+  <% elsif @offer.accepted? && @offer.seller_id == Current.user.id %>
+    <p class="mt-6 text-sm text-ink-600">Waiting for the buyer to pay on PayPal.</p>
+  <% elsif @offer.pending? && @offer.awaiting?(Current.user) %>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <%= button_to "Accept", accept_offer_path(@offer), method: :post, class: "btn-primary cursor-pointer" %>
+      <%= button_to "Decline", decline_offer_path(@offer), method: :post, class: "btn-secondary cursor-pointer" %>
+    </div>
+    <%= form_with url: counter_offer_path(@offer), method: :post, scope: :offer, class: "mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" do |f| %>
+      <div class="min-w-0 flex-1">
+        <%= f.label :amount_dollars, "Counter", class: "label" %>
+        <%= money_field f, :amount_dollars,
+              step: "0.01",
+              min: Listing::MIN_PRICE_CENTS / 100.0,
+              max: listing.price_dollars,
+              required: true,
+              placeholder: format("%.2f", @offer.amount_dollars) %>
+      </div>
+      <%= f.submit "Send counter", class: "btn-secondary cursor-pointer" %>
+    <% end %>
+  <% elsif @offer.pending? %>
+    <p class="mt-6 text-sm text-ink-600">
+      Waiting on <%= @offer.last_offered_by == "buyer" ? "seller's" : "buyer's" %> response
+    </p>
+    <% if @offer.buyer_id == Current.user.id %>
+      <%= button_to "Withdraw offer", withdraw_offer_path(@offer), method: :post,
+            class: "btn-ghost mt-3 cursor-pointer",
+            form: { data: { turbo_confirm: "Withdraw this offer?" } } %>
+    <% end %>
+  <% end %>
+</div>

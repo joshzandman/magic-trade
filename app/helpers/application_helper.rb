@@ -10,10 +10,10 @@ module ApplicationHelper
 
   def status_badge_class(status)
     case status.to_s
-    when "active", "paid", "done" then "badge-success"
+    when "active", "paid", "done", "accepted" then "badge-success"
     when "open", "draft", "pending" then "badge-warn"
     when "sold", "shipped" then "badge-gold"
-    when "failed", "cancelled", "disputed", "removed", "refunded" then "badge-muted"
+    when "failed", "cancelled", "disputed", "removed", "refunded", "declined", "withdrawn" then "badge-muted"
     else "badge-muted"
     end
   end
@@ -54,18 +54,27 @@ module ApplicationHelper
     end
   end
 
-  # Compact local time, e.g. "Aug 13, 4:14 pm"
+  # Compact local time, e.g. "Aug 13th, 10:00pm"
   def pretty_time(time, format: :short)
     return "—" if time.blank?
 
-    I18n.l(time, format: format).squeeze(" ").strip
+    time = time.in_time_zone
+    clock = time.strftime("%-l:%M%P")
+    day = time.day.ordinalize
+    label = if format == :long
+      "#{time.strftime("%B")} #{day}, #{time.year}, #{clock}"
+    else
+      "#{time.strftime("%b")} #{day}, #{clock}"
+    end
+    label.squeeze(" ").strip
   end
 
-  # Date only, e.g. "Aug 13"
+  # Date only, e.g. "Aug 13th"
   def pretty_date(time)
     return "—" if time.blank?
 
-    I18n.l(time.to_date, format: :short).squeeze(" ").strip
+    date = time.in_time_zone.to_date
+    "#{date.strftime("%b")} #{date.day.ordinalize}"
   end
 
   # Renders filled/empty stars for a 1–5 rating (or average).

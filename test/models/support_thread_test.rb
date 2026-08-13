@@ -43,6 +43,9 @@ class SupportThreadTest < ActiveSupport::TestCase
 
     SupportMessage.create!(support_thread: thread, user: users(:admin), body: "Happy to help")
     assert_equal "Support has joined the chat", thread.reload.member_subtitle
+
+    thread.resolve!(users(:admin))
+    assert_equal "Send us a message", thread.reload.member_subtitle
   end
 
   test "unread counts ignore own messages" do

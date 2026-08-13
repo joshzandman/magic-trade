@@ -16,6 +16,9 @@ class ListingsController < ApplicationController
     if authenticated?
       @wishlist_item = Current.user.wishlist_items.find_by(listing: @listing)
       @follow = Current.user.active_follows.find_by(followed: @listing.user) unless @listing.owned_by?(Current.user)
+      unless @listing.owned_by?(Current.user)
+        @open_offer = Offer.open_for(listing: @listing, buyer: Current.user)
+      end
     end
   end
 
@@ -101,7 +104,7 @@ class ListingsController < ApplicationController
   end
 
   def listing_attributes
-    params.require(:listing).permit(:title, :description, :condition, :price_dollars, :shipping_dollars)
+    params.require(:listing).permit(:title, :description, :condition, :price_dollars, :shipping_dollars, :offers_enabled, :offer_min_dollars)
   end
 
   def assign_status!(listing)

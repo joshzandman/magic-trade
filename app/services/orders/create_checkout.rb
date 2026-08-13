@@ -2,15 +2,16 @@ module Orders
   class CreateCheckout
     class Error < StandardError; end
 
-    def self.call(listing:, buyer:, buyer_notes: nil, tos_accepted: false)
-      new(listing: listing, buyer: buyer, buyer_notes: buyer_notes, tos_accepted: tos_accepted).call
+    def self.call(listing:, buyer:, buyer_notes: nil, tos_accepted: false, offer: nil)
+      new(listing: listing, buyer: buyer, buyer_notes: buyer_notes, tos_accepted: tos_accepted, offer: offer).call
     end
 
-    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:)
+    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil)
       @listing = listing
       @buyer = buyer
       @buyer_notes = buyer_notes
       @tos_accepted = tos_accepted
+      @offer = offer
     end
 
     def call
@@ -24,11 +25,19 @@ module Orders
         listing = Listing.lock.find(@listing.id)
         raise Error, "Listing is not available" unless listing.status == "active"
 
+        item_cents = if @offer
+          raise Error, "That offer is no longer valid" unless @offer.accepted? && @offer.buyer_id == @buyer.id && @offer.listing_id == listing.id
+          @offer.amount_cents
+        else
+          listing.price_cents
+        end
+
         order = Order.create!(
           listing: listing,
           buyer: @buyer,
           seller: listing.user,
-          amount_cents: listing.total_cents,
+          offer: @offer,
+          amount_cents: item_cents + listing.shipping_cents.to_i,
           shipping_cents: listing.shipping_cents,
           currency: listing.currency,
           status: "open",

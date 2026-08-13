@@ -74,6 +74,26 @@
     </div>
   </div>
 
+  <div class="rounded-xl border border-ink-100 bg-ink-50/40 p-4 space-y-3">
+    <label class="flex items-start gap-3 text-sm text-ink-700">
+      <%= form.check_box :offers_enabled, class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
+      <span>
+        <span class="font-medium text-ink-800">Accept offers</span>
+        <span class="mt-0.5 block text-xs text-ink-500">Buyers can propose a price. You accept, decline, or counter.</span>
+      </span>
+    </label>
+    <div>
+      <%= form.label :offer_min_dollars, "Minimum offer", class: "label" %>
+      <%= money_field form, :offer_min_dollars,
+            step: "0.01",
+            min: Listing::MIN_PRICE_CENTS / 100.0,
+            max: Listing::MAX_PRICE_CENTS / 100.0,
+            value: listing.offer_min_cents.present? ? format("%.2f", listing.offer_min_dollars) : nil,
+            placeholder: "Optional" %>
+      <p class="field-hint">Leave blank to allow any offer at or above $<%= number_with_precision(Listing::MIN_PRICE_CENTS / 100.0, precision: 2) %>.</p>
+    </div>
+  </div>
+
   <div class="space-y-3">
     <p class="label">Photos <%= req %> <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %> to publish)</span></p>
 

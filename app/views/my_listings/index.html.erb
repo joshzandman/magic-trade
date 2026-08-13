@@ -28,7 +28,11 @@
                     class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
             </td>
             <td>
-              <span class="<%= status_badge_class(listing.status) %>"><%= listing.status.humanize %></span>
+              <% if listing.removed? %>
+                <span class="<%= status_badge_class("removed") %>">Removed</span>
+              <% elsif !listing.active? %>
+                <span class="<%= status_badge_class(listing.status) %>"><%= listing.status.humanize %></span>
+              <% end %>
             </td>
             <td class="whitespace-nowrap font-semibold tabular-nums">
               <% if listing.price_cents.present? %>
