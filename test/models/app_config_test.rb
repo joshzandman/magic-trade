@@ -42,6 +42,14 @@ class AppConfigTest < ActiveSupport::TestCase
     assert_equal "https://custom.example/r2", AppConfig.r2_endpoint
   end
 
+  test "canonical_host is parsed from APP_HOST" do
+    previous = ENV["APP_HOST"]
+    ENV["APP_HOST"] = "https://magicshire.com"
+    assert_equal "magicshire.com", AppConfig.canonical_host
+  ensure
+    previous.nil? ? ENV.delete("APP_HOST") : ENV["APP_HOST"] = previous
+  end
+
   test "partial credentials are not configured" do
     ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"] = "key"
 

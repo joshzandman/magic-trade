@@ -35,8 +35,9 @@ module Paypal
       seller_email = order.seller.paypal_email
       raise Paypal::Client::Error, "Seller is missing PayPal email" if seller_email.blank?
 
-      return_url = url_helpers.capture_order_url(order, **url_options)
-      cancel_url = url_helpers.order_url(order, **url_options)
+      token = order.paypal_return_token
+      return_url = url_helpers.capture_order_url(order, paypal_return: token, **url_options)
+      cancel_url = url_helpers.order_url(order, paypal_return: token, **url_options)
 
       payload = {
         intent: "CAPTURE",

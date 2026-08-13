@@ -116,4 +116,44 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to order_url(order)
     assert order.reload.paid?
   end
+
+  test "paypal return token restores buyer session on capture without cookie" do
+    order = orders(:open_checkout)
+    token = order.paypal_return_token
+
+    assert_difference "Session.count", 1 do
+      get capture_order_url(order, paypal_return: token)
+    end
+
+    assert_redirected_to order_url(order)
+    assert order.reload.paid?
+    follow_redirect!
+    assert_response :success
+    assert_select "button", text: "Sign out"
+  end
+
+  test "paypal return token restores buyer session on cancel without cookie" do
+    order = orders(:open_checkout)
+    token = order.paypal_return_token
+
+    get order_url(order, paypal_return: token)
+    assert_response :success
+    assert_select "button", text: "Sign out"
+    assert_match order.listing.title, response.body
+  end
+
+  test "invalid paypal return token does not authenticate" do
+    order = orders(:open_checkout)
+    get capture_order_url(order, paypal_return: "not-a-valid-token")
+    assert_redirected_to new_session_url
+    assert order.reload.open?
+  end
+
+  test "paypal return token for a different order does not authenticate" do
+    order = orders(:open_checkout)
+    other_token = orders(:paid_sale).paypal_return_token
+
+    get order_url(order, paypal_return: other_token)
+    assert_redirected_to new_session_url
+  end
 end

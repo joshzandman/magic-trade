@@ -5,6 +5,8 @@ class Order < ApplicationRecord
   has_one :rating, dependent: :destroy
 
   STATUSES = %w[open paid cancelled disputed].freeze
+  PAYPAL_RETURN_PURPOSE = :paypal_return
+  PAYPAL_RETURN_EXPIRES_IN = 2.hours
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
@@ -36,5 +38,19 @@ class Order < ApplicationRecord
 
   def self.total_paid_dollars
     total_paid_cents / 100.0
+  end
+
+  # Short-lived token on PayPal return/cancel URLs so we can restore the buyer
+  # if the browser drops the session cookie on the cross-site hop back.
+  def paypal_return_token
+    signed_id(purpose: PAYPAL_RETURN_PURPOSE, expires_in: PAYPAL_RETURN_EXPIRES_IN)
+  end
+
+  def self.find_by_paypal_return_token(token)
+    return if token.blank?
+
+    find_signed(token.to_s, purpose: PAYPAL_RETURN_PURPOSE)
+  rescue ActiveSupport::MessageVerifier::InvalidSignature
+    nil
   end
 end

@@ -1,4 +1,5 @@
 class OrdersController < ApplicationController
+  prepend_before_action :restore_session_from_paypal_return, only: %i[show capture]
   before_action :set_order, only: %i[show capture mock_paypal contact]
   before_action :require_participant!, only: %i[show capture mock_paypal contact]
 
@@ -81,6 +82,18 @@ class OrdersController < ApplicationController
 
   def set_order
     @order = Order.find(params[:id])
+  end
+
+  # PayPal "return to merchant" is a cross-site GET. Safari/Chrome often drop
+  # the Lax session cookie on that hop. The signed token lets us sign the buyer
+  # back in without sending them through a fresh login.
+  def restore_session_from_paypal_return
+    return if find_session_by_cookie
+
+    order = Order.find_by_paypal_return_token(params[:paypal_return])
+    return unless order && order.id == params[:id].to_i
+
+    start_new_session_for(order.buyer)
   end
 
   def require_participant!

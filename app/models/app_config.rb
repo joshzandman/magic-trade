@@ -7,6 +7,12 @@ module AppConfig
     ENV.fetch("APP_HOST", "http://localhost:3000")
   end
 
+  def canonical_host
+    URI.parse(app_host).host
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def paypal_mode
     ENV.fetch("PAYPAL_MODE", "mock")
   end
