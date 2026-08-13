@@ -1,8 +1,20 @@
 <% content_for :title, "#{@listing.title} — MagicShire" %>
+<% owner_view = @listing.owned_by?(Current.user) && !@public_preview %>
 
 <div class="mb-6">
-  <%= link_to "← Back to browse", listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% if from_my_listings? %>
+    <%= link_to "← Back to my listings", my_listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% else %>
+    <%= link_to "← Back to browse", listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% end %>
 </div>
+
+<% if @public_preview %>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm">
+    <p class="text-ink-700">Previewing how buyers see this listing.</p>
+    <%= link_to "Exit preview", listing_path(@listing, from: params[:from]), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-700" %>
+  </div>
+<% end %>
 
 <div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
   <div>
@@ -169,7 +181,10 @@
         <span data-clipboard-target="label">Share</span>
       </button>
 
-      <% if authenticated? && !@listing.owned_by?(Current.user) %>
+      <% if @public_preview %>
+        <%= link_to "♡ Wishlist", "#", class: "btn-secondary pointer-events-none opacity-60", aria: { disabled: true } %>
+        <%= link_to "Message seller", "#", class: "btn-secondary pointer-events-none opacity-60", aria: { disabled: true } %>
+      <% elsif authenticated? && !@listing.owned_by?(Current.user) %>
         <% if @wishlist_item %>
           <%= button_to "♥ Saved", wishlist_item_path(@wishlist_item), method: :delete, class: "btn-secondary" %>
         <% else %>
@@ -187,7 +202,7 @@
       <% end %>
     </div>
 
-    <% if authenticated? && @listing.active? && !@listing.owned_by?(Current.user) %>
+    <% if authenticated? && @listing.active? && !owner_view && !@public_preview %>
       <div class="mt-4">
         <% existing_flag = Current.user.listing_flags.find_by(listing: @listing) %>
         <% if existing_flag %>
@@ -216,7 +231,7 @@
     <% end %>
 
     <div class="mt-4">
-      <% if @listing.owned_by?(Current.user) && !@listing.sold? %>
+      <% if owner_view && !@listing.sold? %>
         <% if @listing.pending? %>
           <div class="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             <p class="font-medium">Pending admin approval</p>
@@ -225,6 +240,7 @@
         <% end %>
         <div class="flex flex-wrap gap-3">
           <%= link_to "Edit listing", edit_listing_path(@listing), class: "btn-secondary" %>
+          <%= link_to "View as buyer", listing_path(@listing, preview: 1, from: params[:from]), class: "btn-ghost" %>
         </div>
         <% unless Current.user.paypal_email.present? %>
           <p class="mt-3 text-sm text-amber-800">

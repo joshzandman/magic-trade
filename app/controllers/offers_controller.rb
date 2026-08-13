@@ -52,30 +52,32 @@ class OffersController < ApplicationController
 
   def accept
     @offer.accept!(Current.user)
-    redirect_to offer_path(@offer), notice: "Offer accepted. #{Current.user.id == @offer.buyer_id ? "Pay with PayPal to finish." : "The buyer can pay with PayPal now."}"
+    redirect_back_to offer_path(@offer), notice: "Offer accepted. #{Current.user.id == @offer.buyer_id ? "Pay with PayPal to finish." : "The buyer can pay with PayPal now."}"
   rescue ArgumentError => e
-    redirect_to offer_path(@offer), alert: e.message
+    redirect_back_to offer_path(@offer), alert: e.message
   end
 
   def decline
     @offer.decline!(Current.user)
-    redirect_to offer_path(@offer), notice: "Offer declined."
+    redirect_back_to offer_path(@offer), notice: "Offer declined."
   rescue ArgumentError => e
-    redirect_to offer_path(@offer), alert: e.message
+    redirect_back_to offer_path(@offer), alert: e.message
   end
 
   def withdraw
     @offer.withdraw!(Current.user)
-    redirect_to offers_path(filter: "sent"), notice: "Offer withdrawn."
+    dest = return_to_location(listing_path(@offer.listing))
+    dest = listing_path(@offer.listing) if dest.to_s.match?(%r{\A/offers/#{@offer.id}(?:\?|\z)})
+    redirect_to dest, notice: "Offer withdrawn."
   rescue ArgumentError => e
-    redirect_to offer_path(@offer), alert: e.message
+    redirect_back_to offer_path(@offer), alert: e.message
   end
 
   def counter
     @offer.counter!(Current.user, params.dig(:offer, :amount_dollars))
-    redirect_to offer_path(@offer), notice: "Counteroffer sent."
+    redirect_back_to offer_path(@offer), notice: "Counteroffer sent."
   rescue ArgumentError => e
-    redirect_to offer_path(@offer), alert: e.message
+    redirect_back_to offer_path(@offer), alert: e.message
   end
 
   def checkout

@@ -21,4 +21,33 @@ class ApplicationController < ActionController::Base
                 status: :moved_permanently,
                 allow_other_host: true
   end
+
+  # Prefer return_to / Referer so update and delete send you back where you were.
+  def redirect_back_to(fallback, **options)
+    redirect_to return_to_location(fallback), **options
+  end
+
+  def return_to_location(fallback)
+    safe_return_path.presence || fallback
+  end
+
+  def safe_return_path
+    sanitize_internal_path(params[:return_to].presence || request.referer)
+  end
+
+  def sanitize_internal_path(raw)
+    return if raw.blank?
+
+    uri = URI.parse(raw.to_s)
+    path = if uri.host.blank?
+      raw.to_s.start_with?("/") ? raw.to_s : nil
+    elsif uri.host == request.host
+      [ uri.path.presence || "/", uri.query.present? ? "?#{uri.query}" : nil ].join
+    end
+    return if path.blank? || path.start_with?("//")
+
+    path
+  rescue URI::InvalidURIError
+    nil
+  end
 end

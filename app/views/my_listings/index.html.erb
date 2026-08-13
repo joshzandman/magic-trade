@@ -1,65 +1,96 @@
 <% content_for :title, "My listings — MagicShire" %>
 
-<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-  <div>
-    <h1 class="page-title">My listings</h1>
-    <p class="mt-2 text-sm text-ink-500">Manage drafts, pending, live, and sold items. Active listings appear first.</p>
-  </div>
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <h1 class="page-title">Listings</h1>
   <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
 </div>
 
+<div class="my-listings-toolbar">
+  <nav class="my-listings-tabs" aria-label="Listing status">
+    <% [
+      ["live", "Live"],
+      ["drafts", "Drafts"],
+      ["sold", "Sold"],
+      ["removed", "Removed"],
+      ["all", "All"]
+    ].each do |key, label| %>
+      <%= link_to my_listings_path(filter: key, q: @q.presence),
+            class: "my-listings-tab#{' is-active' if @filter == key}" do %>
+        <%= label %>
+        <span><%= @counts[key.to_sym] %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <%= form_with url: my_listings_path, method: :get, class: "my-listings-search" do %>
+    <%= hidden_field_tag :filter, @filter %>
+    <label class="sr-only" for="my-listings-q">Search your listings</label>
+    <%= search_field_tag :q, @q,
+          id: "my-listings-q",
+          placeholder: "Search your listings",
+          class: "input !py-2",
+          onchange: "this.form.requestSubmit()" %>
+  <% end %>
+</div>
+
 <% if @listings.any? %>
-  <div class="table-shell overflow-x-auto">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Status</th>
-          <th>Price</th>
-          <th>Updated</th>
-          <th class="!text-right"><span class="sr-only">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @listings.each do |listing| %>
-          <tr>
-            <td class="font-medium text-ink-900">
-              <%= link_to listing.title.presence || "Untitled draft", listing_path(listing),
-                    class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
-            </td>
-            <td>
-              <% if listing.removed? %>
-                <span class="<%= status_badge_class("removed") %>">Removed</span>
-              <% elsif !listing.active? %>
-                <span class="<%= status_badge_class(listing.status) %>"><%= listing.status.humanize %></span>
-              <% end %>
-            </td>
-            <td class="whitespace-nowrap font-semibold tabular-nums">
-              <% if listing.price_cents.present? %>
-                $<%= number_with_precision(listing.price_dollars, precision: 2) %>
-              <% else %>
-                <span class="font-normal text-ink-400">—</span>
-              <% end %>
-            </td>
-            <td class="whitespace-nowrap text-sm text-ink-600">
-              <%= pretty_time(listing.updated_at) %>
-            </td>
-            <td class="!text-right">
-              <% if listing.removable? || listing.draft? || listing.pending? || listing.active? %>
-                <% unless listing.sold? || listing.removed? %>
-                  <%= link_to "Edit", edit_listing_path(listing), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
-                <% end %>
-              <% end %>
-            </td>
-          </tr>
+  <div class="my-listings-list">
+    <% @listings.each do |listing| %>
+      <div class="my-listings-row">
+        <%= link_to listing_path(listing, from: "mine"), class: "my-listings-thumb" do %>
+          <% if listing.cover_photo.present? %>
+            <%= image_tag listing.cover_photo, alt: "" %>
+          <% else %>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-7 w-7" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+            </svg>
+          <% end %>
         <% end %>
-      </tbody>
-    </table>
+
+        <div class="my-listings-body">
+          <%= link_to listing.title.presence || "Untitled draft", listing_path(listing, from: "mine"), class: "my-listings-title" %>
+          <p class="my-listings-meta">
+            <%= my_listing_state_label(listing) %>
+            <% if listing.condition_label.present? %>
+              · <%= listing.condition_label %>
+            <% end %>
+            · <%= pretty_time(listing.updated_at) %>
+          </p>
+          <p class="my-listings-price">
+            <% if listing.price_cents.present? %>
+              $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+              <% if listing.charged_shipping? %>
+                <small>+ $<%= number_with_precision(listing.shipping_dollars, precision: 2) %> ship</small>
+              <% end %>
+            <% else %>
+              <small>No price</small>
+            <% end %>
+          </p>
+        </div>
+
+        <div class="my-listings-actions">
+          <% unless listing.sold? || listing.removed? %>
+            <%= link_to "Edit", edit_listing_path(listing), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
+          <% end %>
+          <%= link_to "View", listing_path(listing, from: "mine"), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+        </div>
+      </div>
+    <% end %>
   </div>
 <% else %>
-  <div class="card border-dashed p-12 text-center">
-    <p class="font-display text-xl text-ink-800">No listings yet</p>
-    <p class="mt-2 text-sm text-ink-500">Create a listing to start selling used magic effects.</p>
-    <%= link_to "Create a listing", new_listing_path, class: "btn-primary mt-6" %>
+  <div class="my-listings-empty">
+    <p class="font-display text-xl text-ink-800"><%= my_listings_empty_title(@filter, @q) %></p>
+    <p class="mt-2 text-sm text-ink-500">
+      <% if @q.present? %>
+        Try a different search, or clear the filter.
+      <% else %>
+        Create a listing to start selling used magic effects.
+      <% end %>
+    </p>
+    <% if @q.present? %>
+      <%= link_to "Clear search", my_listings_path(filter: @filter), class: "btn-secondary mt-6" %>
+    <% else %>
+      <%= link_to "New listing", new_listing_path, class: "btn-primary mt-6" %>
+    <% end %>
   </div>
 <% end %>

@@ -13,7 +13,9 @@ class ListingsController < ApplicationController
   end
 
   def show
-    if authenticated?
+    @public_preview = authenticated? && @listing.owned_by?(Current.user) && params[:preview].to_s == "1"
+
+    if authenticated? && !@public_preview
       @wishlist_item = Current.user.wishlist_items.find_by(listing: @listing)
       @follow = Current.user.active_follows.find_by(followed: @listing.user) unless @listing.owned_by?(Current.user)
       unless @listing.owned_by?(Current.user)
@@ -62,7 +64,7 @@ class ListingsController < ApplicationController
       render :edit, status: :unprocessable_entity
     elsif @listing.save
       apply_photo_order!(@listing)
-      redirect_to @listing, notice: listing_notice(@listing)
+      redirect_back_to listing_path(@listing), notice: listing_notice(@listing)
     else
       render :edit, status: :unprocessable_entity
     end
@@ -70,12 +72,14 @@ class ListingsController < ApplicationController
 
   def destroy
     unless @listing.removable?
-      redirect_to edit_listing_path(@listing), alert: "Sold listings can’t be removed. They stay on record for admin."
+      redirect_back_to edit_listing_path(@listing), alert: "Sold listings can’t be removed. They stay on record for admin."
       return
     end
 
     @listing.soft_remove!
-    redirect_to listings_path, notice: "Listing removed. It’s hidden from the marketplace but kept for admin records."
+    dest = return_to_location(my_listings_path)
+    dest = my_listings_path if dest.to_s.match?(%r{\A/listings/#{@listing.id}(?:/edit)?(?:\?|\z)})
+    redirect_to dest, notice: "Listing removed. It’s hidden from the marketplace but kept for admin records."
   end
 
   private

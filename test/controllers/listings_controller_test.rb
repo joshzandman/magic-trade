@@ -42,6 +42,31 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match new_listing_conversation_path(listings(:active_wand)), response.body
   end
 
+  test "owner can preview listing as a buyer" do
+    sign_in_as users(:seller)
+    listing = listings(:active_wand)
+
+    get listing_url(listing)
+    assert_response :success
+    assert_match "View as buyer", response.body
+    assert_match "Edit listing", response.body
+    assert_no_match "Buy with PayPal", response.body
+
+    get listing_url(listing, preview: 1)
+    assert_response :success
+    assert_match "Previewing how buyers see this listing", response.body
+    assert_match "Buy with PayPal", response.body
+    assert_no_match "Edit listing", response.body
+  end
+
+  test "listing opened from my listings links back there" do
+    sign_in_as users(:seller)
+    get listing_url(listings(:active_wand), from: "mine")
+    assert_response :success
+    assert_match "Back to my listings", response.body
+    assert_no_match "Back to browse", response.body
+  end
+
   # --- new ---
   test "new requires authentication" do
     get new_listing_url
@@ -401,7 +426,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:seller)
     listing = listings(:active_wand)
     delete listing_url(listing)
-    assert_redirected_to listings_url
+    assert_redirected_to my_listings_url
     assert_equal "removed", listing.reload.status
     assert Listing.exists?(listing.id)
   end

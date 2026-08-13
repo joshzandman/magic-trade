@@ -13,6 +13,7 @@
     <%= button_to "Remove listing",
           listing_path(@listing),
           method: :delete,
+          params: { return_to: params[:return_to].presence || request.referer },
           form: { data: { turbo_confirm: "Remove this listing from the marketplace?" }, class: "mt-4" },
           class: "btn-danger cursor-pointer" %>
   </div>

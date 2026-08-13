@@ -30,6 +30,33 @@ module ApplicationHelper
     "https://venmo.com/u/joshzandman"
   end
 
+  def from_my_listings?
+    params[:from].to_s == "mine" || request.referer.to_s.include?("/my_listings")
+  end
+
+  def my_listing_state_label(listing)
+    case listing.status
+    when "active" then "Published"
+    when "pending" then "Pending approval"
+    when "draft" then "Draft"
+    when "sold" then "Sold"
+    when "removed" then "Removed"
+    else listing.status.to_s.humanize
+    end
+  end
+
+  def my_listings_empty_title(filter, query)
+    return "No listings match “#{query}”" if query.present?
+
+    case filter
+    when "live" then "No live listings"
+    when "drafts" then "No drafts"
+    when "sold" then "No sold listings"
+    when "removed" then "No removed listings"
+    else "No listings yet"
+    end
+  end
+
   def open_support_threads_count
     return 0 unless Current.user&.admin?
 

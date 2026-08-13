@@ -49,10 +49,15 @@
     <p class="mt-6 text-sm text-ink-600">Waiting for the buyer to pay on PayPal.</p>
   <% elsif @offer.pending? && @offer.awaiting?(Current.user) %>
     <div class="mt-6 flex flex-wrap gap-2">
-      <%= button_to "Accept", accept_offer_path(@offer), method: :post, class: "btn-primary cursor-pointer" %>
-      <%= button_to "Decline", decline_offer_path(@offer), method: :post, class: "btn-secondary cursor-pointer" %>
+      <%= button_to "Accept", accept_offer_path(@offer), method: :post,
+            params: { return_to: params[:return_to].presence || request.referer },
+            class: "btn-primary cursor-pointer" %>
+      <%= button_to "Decline", decline_offer_path(@offer), method: :post,
+            params: { return_to: params[:return_to].presence || request.referer },
+            class: "btn-secondary cursor-pointer" %>
     </div>
     <%= form_with url: counter_offer_path(@offer), method: :post, scope: :offer, class: "mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" do |f| %>
+      <%= hidden_field_tag :return_to, params[:return_to].presence || request.referer %>
       <div class="min-w-0 flex-1">
         <%= f.label :amount_dollars, "Counter", class: "label" %>
         <%= money_field f, :amount_dollars,
@@ -70,6 +75,7 @@
     </p>
     <% if @offer.buyer_id == Current.user.id %>
       <%= button_to "Withdraw offer", withdraw_offer_path(@offer), method: :post,
+            params: { return_to: params[:return_to].presence || request.referer },
             class: "btn-ghost mt-3 cursor-pointer",
             form: { data: { turbo_confirm: "Withdraw this offer?" } } %>
     <% end %>

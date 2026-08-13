@@ -15,6 +15,6 @@ class SavedSearchesController < ApplicationController
   def destroy
     search = Current.user.saved_searches.find(params[:id])
     search.destroy!
-    redirect_to saved_searches_path, notice: "Saved search removed."
+    redirect_back_to saved_searches_path, notice: "Saved search removed."
   end
 end

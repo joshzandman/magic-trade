@@ -6,22 +6,39 @@ class MyListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
-  test "shows current user listings with active first" do
+  test "defaults to live listings" do
     seller = users(:seller)
     sign_in_as seller
 
     get my_listings_url
     assert_response :success
-    assert_match "My listings", response.body
+    assert_match "Listings", response.body
     assert_match listings(:active_wand).title, response.body
-    assert_match listings(:sold_item).title, response.body
-    assert_match listings(:draft_item).title, response.body
+    assert_no_match listings(:sold_item).title, response.body
+    assert_no_match listings(:draft_item).title, response.body
+  end
 
-    active_pos = response.body.index(listings(:active_wand).title)
-    sold_pos = response.body.index(listings(:sold_item).title)
-    draft_pos = response.body.index(listings(:draft_item).title)
-    assert active_pos < sold_pos
-    assert active_pos < draft_pos
+  test "sold filter shows sold listings" do
+    sign_in_as users(:seller)
+    get my_listings_url(filter: "sold")
+    assert_response :success
+    assert_match listings(:sold_item).title, response.body
+    assert_no_match listings(:active_wand).title, response.body
+  end
+
+  test "drafts filter shows drafts" do
+    sign_in_as users(:seller)
+    get my_listings_url(filter: "drafts")
+    assert_response :success
+    assert_match listings(:draft_item).title, response.body
+  end
+
+  test "search filters by title" do
+    sign_in_as users(:seller)
+    get my_listings_url(filter: "all", q: "wand")
+    assert_response :success
+    assert_match listings(:active_wand).title, response.body
+    assert_no_match listings(:sold_item).title, response.body
   end
 
   test "account dropdown links to listings" do
