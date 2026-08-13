@@ -156,6 +156,18 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match "Mark shipped", response.body
   end
 
+  test "existing tracking shows a disabled update tracking button" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+    order.update!(shipped_at: 1.day.ago, tracking_number: "9400111222333")
+
+    get order_url(order)
+    assert_response :success
+    assert_match "Update tracking", response.body
+    assert_select "input[type=submit][disabled][value=?]", "Update tracking"
+    assert_no_match "Mark shipped", response.body
+  end
+
   test "seller can mark a paid order refunded" do
     sign_in_as users(:seller)
     order = orders(:paid_sale)

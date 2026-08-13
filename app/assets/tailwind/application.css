@@ -42,7 +42,7 @@
   }
 
   body {
-    --ms-asset-rev: 21;
+    --ms-asset-rev: 22;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -273,6 +273,13 @@
     margin-top: 0.2rem;
     font-size: 0.8125rem;
     color: var(--color-ink-500);
+  }
+
+  .order-refunded-label {
+    margin-top: 0.15rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #9b1c1c;
   }
 
   .my-listings-price {

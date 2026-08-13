@@ -1,66 +1,56 @@
 <% content_for :title, "Sold — MagicShire" %>
 
-<div class="mb-8">
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
   <h1 class="page-title">Sold</h1>
-  <p class="mt-2 text-sm text-ink-500">Completed sales where buyers paid you on PayPal.</p>
+  <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
+</div>
+
+<div class="my-listings-toolbar">
+  <nav class="my-listings-tabs" aria-label="Sale status">
+    <% [
+      ["all", "All"],
+      ["paid", "Paid"],
+      ["to_ship", "To ship"],
+      ["shipped", "Shipped"],
+      ["refunded", "Refunded"]
+    ].each do |key, label| %>
+      <%= link_to sold_path(filter: key, q: @q.presence),
+            class: "my-listings-tab#{' is-active' if @filter == key}" do %>
+        <%= label %>
+        <span><%= @counts[key.to_sym] %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <%= form_with url: sold_path, method: :get, class: "my-listings-search" do %>
+    <%= hidden_field_tag :filter, @filter %>
+    <label class="sr-only" for="sold-q">Search sales</label>
+    <%= search_field_tag :q, @q,
+          id: "sold-q",
+          placeholder: "Search sales",
+          class: "input !py-2",
+          onchange: "this.form.requestSubmit()" %>
+  <% end %>
 </div>
 
 <% if @orders.any? %>
-  <div class="table-shell overflow-x-auto">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Order</th>
-          <th>Item</th>
-          <th>Buyer</th>
-          <th>Amount</th>
-          <th>Status</th>
-          <th>Sold</th>
-          <th class="!text-right"><span class="sr-only">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @orders.each do |order| %>
-          <tr>
-            <td class="font-medium text-ink-900">
-              <%= link_to "##{order.id}", order_path(order), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
-            </td>
-            <td>
-              <%= link_to order.listing.title, order_path(order), class: "font-medium text-ink-800 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
-            </td>
-            <td>
-              <%= link_to order.buyer.display_name, user_path(order.buyer), class: "text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
-            </td>
-            <td class="whitespace-nowrap font-semibold tabular-nums">
-              $<%= number_with_precision(order.amount_dollars, precision: 2) %>
-            </td>
-            <td>
-              <span class="<%= status_badge_class(order.status) %>"><%= order.status.humanize %></span>
-              <% if !order.refunded? && order.shipped? && order.paid? %>
-                <span class="mt-1 block text-xs text-ink-500">Shipped</span>
-              <% elsif !order.refunded? && order.paid? %>
-                <span class="mt-1 block text-xs text-ink-500">Not shipped</span>
-              <% end %>
-              <% if order.rating.present? %>
-                <span class="mt-1 block text-xs text-ink-500">Buyer rated <%= order.rating.score %>/5</span>
-              <% end %>
-            </td>
-            <td class="whitespace-nowrap text-sm text-ink-600">
-              <%= pretty_time(order.paid_at || order.created_at) %>
-            </td>
-            <td class="!text-right">
-              <%= link_to "Message buyer", contact_order_path(order),
-                    class: "btn-ghost !px-3 !py-1.5 text-xs" %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+  <div class="my-listings-list">
+    <%= render partial: "orders/order_card", collection: @orders, as: :order, locals: { buyer_view: false } %>
   </div>
 <% else %>
-  <div class="card border-dashed p-12 text-center">
-    <p class="font-display text-xl text-ink-800">No sales yet</p>
-    <p class="mt-2 text-sm text-ink-500">When a buyer pays for one of your listings, it will show up here.</p>
-    <%= link_to "List an item", new_listing_path, class: "btn-primary mt-6" %>
+  <div class="my-listings-empty">
+    <p class="font-display text-xl text-ink-800"><%= orders_empty_title(:sold, @filter, @q) %></p>
+    <p class="mt-2 text-sm text-ink-500">
+      <% if @q.present? %>
+        Try a different search, or clear the filter.
+      <% else %>
+        When a buyer pays for one of your listings, it will show up here.
+      <% end %>
+    </p>
+    <% if @q.present? %>
+      <%= link_to "Clear search", sold_path(filter: @filter), class: "btn-secondary mt-6" %>
+    <% else %>
+      <%= link_to "List an item", new_listing_path, class: "btn-primary mt-6" %>
+    <% end %>
   </div>
 <% end %>

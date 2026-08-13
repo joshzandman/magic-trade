@@ -1,0 +1,42 @@
+<% listing = order.listing %>
+<% counterpart = buyer_view ? order.seller : order.buyer %>
+<% message_label = buyer_view ? "Message seller" : "Message buyer" %>
+
+<div class="my-listings-row">
+  <%= link_to order_path(order), class: "my-listings-thumb" do %>
+    <% if listing.cover_photo.present? %>
+      <%= image_tag listing.cover_photo, alt: "" %>
+    <% else %>
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-7 w-7" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+      </svg>
+    <% end %>
+  <% end %>
+
+  <div class="my-listings-body">
+    <%= link_to listing.title, order_path(order), class: "my-listings-title" %>
+    <% if buyer_view && order.refunded? %>
+      <p class="order-refunded-label">Refunded</p>
+    <% end %>
+    <p class="my-listings-meta">
+      <%= link_to counterpart.display_name, user_path(counterpart), class: "hover:underline" %>
+      <% unless buyer_view && order.refunded? %>
+        · <%= order_state_label(order) %>
+      <% end %>
+      <% if buyer_view && order.rateable_by?(Current.user) %>
+        · Rate seller
+      <% elsif order.rating.present? %>
+        · Rated <%= order.rating.score %>/5
+      <% end %>
+      · <%= pretty_time(order.paid_at || order.created_at) %>
+    </p>
+    <p class="my-listings-price">
+      $<%= number_with_precision(order.amount_dollars, precision: 2) %>
+    </p>
+  </div>
+
+  <div class="my-listings-actions">
+    <%= link_to "View", order_path(order), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
+    <%= link_to message_label, contact_order_path(order), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+  </div>
+</div>

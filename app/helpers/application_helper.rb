@@ -45,6 +45,30 @@ module ApplicationHelper
     end
   end
 
+  def order_state_label(order)
+    if order.refunded?
+      "Refunded"
+    elsif order.shipped?
+      "Shipped"
+    elsif order.paid?
+      "Paid"
+    else
+      order.status.to_s.humanize
+    end
+  end
+
+  def orders_empty_title(kind, filter, query)
+    return "No orders match “#{query}”" if query.present?
+
+    case filter
+    when "paid" then kind == :sold ? "No paid sales" : "No paid purchases"
+    when "refunded" then "No refunded orders"
+    when "to_ship" then "Nothing waiting to ship"
+    when "shipped" then "No shipped orders"
+    else kind == :sold ? "No sales yet" : "No purchases yet"
+    end
+  end
+
   def my_listings_empty_title(filter, query)
     return "No listings match “#{query}”" if query.present?
 

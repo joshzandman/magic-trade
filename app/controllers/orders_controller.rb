@@ -3,20 +3,35 @@ class OrdersController < ApplicationController
   before_action :set_order, only: %i[show capture mock_paypal contact ship refund relist]
   before_action :require_participant!, only: %i[show capture mock_paypal contact ship refund relist]
 
+  PURCHASE_FILTERS = %w[all paid refunded].freeze
+  SOLD_FILTERS = %w[all paid to_ship shipped refunded].freeze
+
   # Buyer purchases list — paid only; abandoned PayPal checkouts stay off this page.
   def index
-    @orders = Current.user.orders_as_buyer
-      .recorded
-      .includes(:listing, :seller, :rating)
-      .newest
+    @filter = PURCHASE_FILTERS.include?(params[:filter].to_s) ? params[:filter].to_s : "all"
+    @q = params[:q].to_s.strip
+    base = Current.user.orders_as_buyer.recorded
+    @counts = {
+      all: base.count,
+      paid: base.paid.count,
+      refunded: base.refunded.count
+    }
+    @orders = filter_and_search_orders(base.includes(:seller, :rating, listing: { photos_attachments: :blob }))
   end
 
   # Seller sales list (paid + refunded)
   def sold
-    @orders = Current.user.orders_as_seller
-      .recorded
-      .includes(:listing, :buyer, :rating)
-      .newest
+    @filter = SOLD_FILTERS.include?(params[:filter].to_s) ? params[:filter].to_s : "all"
+    @q = params[:q].to_s.strip
+    base = Current.user.orders_as_seller.recorded
+    @counts = {
+      all: base.count,
+      paid: base.paid.count,
+      to_ship: base.paid.where(shipped_at: nil).count,
+      shipped: base.paid.where.not(shipped_at: nil).count,
+      refunded: base.refunded.count
+    }
+    @orders = filter_and_search_orders(base.includes(:buyer, :rating, listing: { photos_attachments: :blob }))
   end
 
   def create
@@ -139,6 +154,23 @@ class OrdersController < ApplicationController
     return unless order && order.id == params[:id].to_i
 
     start_new_session_for(order.buyer)
+  end
+
+  def filter_and_search_orders(scope)
+    scope = case @filter
+    when "paid" then scope.paid
+    when "refunded" then scope.refunded
+    when "to_ship" then scope.paid.where(shipped_at: nil)
+    when "shipped" then scope.paid.where.not(shipped_at: nil)
+    else scope
+    end
+
+    if @q.present?
+      like = "%#{Order.sanitize_sql_like(@q.downcase)}%"
+      scope = scope.joins(:listing).where("LOWER(listings.title) LIKE ?", like)
+    end
+
+    scope.newest
   end
 
   def require_participant!

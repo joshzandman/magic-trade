@@ -115,7 +115,7 @@
   </div>
 <% end %>
 
-<% if @order.paid? && !@order.refunded? && (@order.seller_id == Current.user.id || Current.user.admin?) %>
+<% if @order.paid? && !@order.refunded? && (@order.seller_id == Current.user.id) %>
   <div class="card mb-6 max-w-xl space-y-3 p-5">
     <h2 class="text-sm font-semibold text-ink-900"><%= @order.shipped? ? "Update shipping" : "Mark as shipped" %></h2>
     <p class="text-sm text-ink-600">
@@ -125,38 +125,57 @@
         Let the buyer know you’ve sent the item. Tracking is optional.
       <% end %>
     </p>
-    <%= form_with url: ship_order_path(@order), method: :post, class: "space-y-3" do %>
+    <% has_tracking = @order.tracking_number.present? %>
+    <%= form_with url: ship_order_path(@order), method: :post,
+          class: "space-y-3",
+          data: (has_tracking ? { controller: "tracking-form", tracking_form_original_value: @order.tracking_number.to_s } : {}) do %>
       <div>
         <label for="tracking_number" class="label">Tracking number (optional)</label>
-        <input type="text" name="tracking_number" id="tracking_number"
-               value="<%= @order.tracking_number %>" maxlength="80" autocomplete="off"
-               class="input" placeholder="USPS / UPS / FedEx" />
+        <%= text_field_tag :tracking_number, @order.tracking_number,
+              id: "tracking_number",
+              maxlength: 80,
+              autocomplete: "off",
+              class: "input",
+              placeholder: "USPS / UPS / FedEx",
+              data: (has_tracking ? { tracking_form_target: "input" } : {}) %>
       </div>
-      <button type="submit" class="btn-primary">
-        <%= @order.shipped? ? "Save tracking" : "Mark shipped" %>
-      </button>
+      <%= submit_tag(
+            (has_tracking ? "Update tracking" : (@order.shipped? ? "Save tracking" : "Mark shipped")),
+            class: "btn-primary",
+            data: (has_tracking ? { tracking_form_target: "submit" } : {}),
+            disabled: has_tracking
+          ) %>
     <% end %>
-    <div class="border-t border-ink-100 pt-4">
-      <%= button_to "Mark as refunded", refund_order_path(@order), method: :post,
-            class: "btn-danger",
-            form: { data: { turbo_confirm: "Mark this order as refunded? Use this after you refunded the buyer on PayPal." } } %>
-    </div>
+  </div>
+<% end %>
+
+<% if @order.paid? && !@order.refunded? && (@order.seller_id == Current.user.id) %>
+  <div class="card mb-6 max-w-xl space-y-3 p-5">
+    <h2 class="text-sm font-semibold text-ink-900">Refund</h2>
+    <p class="text-sm text-ink-600">
+      Use this after you’ve already refunded the buyer on PayPal.
+    </p>
+    <%= button_to "Mark as refunded", refund_order_path(@order), method: :post,
+          class: "btn-danger",
+          form: { data: { turbo_confirm: "Mark this order as refunded? Use this after you refunded the buyer on PayPal." } } %>
   </div>
 <% end %>
 
 <% if @order.paid? %>
-  <div class="max-w-xl rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
-    <p class="font-semibold"><%= @order.shipped? ? "Shipped" : "Payment recorded" %></p>
-    <p class="mt-1 leading-relaxed">
-      <% if @order.shipped? %>
-        The seller marked this as shipped<% if @order.tracking_number.present? %>; tracking <span class="font-mono"><%= @order.tracking_number %></span><% end %>. Arrange any leftover details directly.
-      <% else %>
-        Arrange shipping directly with the seller. The platform is not part of the peer payment.
-      <% end %>
-    </p>
-  </div>
+  <% if @order.buyer_id == Current.user.id %>
+    <div class="max-w-xl rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
+      <p class="font-semibold"><%= @order.shipped? ? "Shipped" : "Payment recorded" %></p>
+      <p class="mt-1 leading-relaxed">
+        <% if @order.shipped? %>
+          The seller marked this as shipped<% if @order.tracking_number.present? %>; tracking <span class="font-mono"><%= @order.tracking_number %></span><% end %>. Arrange any leftover details directly.
+        <% else %>
+          Arrange shipping directly with the seller. The platform is not part of the peer payment.
+        <% end %>
+      </p>
+    </div>
+  <% end %>
 
-  <% if @order.buyer_id == Current.user.id || Current.user.admin? %>
+  <% if @order.buyer_id == Current.user.id %>
     <div class="card mt-6 max-w-xl space-y-3 p-5">
       <h2 class="text-sm font-semibold text-ink-900">Rate this seller</h2>
       <% if @order.rating %>
