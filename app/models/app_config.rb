@@ -79,4 +79,9 @@ module AppConfig
   def active_storage_service
     r2_configured? ? :cloudflare : :local
   end
+
+  # Force a country code (ISO 3166-1 alpha-2) for local geo-restriction testing.
+  def geo_country_override
+    ENV["GEO_COUNTRY_OVERRIDE"].to_s.strip.upcase.presence
+  end
 end

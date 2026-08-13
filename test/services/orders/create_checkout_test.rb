@@ -64,6 +64,28 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
     assert_match(/terms/i, error.message)
   end
 
+  test "rejects buyers outside the US and Canada" do
+    error = assert_raises Orders::CreateCheckout::Error do
+      Orders::CreateCheckout.call(
+        listing: @listing,
+        buyer: @buyer,
+        tos_accepted: true,
+        country_code: "GB"
+      )
+    end
+    assert_match(/United States and Canada/, error.message)
+  end
+
+  test "allows a US buyer country code" do
+    result = Orders::CreateCheckout.call(
+      listing: @listing,
+      buyer: @buyer,
+      tos_accepted: true,
+      country_code: "US"
+    )
+    assert result[:order].open?
+  end
+
   test "requires active listing" do
     error = assert_raises Orders::CreateCheckout::Error do
       Orders::CreateCheckout.call(

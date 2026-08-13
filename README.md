@@ -14,6 +14,7 @@ See [DESIGN.md](./DESIGN.md) for earlier architecture notes (store credit has be
 ## Features
 
 - Listings (public browse, photos, conditions)
+- Signup, buying, and selling limited to the **United States and Canada** (IP country)
 - Seller **PayPal email** on profile — used as payee on Buy
 - Wishlist
 - Follow users → realtime in-app notifications (Turbo Streams)

@@ -25,6 +25,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get terms_url
     assert_response :success
     assert_match(/Terms/i, response.body)
+    assert_match(/United States and Canada/, response.body)
   end
 
   test "privacy" do

@@ -26,6 +26,7 @@ class User < ApplicationRecord
   has_many :followers, through: :passive_follows, source: :follower
 
   ROLES = %w[member admin].freeze
+  COUNTRY_CODES = Geo::Restriction::ALLOWED_COUNTRIES
 
   scope :admins, -> { where(role: "admin") }
   scope :banned, -> { where.not(banned_at: nil) }
@@ -66,6 +67,7 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true
   validates :role, inclusion: { in: ROLES }
+  validates :country_code, inclusion: { in: COUNTRY_CODES }, allow_blank: true
   validates :paypal_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :first_name, presence: true, length: { maximum: 80 }
   validates :last_name, presence: true, length: { maximum: 80 }
@@ -127,6 +129,10 @@ class User < ApplicationRecord
   def display_name
     full = [ first_name, last_name ].compact_blank.join(" ")
     full.presence || name.presence || email_address.to_s.split("@").first
+  end
+
+  def country_name
+    Geo::Restriction.country_name(country_code)
   end
 
   # Original email for admin after a member deletes their account.

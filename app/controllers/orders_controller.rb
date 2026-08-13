@@ -36,13 +36,19 @@ class OrdersController < ApplicationController
 
   def create
     listing = Listing.find(params[:listing_id])
+    unless marketplace_region_allowed?
+      redirect_to listing_path(listing), alert: Geo::Restriction.message_for(:purchase)
+      return
+    end
+
     tos = ActiveModel::Type::Boolean.new.cast(params[:tos_accepted])
 
     result = Orders::CreateCheckout.call(
       listing: listing,
       buyer: Current.user,
       buyer_notes: params[:buyer_notes],
-      tos_accepted: tos
+      tos_accepted: tos,
+      country_code: request_country_code
     )
 
     redirect_to result[:approve_url], allow_other_host: true

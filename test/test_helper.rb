@@ -24,6 +24,10 @@ module ActiveSupport
       Rack::Test::UploadedFile.new(sample_photo_path, "image/jpeg")
     end
 
+    def geo_headers(country)
+      { "CF-IPCountry" => country.to_s }
+    end
+
     # Fixtures don't include ActiveStorage blobs; attach a default photo so
     # listings can be updated under the required-photo validation.
     def attach_fixture_listing_photos
@@ -54,5 +58,9 @@ class ActionDispatch::IntegrationTest
       Rails.root.join("test/fixtures/files/sample.jpg"),
       "image/jpeg"
     )
+  end
+
+  def geo_headers(country)
+    { "CF-IPCountry" => country.to_s }
   end
 end

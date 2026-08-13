@@ -263,7 +263,9 @@
         <% end %>
         <%= link_to "Edit listing", edit_listing_path(@listing), class: "btn-secondary mt-3 inline-flex" %>
       <% elsif @listing.active? %>
-        <% if authenticated? %>
+        <% if !marketplace_region_allowed? %>
+          <%= render "shared/region_notice", intent: :purchase %>
+        <% elsif authenticated? %>
           <% if @listing.user.paypal_email.blank? %>
             <div class="card p-5 text-sm text-ink-600">This seller hasn’t added a PayPal email yet. Purchase is unavailable.</div>
           <% else %>

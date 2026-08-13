@@ -24,6 +24,7 @@ admin.assign_attributes(
   last_name: "User",
   role: "admin",
   paypal_email: "admin-paypal@example.com",
+  country_code: "US",
   tos_accepted_at: Time.current
 )
 admin.save!
@@ -35,6 +36,7 @@ josh_admin.assign_attributes(
   first_name: "Josh",
   last_name: "Zandman",
   role: "admin",
+  country_code: "US",
   tos_accepted_at: Time.current
 )
 josh_admin.save!
@@ -47,6 +49,7 @@ seller.assign_attributes(
   last_name: "Seller",
   role: "member",
   paypal_email: "seller-paypal@example.com",
+  country_code: "US",
   tos_accepted_at: Time.current
 )
 seller.save!
@@ -58,6 +61,7 @@ buyer.assign_attributes(
   first_name: "Demo",
   last_name: "Buyer",
   role: "member",
+  country_code: "US",
   tos_accepted_at: Time.current
 )
 buyer.save!
@@ -70,6 +74,7 @@ seller_two.assign_attributes(
   last_name: "Chen",
   role: "member",
   paypal_email: "maya-paypal@example.com",
+  country_code: "CA",
   tos_accepted_at: Time.current
 )
 seller_two.save!

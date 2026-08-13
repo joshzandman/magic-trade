@@ -101,6 +101,7 @@ APP_HOST=https://YOUR_DOMAIN PAYPAL_MODE=live bin/smoke_test --remote
 - [ ] Postgres if SQLite concurrency becomes a problem
 - [ ] Stronger Terms / Privacy reviewed for your jurisdiction
 - [ ] `config.hosts` locked to your domain in production.rb
+- [ ] Confirm US/Canada geo-restriction: Cloudflare `CF-IPCountry` if the domain is proxied, otherwise the app looks up the visitor IP
 
 ## 8. Go / no-go
 

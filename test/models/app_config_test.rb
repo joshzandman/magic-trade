@@ -42,6 +42,14 @@ class AppConfigTest < ActiveSupport::TestCase
     assert_equal "https://custom.example/r2", AppConfig.r2_endpoint
   end
 
+  test "geo_country_override is an uppercase country code" do
+    previous = ENV["GEO_COUNTRY_OVERRIDE"]
+    ENV["GEO_COUNTRY_OVERRIDE"] = "ca"
+    assert_equal "CA", AppConfig.geo_country_override
+  ensure
+    previous.nil? ? ENV.delete("GEO_COUNTRY_OVERRIDE") : ENV["GEO_COUNTRY_OVERRIDE"] = previous
+  end
+
   test "canonical_host is parsed from APP_HOST" do
     previous = ENV["APP_HOST"]
     ENV["APP_HOST"] = "https://magicshire.com"

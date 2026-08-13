@@ -17,6 +17,9 @@
       <% end %>
     </div>
     <p class="mt-2 text-sm text-ink-500"><%= @user.admin_email %></p>
+    <% if @user.country_name.present? %>
+      <p class="mt-0.5 text-xs text-ink-400"><%= @user.country_name %></p>
+    <% end %>
     <% if @user.paypal_email.present? %>
       <p class="mt-0.5 font-mono text-xs text-ink-400"><%= @user.paypal_email %></p>
     <% end %>

@@ -4,6 +4,7 @@ class ListingPhotosController < ApplicationController
   before_action :set_listing
   before_action :require_listing_owner!
   before_action :block_if_sold!
+  before_action -> { require_marketplace_region!(:sell) }
 
   def create
     files = Array(params[:photos]).reject(&:blank?)

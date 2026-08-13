@@ -6,6 +6,7 @@ class ListingsController < ApplicationController
   before_action :require_listing_owner!, only: %i[edit update destroy]
   before_action :require_public_or_privileged!, only: :show
   before_action :block_edit_if_sold!, only: %i[edit update]
+  before_action -> { require_marketplace_region!(:sell) }, only: %i[new create edit update destroy]
 
   def index
     @sort = Listing::SORTS.key?(params[:sort].to_s) ? params[:sort].to_s : "latest"

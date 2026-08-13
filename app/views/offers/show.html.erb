@@ -32,7 +32,11 @@
     · last move by <%= @offer.last_offered_by %>
   </p>
 
-  <% if @offer.accepted? && @offer.buyer_id == Current.user.id && listing.active? %>
+  <% if !marketplace_region_allowed? && ((@offer.accepted? && @offer.buyer_id == Current.user.id) || (@offer.pending? && @offer.awaiting?(Current.user))) %>
+    <div class="mt-6">
+      <%= render "shared/region_notice", intent: (@offer.buyer_id == Current.user.id ? :purchase : :sell) %>
+    </div>
+  <% elsif @offer.accepted? && @offer.buyer_id == Current.user.id && listing.active? %>
     <%= form_with url: checkout_offer_path(@offer), method: :post, data: { turbo: false }, class: "mt-6 space-y-4" do %>
       <label class="flex items-start gap-3 text-sm text-ink-700">
         <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />

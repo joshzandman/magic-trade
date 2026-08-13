@@ -6,7 +6,7 @@
       <%= render "shared/brand_mark", size_class: "h-14 w-14" %>
     </div>
     <h1 class="page-title">Join MagicShire</h1>
-    <p class="mt-2 text-sm text-ink-500">Buy and sell pre-owned magic effects.</p>
+    <p class="mt-2 text-sm text-ink-500">Buy and sell pre-owned magic effects in the United States and Canada.</p>
   </div>
 
   <div class="card p-6 sm:p-8">
@@ -52,6 +52,10 @@
         <%= form.label :password_confirmation, class: "label" do %>Confirm password <%= req %><% end %>
         <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "input" %>
       </div>
+
+      <p class="text-xs leading-relaxed text-ink-500">
+        MagicShire is only available in the United States and Canada. Creating an account confirms you are in one of those countries.
+      </p>
 
       <%= form.submit "Create account", class: "btn-primary w-full" %>
     <% end %>

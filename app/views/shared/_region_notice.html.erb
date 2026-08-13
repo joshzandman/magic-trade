@@ -1,0 +1,4 @@
+<div class="card p-5 text-sm text-ink-600">
+  <p class="font-medium text-ink-800">Not available in your region</p>
+  <p class="mt-1"><%= Geo::Restriction.message_for(local_assigns.fetch(:intent, :trade)) %></p>
+</div>

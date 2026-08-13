@@ -16,6 +16,17 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Demo Seller", users(:seller).display_name
   end
 
+  test "country_code must be US or CA when present" do
+    user = users(:buyer)
+    user.country_code = "GB"
+    assert_not user.valid?
+    assert_includes user.errors[:country_code], "is not included in the list"
+
+    user.country_code = "CA"
+    assert user.valid?
+    assert_equal "Canada", user.country_name
+  end
+
   test "can_sell requires paypal email" do
     seller = users(:seller)
     assert seller.can_sell?

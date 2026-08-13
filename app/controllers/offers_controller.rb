@@ -1,6 +1,8 @@
 class OffersController < ApplicationController
   before_action :set_listing, only: :create
   before_action :set_offer, only: %i[show accept decline counter withdraw checkout]
+  before_action -> { require_marketplace_region!(:purchase) }, only: %i[create checkout]
+  before_action -> { require_marketplace_region!(:sell) }, only: %i[accept decline counter]
 
   def index
     @filter = params[:filter].to_s == "sent" ? "sent" : "received"
@@ -98,7 +100,8 @@ class OffersController < ApplicationController
       listing: @offer.listing,
       buyer: Current.user,
       tos_accepted: tos,
-      offer: @offer
+      offer: @offer,
+      country_code: request_country_code
     )
     redirect_to result[:approve_url], allow_other_host: true
   rescue Orders::CreateCheckout::Error => e

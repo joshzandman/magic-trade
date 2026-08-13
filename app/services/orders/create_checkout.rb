@@ -2,22 +2,31 @@ module Orders
   class CreateCheckout
     class Error < StandardError; end
 
-    def self.call(listing:, buyer:, buyer_notes: nil, tos_accepted: false, offer: nil)
-      new(listing: listing, buyer: buyer, buyer_notes: buyer_notes, tos_accepted: tos_accepted, offer: offer).call
+    def self.call(listing:, buyer:, buyer_notes: nil, tos_accepted: false, offer: nil, country_code: nil)
+      new(
+        listing: listing,
+        buyer: buyer,
+        buyer_notes: buyer_notes,
+        tos_accepted: tos_accepted,
+        offer: offer,
+        country_code: country_code
+      ).call
     end
 
-    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil)
+    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil, country_code: nil)
       @listing = listing
       @buyer = buyer
       @buyer_notes = buyer_notes
       @tos_accepted = tos_accepted
       @offer = offer
+      @country_code = country_code
     end
 
     def call
       raise Error, "You must accept the buyer terms" unless @tos_accepted
       raise Error, "You cannot buy your own listing" if @listing.user_id == @buyer.id
       raise Error, "Seller has not configured PayPal" if @listing.user.paypal_email.blank?
+      raise Error, Geo::Restriction.message_for(:purchase) unless Geo::Restriction.allowed?(country_code: @country_code)
 
       order = nil
 

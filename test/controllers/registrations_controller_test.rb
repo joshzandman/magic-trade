@@ -63,6 +63,62 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "signup from the US stamps country and succeeds" do
+    assert_difference "User.count", 1 do
+      post registration_url, params: {
+        user: {
+          first_name: "Usa",
+          last_name: "Buyer",
+          email_address: "usabuyer@example.com",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }, headers: geo_headers("US")
+    end
+    user = User.find_by!(email_address: "usabuyer@example.com")
+    assert_equal "US", user.country_code
+    assert_redirected_to root_url
+  end
+
+  test "signup from Canada is allowed" do
+    assert_difference "User.count", 1 do
+      post registration_url, params: {
+        user: {
+          first_name: "Can",
+          last_name: "Seller",
+          email_address: "canseller@example.com",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }, headers: geo_headers("CA")
+    end
+    assert_equal "CA", User.find_by!(email_address: "canseller@example.com").country_code
+  end
+
+  test "signup form is blocked outside the US and Canada" do
+    get new_registration_url, headers: geo_headers("GB")
+    assert_response :forbidden
+    assert_match "Not available in your region", response.body
+    assert_select "form[action=?]", registration_path, count: 0
+    assert_select "input[name='user[email_address]']", count: 0
+  end
+
+  test "signup create is blocked outside the US and Canada" do
+    assert_no_difference "User.count" do
+      post registration_url, params: {
+        user: {
+          first_name: "Blocked",
+          last_name: "User",
+          email_address: "blocked@example.com",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }, headers: geo_headers("GB")
+    end
+    assert_redirected_to root_url
+    assert_match(/United States and Canada/, flash[:alert])
+  end
+
   test "create rejects duplicate email" do
     assert_no_difference "User.count" do
       post registration_url, params: {

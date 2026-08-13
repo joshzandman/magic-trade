@@ -107,6 +107,16 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
+  test "buyer outside the US and Canada cannot start checkout" do
+    sign_in_as users(:buyer)
+    listing = listings(:cheap_silks)
+    assert_no_difference "Order.count" do
+      post listing_orders_url(listing), params: { tos_accepted: "1" }, headers: geo_headers("GB")
+    end
+    assert_redirected_to listing_url(listing)
+    assert_match(/United States and Canada/, flash[:alert])
+  end
+
   test "show rejects non participants" do
     sign_in_as users(:other_seller)
     get order_url(orders(:open_checkout))
