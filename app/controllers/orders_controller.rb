@@ -3,9 +3,10 @@ class OrdersController < ApplicationController
   before_action :set_order, only: %i[show capture mock_paypal contact]
   before_action :require_participant!, only: %i[show capture mock_paypal contact]
 
-  # Buyer purchases list
+  # Buyer purchases list — paid only; abandoned PayPal checkouts stay off this page.
   def index
     @orders = Current.user.orders_as_buyer
+      .paid
       .includes(:listing, :seller, :rating)
       .newest
   end

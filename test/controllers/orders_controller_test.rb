@@ -21,11 +21,10 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get purchases_url
     assert_response :success
     assert_match "Purchases", response.body
-    assert_match orders(:open_checkout).listing.title, response.body
     assert_match orders(:paid_sale).listing.title, response.body
-    assert_match order_path(orders(:open_checkout)), response.body
     assert_match contact_order_path(orders(:paid_sale)), response.body
     assert_match "Message seller", response.body
+    assert_no_match orders(:open_checkout).listing.title, response.body
   end
 
   test "seller sees paid sales on sold page" do
