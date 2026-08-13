@@ -16,4 +16,11 @@ class AdminMailerTest < ActionMailer::TestCase
     assert_match "/admin", email.body.encoded
     assert_match "/listings/#{listing.id}", email.body.encoded
   end
+
+  test "smtp_test" do
+    email = AdminMailer.smtp_test(to: "josh@example.com")
+    assert_equal [ "josh@example.com" ], email.to
+    assert_equal "MagicShire SMTP test", email.subject
+    assert_match "outbound email is working", email.body.encoded
+  end
 end

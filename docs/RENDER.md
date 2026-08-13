@@ -29,6 +29,10 @@ Simpler than Hatchbox/Kamal for a first launch. No root SSH.
 | `CLOUDFLARE_R2_ACCESS_KEY_ID` | R2 API token access key |
 | `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | R2 API token secret |
 | `CLOUDFLARE_R2_BUCKET` | `magicshire-photos` (or your bucket name) |
+| `SMTP_ADDRESS` | `smtp.resend.com` (see [SMTP.md](./SMTP.md)) |
+| `SMTP_USERNAME` | `resend` |
+| `SMTP_PASSWORD` | Resend API key (`re_...`) |
+| `MAIL_FROM` | `MagicShire <noreply@YOUR-VERIFIED-DOMAIN>` |
 
 6. Deploy. Wait for build + migrate (`db:prepare` in build script).
 7. Open `https://YOUR-SERVICE.onrender.com/up` — should be OK.
@@ -107,6 +111,13 @@ Disk storage is ephemeral on free web instances (lost on redeploy). Production
 uploads go to **Cloudflare R2** when the `CLOUDFLARE_R2_*` env vars are set.
 
 See [CLOUDFLARE.md](./CLOUDFLARE.md) for bucket + API token steps.
+
+## Outbound email (pending-approval, password reset, sale notices)
+
+Production does not send mail until SMTP is set. Use Resend and a verified
+domain — `noreply@onrender.com` is not a valid From address.
+
+See [SMTP.md](./SMTP.md).
 
 The app boots without those keys (falls back to disk) so a first “does the site
 boot?” deploy still works — but **set R2 before sellers upload real photos**.
