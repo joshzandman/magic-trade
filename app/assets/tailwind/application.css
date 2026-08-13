@@ -39,7 +39,7 @@
   }
 
   body {
-    --ms-asset-rev: 13;
+    --ms-asset-rev: 14;
     @apply bg-cream-100 text-ink-900 antialiased;
     background-image:
       radial-gradient(ellipse 80% 50% at 50% -20%, rgb(207 168 72 / 0.12), transparent),
@@ -321,5 +321,42 @@
   /* Receipts are only meaningful on your own last outgoing bubble. */
   [data-controller="chat-bubble"].justify-start [data-chat-receipt] {
     display: none;
+  }
+
+  .brand-lantern .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 88%;
+  }
+
+  .group:hover .brand-lantern .flame,
+  .brand-lantern:hover .flame {
+    animation: lantern-flicker 0.85s ease-in-out infinite;
+  }
+
+  .group:hover .brand-lantern .glow,
+  .brand-lantern:hover .glow {
+    animation: lantern-glow 0.85s ease-in-out infinite;
+  }
+
+  @keyframes lantern-flicker {
+    0%, 100% { transform: scale(1, 1) rotate(0deg); }
+    20% { transform: scale(0.9, 1.1) rotate(-4deg); }
+    45% { transform: scale(1.08, 0.92) rotate(3deg); }
+    70% { transform: scale(0.94, 1.06) rotate(-2deg); }
+  }
+
+  @keyframes lantern-glow {
+    0%, 100% { opacity: 0.38; }
+    40% { opacity: 0.72; }
+    75% { opacity: 0.48; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .group:hover .brand-lantern .flame,
+    .brand-lantern:hover .flame,
+    .group:hover .brand-lantern .glow,
+    .brand-lantern:hover .glow {
+      animation: none;
+    }
   }
 }

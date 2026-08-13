@@ -11,7 +11,6 @@ class UsersController < ApplicationController
     @listings = scope
 
     @active_count = @user.listings.active.count
-    @sold_count = @user.listings.sold.count
     # authenticated? resumes the session (show allows guests, so this is required).
     @follow = authenticated? ? Current.user.active_follows.find_by(followed: @user) : nil
   end

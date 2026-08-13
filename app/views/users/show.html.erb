@@ -15,12 +15,9 @@
       <% end %>
     </div>
     <p class="mt-2 text-sm text-ink-500">
-      <%= pluralize(@user.completed_sales_count, "completed sale") %>
+      <%= pluralize(@user.completed_sales_count, "sale") %>
       · <%= pluralize(@user.followers.count, "follower") %>
       · <%= pluralize(@active_count, "active listing") %>
-      <% if @sold_count.positive? %>
-        · <%= pluralize(@sold_count, "sold") %>
-      <% end %>
     </p>
   </div>
 

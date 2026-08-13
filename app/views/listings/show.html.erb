@@ -109,8 +109,6 @@
         + $<%= number_with_precision(@listing.shipping_dollars, precision: 2) %> shipping
         · <span class="font-semibold text-ink-800">$<%= number_with_precision(@listing.total_dollars, precision: 2) %> total</span>
       </p>
-    <% else %>
-      <p class="mt-1 text-sm text-ink-500">Shipping arranged with the seller, or pickup.</p>
     <% end %>
 
     <div class="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-ink-100 bg-ink-50/50 px-3.5 py-3">
@@ -120,7 +118,17 @@
         <% end %>
         <div class="min-w-0">
           <%= link_to @listing.user.display_name, user_path(@listing.user), class: "block truncate text-sm font-semibold text-ink-900 hover:text-ink-700" %>
-          <p class="text-xs text-ink-500"><%= pluralize(@listing.user.completed_sales_count, "sale") %> completed</p>
+          <% seller = @listing.user %>
+          <% if seller.ratings_count.positive? %>
+            <span class="mt-0.5 inline-flex items-center gap-1">
+              <%= star_rating(seller.average_rating, size: :sm) %>
+              <span class="text-xs text-ink-400">(<%= seller.ratings_count %>)</span>
+            </span>
+          <% else %>
+            <span class="mt-0.5 inline-flex items-center gap-0.5 text-sm leading-none text-ink-200" aria-label="No ratings yet">
+              <% 5.times do %>★<% end %>
+            </span>
+          <% end %>
         </div>
       </div>
 
