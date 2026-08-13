@@ -12,6 +12,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get how_it_works_url
     assert_response :success
     assert_match(/How it works/i, response.body)
+    assert_match "Buying", response.body
+    assert_match "Selling", response.body
+    assert_match "Buy or make an offer", response.body
+    assert_match "Saved searches", response.body
+    assert_match "Support", response.body
   end
 
   test "terms" do
