@@ -4,9 +4,14 @@
   <div class="flex items-start gap-3 p-3">
     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full <%= notification.kind.in?(%w[new_message support_message]) ? "bg-gold-100 text-gold-800" : "bg-ink-100 text-ink-600" %>">
       <% if notification.kind.in?(%w[new_message support_message]) %>
-        <span class="text-base leading-none" aria-hidden="true">💬</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12c0 4.556-4.03 8.25-9 8.25a9.76 9.76 0 01-2.53-.33L4.5 21.75l1.2-3.6A8.07 8.07 0 013 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+        </svg>
       <% else %>
-        <span class="text-base leading-none" aria-hidden="true">🔔</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+        </svg>
       <% end %>
     </div>
     <div class="min-w-0 flex-1">

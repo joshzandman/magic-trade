@@ -3,6 +3,7 @@
   <head>
     <title><%= content_for(:title) || "MagicShire" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
@@ -30,7 +31,7 @@
       <% end %>
     <% end %>
 
-    <header class="sticky top-0 z-40 border-b border-ink-200/70 bg-cream-50/85 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-ink-200 bg-white">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div class="flex items-center gap-5">
           <%= link_to root_path, class: "group flex items-center gap-2.5" do %>
@@ -68,7 +69,9 @@
           <% if authenticated? %>
             <div class="relative">
               <%= link_to notifications_path, class: "relative btn-ghost !py-1.5 !px-2.5", aria: { label: "Alerts" } do %>
-                <span class="text-base leading-none">🔔</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                </svg>
                 <%= render "notifications/badge", count: Current.user.unread_notifications_count %>
               <% end %>
             </div>
@@ -192,18 +195,27 @@
       <%= yield %>
     </main>
 
-    <footer class="mt-auto border-t border-ink-200/70 bg-white/60">
+    <footer class="mt-auto border-t border-ink-200 bg-white">
       <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div class="max-w-md">
           <p class="font-display text-lg font-semibold text-ink-900">MagicShire</p>
           <p class="mt-2 text-sm leading-relaxed text-ink-500">
-            Peer marketplace for used magic effects. Buyers pay sellers directly on PayPal.
-            The platform never holds sale proceeds.
+            A free marketplace for pre-owned magic, brought to you by Josh Zandman, creator of the
+            <%= link_to "Zandman Book Test", "https://joshzandman.com",
+                  target: "_blank", rel: "noopener noreferrer",
+                  class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-900" %>.
+          </p>
+          <p class="mt-3 text-sm text-ink-500">
+            MagicShire is free.
+            <%= link_to "Tip the maker on Venmo", venmo_tip_url,
+                  target: "_blank", rel: "noopener noreferrer",
+                  class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-900" %>.
           </p>
         </div>
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-600">
           <%= link_to "How it works", how_it_works_path, class: "hover:text-ink-900" %>
           <%= link_to "Support", support_path, class: "hover:text-ink-900" %>
+          <%= link_to "Tip Josh", venmo_tip_url, target: "_blank", rel: "noopener noreferrer", class: "hover:text-ink-900" %>
           <%= link_to "Terms", terms_path, class: "hover:text-ink-900" %>
           <%= link_to "Privacy", privacy_path, class: "hover:text-ink-900" %>
         </div>

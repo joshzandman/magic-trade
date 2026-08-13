@@ -19,15 +19,15 @@
       <div class="hero-panel hero-panel--on-shire">
         <div class="relative z-10 grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12 lg:p-12">
           <div>
-            <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-gold-200 backdrop-blur">
-              <span class="h-1.5 w-1.5 rounded-full bg-gold-400"></span>
+            <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/80">
+              <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
               Peer-to-peer · PayPal only
             </p>
-            <h1 class="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-cream-50 sm:text-5xl">
+            <h1 class="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
               Buy &amp; sell<br>
-              <span class="text-gold-300">used magic effects.</span>
+              used magic effects.
             </h1>
-            <p class="mt-5 max-w-xl text-base leading-relaxed text-ink-200">
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-white/75">
               List your pre-owned magic effects and keep 100% of the profit! We never touch the funds—every sale goes directly from the buyer to your PayPal account.
             </p>
             <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -42,20 +42,20 @@
           </div>
 
           <div class="grid gap-3 self-center">
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-              <p class="text-xs font-medium uppercase tracking-wider text-gold-300">List</p>
-              <p class="mt-1 text-sm text-ink-100">Easily upload photos and add your product info.</p>
+            <div class="rounded-xl border border-white/15 bg-white/10 p-4">
+              <p class="text-xs font-medium uppercase tracking-wider text-white/60">List</p>
+              <p class="mt-1 text-sm text-white/85">Use today's most popular selling tools.</p>
             </div>
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-              <p class="text-xs font-medium uppercase tracking-wider text-gold-300">Get paid</p>
-              <p class="mt-1 text-sm text-ink-100">Buyers pay you directly. Keep 100% of the profit!</p>
+            <div class="rounded-xl border border-white/15 bg-white/10 p-4">
+              <p class="text-xs font-medium uppercase tracking-wider text-white/60">Get paid</p>
+              <p class="mt-1 text-sm text-white/85">Buyers pay you directly. Keep 100% of the profit!</p>
             </div>
-            <div class="rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-500/20 to-white/5 p-4 backdrop-blur ring-1 ring-gold-300/20">
-              <p class="text-xs font-medium uppercase tracking-wider text-gold-300">Community sales</p>
-              <p class="mt-2 font-display text-3xl font-semibold tracking-tight text-cream-50 sm:text-4xl">
+            <div class="rounded-xl border border-white/20 bg-white/10 p-4">
+              <p class="text-xs font-medium uppercase tracking-wider text-white/60">Community sales</p>
+              <p class="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                 $<%= number_with_precision(@total_traded_cents / 100.0, precision: 2, delimiter: ",") %>
               </p>
-              <p class="mt-1 text-sm text-ink-100">
+              <p class="mt-1 text-sm text-white/75">
                 Total paid to sellers
                 <% if @paid_orders_count.positive? %>
                   · <%= pluralize(@paid_orders_count, "sale") %>

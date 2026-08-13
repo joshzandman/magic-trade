@@ -26,6 +26,10 @@ module ApplicationHelper
     !content_for?(:hide_support_widget)
   end
 
+  def venmo_tip_url
+    "https://venmo.com/u/joshzandman"
+  end
+
   def open_support_threads_count
     return 0 unless Current.user&.admin?
 
