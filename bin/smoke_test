@@ -110,6 +110,25 @@ end
 
 env_set?(admin_email) ? ok("ADMIN_NOTIFY_EMAIL present") : warn!(warnings, "ADMIN_NOTIFY_EMAIL not set")
 
+r2_key = ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"]
+r2_secret = ENV["CLOUDFLARE_R2_SECRET_ACCESS_KEY"]
+r2_account = ENV["CLOUDFLARE_R2_ACCOUNT_ID"]
+r2_bucket = ENV.fetch("CLOUDFLARE_R2_BUCKET", "magicshire-photos")
+if !remote && defined?(AppConfig)
+  r2_key = AppConfig.r2_access_key_id
+  r2_secret = AppConfig.r2_secret_access_key
+  r2_account = AppConfig.r2_account_id
+  r2_bucket = AppConfig.r2_bucket
+end
+
+if env_set?(r2_key) && env_set?(r2_secret) && env_set?(r2_account)
+  ok "Cloudflare R2 credentials present (bucket=#{r2_bucket})"
+elsif env_set?(r2_key) || env_set?(r2_secret) || env_set?(r2_account)
+  fail!(failures, "Cloudflare R2 is partially configured — need ACCOUNT_ID, ACCESS_KEY_ID, and SECRET_ACCESS_KEY")
+else
+  warn!(warnings, "Cloudflare R2 not configured — listing photos use local disk (ephemeral on Render)")
+end
+
 # --- HTTP ---
 puts "\nHTTP"
 if env_set?(app_host)
@@ -145,6 +164,12 @@ end
 unless remote
   puts "\nRails (local)"
   ok "Rails booted (#{Rails.env})"
+  storage = Rails.application.config.active_storage.service
+  if storage == :cloudflare
+    ok "Active Storage service is cloudflare (R2)"
+  else
+    ok "Active Storage service is #{storage}"
+  end
 
   if User.admins.exists? || (env_set?(admin_email) && User.exists?(email_address: admin_email.to_s.strip.downcase))
     ok "Admin user exists in DB"

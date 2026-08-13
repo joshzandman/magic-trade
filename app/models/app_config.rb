@@ -35,4 +35,42 @@ module AppConfig
   def admin_notify_email
     ENV.fetch("ADMIN_NOTIFY_EMAIL", "joshzandman@gmail.com")
   end
+
+  def r2_access_key_id
+    ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"].to_s.strip
+  end
+
+  def r2_secret_access_key
+    ENV["CLOUDFLARE_R2_SECRET_ACCESS_KEY"].to_s.strip
+  end
+
+  def r2_account_id
+    ENV["CLOUDFLARE_R2_ACCOUNT_ID"].to_s.strip
+  end
+
+  def r2_bucket
+    ENV.fetch("CLOUDFLARE_R2_BUCKET", "magicshire-photos")
+  end
+
+  def r2_endpoint
+    explicit = ENV["CLOUDFLARE_R2_ENDPOINT"].to_s.strip
+    return explicit if explicit.present?
+    return if r2_account_id.blank?
+
+    "https://#{r2_account_id}.r2.cloudflarestorage.com"
+  end
+
+  def r2_public_url
+    ENV["CLOUDFLARE_R2_PUBLIC_URL"].to_s.strip.chomp("/")
+  end
+
+  def r2_configured?
+    r2_access_key_id.present? && r2_secret_access_key.present? && r2_endpoint.present?
+  end
+
+  # Production uses R2 when credentials are present so Render deploys still boot
+  # before the Cloudflare keys are added.
+  def active_storage_service
+    r2_configured? ? :cloudflare : :local
+  end
 end

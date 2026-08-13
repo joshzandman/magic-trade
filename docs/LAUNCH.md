@@ -48,6 +48,7 @@ Copy from `config/env.production.example` into Kamal `env.secret` / `env.clear`
 - [ ] `PAYPAL_WEBHOOK_ID`
 - [ ] `ADMIN_NOTIFY_EMAIL` (matches a real admin user email)
 - [ ] `RAILS_MASTER_KEY` (from `config/master.key` on the deploy machine only)
+- [ ] Cloudflare R2: `CLOUDFLARE_R2_ACCOUNT_ID`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET` (see [CLOUDFLARE.md](./CLOUDFLARE.md))
 
 **Webhook**
 
@@ -79,8 +80,9 @@ APP_HOST=https://YOUR_DOMAIN PAYPAL_MODE=live bin/smoke_test --remote
 
 - [ ] Do **not** seed with `password123` demo users on production
 - [ ] Create one admin account (console or controlled seed)
-- [ ] Confirm persistent volume for SQLite + Active Storage (`magic_trade_storage` in deploy.yml)
-- [ ] Schedule backups of `/rails/storage` (DB + photos)
+- [ ] Confirm persistent volume for SQLite if you still use local disk (`magic_trade_storage` in deploy.yml)
+- [ ] Cloudflare R2 configured and a test listing photo visible after upload
+- [ ] Schedule backups of the database (photos live in R2)
 
 ## 6. End-to-end smoke (manual)
 
@@ -95,7 +97,7 @@ APP_HOST=https://YOUR_DOMAIN PAYPAL_MODE=live bin/smoke_test --remote
 ## 7. Optional before public launch
 
 - [ ] Real SMTP for password reset + sale emails (`config/environments/production.rb`)
-- [ ] S3 for photos if you scale beyond one server
+- [ ] Cloudflare R2 public custom domain (`CLOUDFLARE_R2_PUBLIC_URL`) if you want CDN URLs without signed expiry
 - [ ] Postgres if SQLite concurrency becomes a problem
 - [ ] Stronger Terms / Privacy reviewed for your jurisdiction
 - [ ] `config.hosts` locked to your domain in production.rb

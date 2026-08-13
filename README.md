@@ -9,7 +9,7 @@ See [DESIGN.md](./DESIGN.md) for earlier architecture notes (store credit has be
 - Ruby on Rails 8
 - Hotwire (Turbo + Stimulus) for realtime in-app alerts
 - SQLite (dev)
-- Active Storage for listing photos
+- Active Storage for listing photos (Cloudflare R2 in production)
 
 ## Features
 
@@ -50,9 +50,14 @@ PAYPAL_CLIENT_ID=
 PAYPAL_CLIENT_SECRET=
 PAYPAL_WEBHOOK_ID=
 ADMIN_NOTIFY_EMAIL=joshzandman@gmail.com
+CLOUDFLARE_R2_ACCOUNT_ID=
+CLOUDFLARE_R2_ACCESS_KEY_ID=
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=
+CLOUDFLARE_R2_BUCKET=magicshire-photos
 ```
 
 Production template: [`config/env.production.example`](./config/env.production.example)  
+R2 setup: [`docs/CLOUDFLARE.md`](./docs/CLOUDFLARE.md)  
 Launch checklist: [`docs/LAUNCH.md`](./docs/LAUNCH.md)
 
 ```bash

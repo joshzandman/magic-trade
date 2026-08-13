@@ -1,0 +1,51 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class AppConfigTest < ActiveSupport::TestCase
+  setup do
+    @original = {
+      "CLOUDFLARE_R2_ACCOUNT_ID" => ENV["CLOUDFLARE_R2_ACCOUNT_ID"],
+      "CLOUDFLARE_R2_ACCESS_KEY_ID" => ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"],
+      "CLOUDFLARE_R2_SECRET_ACCESS_KEY" => ENV["CLOUDFLARE_R2_SECRET_ACCESS_KEY"],
+      "CLOUDFLARE_R2_BUCKET" => ENV["CLOUDFLARE_R2_BUCKET"],
+      "CLOUDFLARE_R2_ENDPOINT" => ENV["CLOUDFLARE_R2_ENDPOINT"],
+      "CLOUDFLARE_R2_PUBLIC_URL" => ENV["CLOUDFLARE_R2_PUBLIC_URL"]
+    }
+    @original.each_key { |key| ENV.delete(key) }
+  end
+
+  teardown do
+    @original.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
+  end
+
+  test "r2 is not configured without credentials" do
+    assert_not AppConfig.r2_configured?
+    assert_equal :local, AppConfig.active_storage_service
+    assert_equal "magicshire-photos", AppConfig.r2_bucket
+  end
+
+  test "r2 is configured when account and keys are present" do
+    ENV["CLOUDFLARE_R2_ACCOUNT_ID"] = "acct123"
+    ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"] = "key"
+    ENV["CLOUDFLARE_R2_SECRET_ACCESS_KEY"] = "secret"
+
+    assert AppConfig.r2_configured?
+    assert_equal :cloudflare, AppConfig.active_storage_service
+    assert_equal "https://acct123.r2.cloudflarestorage.com", AppConfig.r2_endpoint
+  end
+
+  test "explicit endpoint wins over account id" do
+    ENV["CLOUDFLARE_R2_ACCOUNT_ID"] = "acct123"
+    ENV["CLOUDFLARE_R2_ENDPOINT"] = "https://custom.example/r2"
+
+    assert_equal "https://custom.example/r2", AppConfig.r2_endpoint
+  end
+
+  test "partial credentials are not configured" do
+    ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"] = "key"
+
+    assert_not AppConfig.r2_configured?
+    assert_equal :local, AppConfig.active_storage_service
+  end
+end

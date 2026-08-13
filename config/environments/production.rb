@@ -21,8 +21,10 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
+  # Cloudflare R2 when credentials are present; otherwise local disk (ephemeral on Render).
+  config.active_storage.service = ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"].present? ? :cloudflare : :local
+  # Signed photo URLs stay valid while browsing; unused when CLOUDFLARE_R2_PUBLIC_URL is set.
+  config.active_storage.service_urls_expire_in = 1.week
   # Avoid requiring image_processing/libvips in production containers without those packages.
   config.active_storage.variant_processor = :disabled
 

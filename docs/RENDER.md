@@ -25,6 +25,10 @@ Simpler than Hatchbox/Kamal for a first launch. No root SSH.
 | `PAYPAL_CLIENT_ID` | sandbox ID |
 | `PAYPAL_CLIENT_SECRET` | sandbox secret |
 | `PAYPAL_WEBHOOK_ID` | leave blank until webhook exists |
+| `CLOUDFLARE_R2_ACCOUNT_ID` | Cloudflare R2 overview → Account ID |
+| `CLOUDFLARE_R2_ACCESS_KEY_ID` | R2 API token access key |
+| `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | R2 API token secret |
+| `CLOUDFLARE_R2_BUCKET` | `magicshire-photos` (or your bucket name) |
 
 6. Deploy. Wait for build + migrate (`db:prepare` in build script).
 7. Open `https://YOUR-SERVICE.onrender.com/up` — should be OK.
@@ -97,14 +101,15 @@ Sign in at `/session/new`.
 
 Render → service → **Settings → Custom Domains** → add domain → set `APP_HOST` to `https://yourdomain.com` → redeploy.
 
-## Active Storage photos
+## Active Storage photos (Cloudflare R2)
 
-Disk storage is ephemeral on free web instances (lost on redeploy). For lasting photos:
+Disk storage is ephemeral on free web instances (lost on redeploy). Production
+uploads go to **Cloudflare R2** when the `CLOUDFLARE_R2_*` env vars are set.
 
-- Add a **persistent disk** on a paid instance, or  
-- Configure S3/R2 later  
+See [CLOUDFLARE.md](./CLOUDFLARE.md) for bucket + API token steps.
 
-For first “does the site boot?” deploy, this is OK.
+The app boots without those keys (falls back to disk) so a first “does the site
+boot?” deploy still works — but **set R2 before sellers upload real photos**.
 
 ## Local master key
 

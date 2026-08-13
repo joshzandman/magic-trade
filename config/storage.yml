@@ -6,6 +6,20 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
+# Cloudflare R2 (S3-compatible). See docs/CLOUDFLARE.md.
+# Endpoint is derived from CLOUDFLARE_R2_ACCOUNT_ID unless CLOUDFLARE_R2_ENDPOINT is set.
+cloudflare:
+  service: R2
+  access_key_id: <%= ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["CLOUDFLARE_R2_SECRET_ACCESS_KEY"] %>
+  region: auto
+  bucket: <%= ENV.fetch("CLOUDFLARE_R2_BUCKET", "magicshire-photos") %>
+  endpoint: <%= ENV["CLOUDFLARE_R2_ENDPOINT"].presence || (ENV["CLOUDFLARE_R2_ACCOUNT_ID"].present? ? "https://#{ENV["CLOUDFLARE_R2_ACCOUNT_ID"]}.r2.cloudflarestorage.com" : nil) %>
+  public: <%= ENV["CLOUDFLARE_R2_PUBLIC_URL"].present? %>
+  public_url: <%= ENV["CLOUDFLARE_R2_PUBLIC_URL"] %>
+  upload:
+    cache_control: "public, max-age=31536000, immutable"
+
 # Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
 # amazon:
 #   service: S3

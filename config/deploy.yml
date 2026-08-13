@@ -39,6 +39,9 @@ env:
     - PAYPAL_CLIENT_ID
     - PAYPAL_CLIENT_SECRET
     - PAYPAL_WEBHOOK_ID
+    - CLOUDFLARE_R2_ACCOUNT_ID
+    - CLOUDFLARE_R2_ACCESS_KEY_ID
+    - CLOUDFLARE_R2_SECRET_ACCESS_KEY
   clear:
     # Public URL used for PayPal return/cancel links (no trailing slash).
     APP_HOST: https://REPLACE_ME_DOMAIN
@@ -48,6 +51,8 @@ env:
 
     # Must match an admin user's email_address in the DB
     ADMIN_NOTIFY_EMAIL: joshzandman@gmail.com
+
+    CLOUDFLARE_R2_BUCKET: magicshire-photos
 
     # Run Solid Queue inside Puma (single-server setup).
     SOLID_QUEUE_IN_PUMA: true
