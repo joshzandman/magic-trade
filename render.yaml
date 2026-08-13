@@ -6,7 +6,7 @@
 
 databases:
   - name: magicshire-db
-    plan: free
+    plan: basic-256mb
     databaseName: magicshire_production
     user: magicshire
 
@@ -14,7 +14,7 @@ services:
   - type: web
     name: magicshire
     runtime: ruby
-    plan: free
+    plan: starter
     region: oregon
     buildCommand: "./bin/render-build.sh"
     # Migrations at start: free-tier linked DATABASE_URL is available at runtime, not always at build.
@@ -44,7 +44,7 @@ services:
       - key: ADMIN_NOTIFY_EMAIL
         value: joshzandman@gmail.com
       - key: MAIL_FROM
-        value: MagicShire <noreply@onrender.com>
+        value: MagicShire <no-reply@magicshire.com>
       - key: SMTP_ADDRESS
         sync: false
       - key: SMTP_PORT
