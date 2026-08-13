@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_13_250000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_260000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -187,10 +187,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_250000) do
 
   create_table "presences", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "guest_token"
     t.string "path"
     t.datetime "seen_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
+    t.integer "user_id"
+    t.index ["guest_token"], name: "index_presences_on_guest_token", unique: true
     t.index ["seen_at"], name: "index_presences_on_seen_at"
     t.index ["user_id"], name: "index_presences_on_user_id", unique: true
   end

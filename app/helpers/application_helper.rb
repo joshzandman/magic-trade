@@ -110,6 +110,22 @@ module ApplicationHelper
   end
 
   # Compact local time, e.g. "Aug 13th, 10:00pm"
+  # Rebuilds a Live event link from an allowlisted path so the href is a
+  # route helper, not a stored model attribute (Brakeman LinkToHref).
+  def live_event_href(event)
+    path = event.url.to_s
+    case path
+    when %r{\A/orders/(\d+)\z}
+      order_path(Regexp.last_match(1))
+    when %r{\A/listings/(\d+)\z}
+      listing_path(Regexp.last_match(1))
+    when %r{\A/offers/(\d+)\z}
+      offer_path(Regexp.last_match(1))
+    when %r{\A/admin/users/(\d+)\z}
+      admin_user_path(Regexp.last_match(1))
+    end
+  end
+
   def pretty_time(time, format: :short)
     return "—" if time.blank?
 

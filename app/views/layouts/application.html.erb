@@ -24,8 +24,8 @@
   </head>
 
   <body class="min-h-screen flex flex-col font-sans">
+    <div class="hidden" data-controller="presence" data-presence-url-value="<%= presence_path %>" aria-hidden="true"></div>
     <% if authenticated? %>
-      <div class="hidden" data-controller="presence" data-presence-url-value="<%= presence_path %>" aria-hidden="true"></div>
       <%= turbo_stream_from Current.user, :notifications %>
       <% unless Current.user.admin? %>
         <%= turbo_stream_from Current.user, :support %>

@@ -34,4 +34,11 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_includes html, "*"
     assert_includes html, "req"
   end
+
+  test "live_event_href rebuilds allowlisted paths" do
+    event = LiveEvent.new(url: "/orders/12")
+    assert_equal order_path(12), live_event_href(event)
+    assert_nil live_event_href(LiveEvent.new(url: "https://evil.test"))
+    assert_nil live_event_href(LiveEvent.new(url: "//evil.test"))
+  end
 end

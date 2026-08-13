@@ -15,13 +15,17 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
       url: order_path(orders(:paid_sale)),
       actor: users(:buyer)
     )
-    Presence.heartbeat!(users(:buyer), path: "/listings")
+    Presence.heartbeat!(user: users(:buyer), path: "/listings")
+    Presence.heartbeat!(guest_token: "guest-1", path: "/listings")
+    Presence.heartbeat!(guest_token: "guest-2", path: "/")
 
     sign_in_as users(:admin)
     get admin_live_url
     assert_response :success
     assert_match "On site now", response.body
     assert_match users(:buyer).display_name, response.body
+    assert_match "Member", response.body
+    assert_match "Guests", response.body
     assert_match event.title, response.body
     assert_match "Sold", response.body
   end

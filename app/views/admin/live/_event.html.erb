@@ -2,8 +2,9 @@
   <div class="min-w-0">
     <div class="flex flex-wrap items-center gap-2">
       <span class="<%= event.kind_badge_class %>"><%= event.kind_label %></span>
-      <% if event.internal_url.present? %>
-        <%= link_to event.title, event.internal_url, class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+      <% href = live_event_href(event) %>
+      <% if href %>
+        <%= link_to event.title, href, class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
       <% else %>
         <span class="font-medium text-ink-900"><%= event.title %></span>
       <% end %>
