@@ -3,7 +3,7 @@ class Notification < ApplicationRecord
   belongs_to :actor, class_name: "User", optional: true
   belongs_to :notifiable, polymorphic: true, optional: true
 
-  KINDS = %w[new_follower new_listing listing_pending order_paid order_shipped new_message listing_flagged system].freeze
+  KINDS = %w[new_follower new_listing listing_pending order_paid order_shipped new_message support_message listing_flagged system].freeze
 
   validates :kind, inclusion: { in: KINDS }
   validates :title, presence: true
@@ -35,6 +35,12 @@ class Notification < ApplicationRecord
     update!(read_at: Time.current)
     # Opening a message alert should also clear the conversation unread badge.
     sync_conversation_read_state!
+    sync_support_read_state!
+  end
+
+  def support_alert?
+    kind == "support_message" ||
+      (kind == "system" && (notifiable.is_a?(SupportThread) || url.to_s.start_with?("/support")))
   end
 
   private
@@ -54,6 +60,29 @@ class Notification < ApplicationRecord
     elsif url.present?
       id = url.to_s[%r{/conversations/(\d+)}, 1]
       Conversation.find_by(id: id) if id
+    end
+  end
+
+  def sync_support_read_state!
+    return unless kind == "support_message"
+
+    thread = support_thread_for_alert
+    return if thread.blank?
+
+    if thread.user_id == user_id
+      thread.mark_read_for_user!
+    elsif user.admin?
+      thread.mark_read_for_admins!
+    end
+  end
+
+  def support_thread_for_alert
+    if notifiable.is_a?(SupportMessage)
+      notifiable.support_thread
+    elsif url.to_s.start_with?("/support")
+      user.support_thread
+    elsif (id = url.to_s[%r{/admin/support_threads/(\d+)}, 1])
+      SupportThread.find_by(id: id)
     end
   end
 

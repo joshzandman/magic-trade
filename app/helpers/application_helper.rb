@@ -10,7 +10,7 @@ module ApplicationHelper
 
   def status_badge_class(status)
     case status.to_s
-    when "active", "paid" then "badge-success"
+    when "active", "paid", "done" then "badge-success"
     when "open", "draft", "pending" then "badge-warn"
     when "sold", "shipped" then "badge-gold"
     when "failed", "cancelled", "disputed", "removed", "refunded" then "badge-muted"
@@ -22,11 +22,50 @@ module ApplicationHelper
     "$#{number_with_precision(amount.to_f, precision: precision)}"
   end
 
+  def show_support_widget?
+    !content_for?(:hide_support_widget)
+  end
+
+  def open_support_threads_count
+    return 0 unless Current.user&.admin?
+
+    SupportThread.open.with_messages.count
+  end
+
+  def req
+    tag.span "*", class: "req", "aria-hidden": true
+  end
+
+  def money_field(form, method, **options)
+    extra_style = options.delete(:style)
+    tag.div(style: "position:relative") do
+      prefix = tag.span(
+        "$",
+        "aria-hidden": true,
+        style: "position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);pointer-events:none;z-index:1;color:var(--color-ink-500);font-size:0.875rem;"
+      )
+      field = form.number_field(
+        method,
+        **options,
+        class: "input",
+        style: [ "padding-left:1.75rem;", extra_style ].compact.join
+      )
+      prefix + field
+    end
+  end
+
   # Compact local time, e.g. "Aug 13, 4:14 pm"
   def pretty_time(time, format: :short)
     return "—" if time.blank?
 
     I18n.l(time, format: format).squeeze(" ").strip
+  end
+
+  # Date only, e.g. "Aug 13"
+  def pretty_date(time)
+    return "—" if time.blank?
+
+    I18n.l(time.to_date, format: :short).squeeze(" ").strip
   end
 
   # Renders filled/empty stars for a 1–5 rating (or average).

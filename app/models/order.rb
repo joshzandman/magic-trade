@@ -9,6 +9,7 @@ class Order < ApplicationRecord
   PAYPAL_RETURN_EXPIRES_IN = 2.hours
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
+  validates :shipping_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :status, inclusion: { in: STATUSES }
   validates :currency, presence: true
   validates :tracking_number, length: { maximum: 80 }, allow_blank: true
@@ -38,6 +39,22 @@ class Order < ApplicationRecord
 
   def amount_dollars
     amount_cents / 100.0
+  end
+
+  def shipping_dollars
+    shipping_cents.to_i / 100.0
+  end
+
+  def item_cents
+    amount_cents - shipping_cents.to_i
+  end
+
+  def item_dollars
+    item_cents / 100.0
+  end
+
+  def charged_shipping?
+    shipping_cents.to_i.positive?
   end
 
   def rateable_by?(user)

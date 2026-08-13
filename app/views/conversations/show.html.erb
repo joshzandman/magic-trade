@@ -61,9 +61,10 @@
       </div>
     <% end %>
     <div id="messages" class="flex flex-col gap-3 px-4 py-4">
-      <% @messages.each do |message| %>
-        <%= render "messages/message", message: message %>
-      <% end %>
+      <%= render "shared/chat_transcript",
+            messages: @messages,
+            prefix: "chat",
+            message_partial: "messages/message" %>
     </div>
   </div>
 

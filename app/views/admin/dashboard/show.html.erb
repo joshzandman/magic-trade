@@ -54,6 +54,45 @@
   </div>
 </div>
 
+<%# Open support chats %>
+<section class="mb-10">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="section-title">Customer service</h2>
+    <%= link_to admin_support_threads_path, class: "text-xs font-semibold text-gold-800 underline decoration-gold-300 underline-offset-2 hover:text-ink-900" do %>
+      <%= pluralize(@open_support_count, "open chat") %>
+    <% end %>
+  </div>
+  <% if @open_support_threads.any? %>
+    <div class="table-shell overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Latest</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @open_support_threads.each do |thread| %>
+            <tr>
+              <td>
+                <%= link_to thread.user.display_name, admin_support_thread_path(thread), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+                <p class="mt-0.5 text-xs text-ink-500"><%= thread.user.email_address %></p>
+              </td>
+              <td class="max-w-[22rem] truncate text-sm text-ink-700"><%= thread.preview.presence || "—" %></td>
+              <td class="whitespace-nowrap text-sm text-ink-600"><%= pretty_time(thread.last_message_at) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="card border-dashed p-6 text-sm text-ink-500">
+      No open support chats.
+    </div>
+  <% end %>
+</section>
+
 <%# Pending approval queue %>
 <section class="mb-10">
   <div class="mb-4 flex items-center justify-between gap-3">

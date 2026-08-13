@@ -30,7 +30,17 @@
         <td><%= link_to @order.listing.title, @order.listing, class: "font-medium underline decoration-ink-200 underline-offset-2" %></td>
       </tr>
       <tr>
-        <th class="!text-ink-500">Amount</th>
+        <th class="!text-ink-500">Price</th>
+        <td>$<%= number_with_precision(@order.item_dollars, precision: 2) %> <%= @order.currency %></td>
+      </tr>
+      <% if @order.charged_shipping? %>
+        <tr>
+          <th class="!text-ink-500">Shipping</th>
+          <td>$<%= number_with_precision(@order.shipping_dollars, precision: 2) %> <%= @order.currency %></td>
+        </tr>
+      <% end %>
+      <tr>
+        <th class="!text-ink-500">Total</th>
         <td class="font-semibold">$<%= number_with_precision(@order.amount_dollars, precision: 2) %> <%= @order.currency %></td>
       </tr>
       <tr>

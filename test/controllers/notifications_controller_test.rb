@@ -41,6 +41,35 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, seller.notifications.unread.where(kind: "new_message").count
   end
 
+  test "mark_read on a support reply removes the alert" do
+    buyer = users(:buyer)
+    thread = SupportThread.find_or_create_for!(buyer)
+    SupportMessage.create!(support_thread: thread, user: buyer, body: "Need help")
+    SupportMessage.create!(support_thread: thread, user: users(:admin), body: "On it")
+    note = buyer.notifications.unread.where(kind: "support_message").sole
+
+    sign_in_as buyer
+    post mark_read_notification_url(note)
+
+    assert_redirected_to support_url
+    assert_not Notification.exists?(note.id)
+    assert_equal 0, buyer.notifications.where(kind: "support_message").count
+  end
+
+  test "clicking a closed-chat support alert removes it without leaving a read record" do
+    buyer = users(:buyer)
+    thread = SupportThread.find_or_create_for!(buyer)
+    SupportMessage.create!(support_thread: thread, user: buyer, body: "Need help")
+    thread.resolve!(users(:admin))
+    note = buyer.notifications.where(kind: "system", notifiable: thread).sole
+
+    sign_in_as buyer
+    post mark_read_notification_url(note)
+
+    assert_redirected_to support_url
+    assert_not Notification.exists?(note.id)
+  end
+
   test "mark_read only allows own notifications" do
     sign_in_as users(:buyer)
     note = notifications(:admin_unread)

@@ -119,6 +119,26 @@ class Conversation < ApplicationRecord
     update_column(col, Time.current)
     # Viewing the thread clears matching in-app message alerts for this user.
     clear_message_alerts_for!(user)
+    broadcast_receipt_for_messages_from(other_party(user))
+  end
+
+  def latest_message_id_from(user_id)
+    messages.where(user_id: user_id).order(created_at: :desc, id: :desc).limit(1).pick(:id)
+  end
+
+  def broadcast_receipt_for_messages_from(sender)
+    return if sender.blank?
+
+    message = messages.where(user_id: sender.id).order(created_at: :desc, id: :desc).first
+    return if message.blank?
+
+    message.association(:conversation).target = self
+    broadcast_replace_to(
+      self,
+      target: ActionView::RecordIdentifier.dom_id(message, :receipt),
+      partial: "shared/chat_receipt",
+      locals: { message: message }
+    )
   end
 
   # Mark unread new_message notifications for this conversation as read.

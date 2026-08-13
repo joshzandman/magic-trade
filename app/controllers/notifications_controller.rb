@@ -20,13 +20,15 @@ class NotificationsController < ApplicationController
 
   def mark_read
     notification = Current.user.notifications.find(params[:id])
-    notification.mark_read!
+    url = notification.url.presence || notifications_path
 
-    if notification.url.present?
-      redirect_to notification.url
+    if notification.support_alert?
+      notification.destroy!
     else
-      redirect_to notifications_path
+      notification.mark_read!
     end
+
+    redirect_to url
   end
 
   def destroy

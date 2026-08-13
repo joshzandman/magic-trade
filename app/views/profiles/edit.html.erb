@@ -20,11 +20,11 @@
 
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
-      <%= form.label :first_name, "First name", class: "label" %>
+      <%= form.label :first_name, class: "label" do %>First name <%= req %><% end %>
       <%= form.text_field :first_name, required: true, autocomplete: "given-name", class: "input" %>
     </div>
     <div>
-      <%= form.label :last_name, "Last name", class: "label" %>
+      <%= form.label :last_name, class: "label" do %>Last name <%= req %><% end %>
       <%= form.text_field :last_name, required: true, autocomplete: "family-name", class: "input" %>
     </div>
   </div>

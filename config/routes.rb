@@ -40,6 +40,11 @@ Rails.application.routes.draw do
     resources :messages, only: :create
   end
 
+  resource :support, only: :show, controller: "support_threads" do
+    post :read
+  end
+  resources :support_messages, only: :create
+
   get "purchases", to: "orders#index", as: :purchases
   get "sold", to: "orders#sold", as: :sold
 
@@ -66,6 +71,12 @@ Rails.application.routes.draw do
         post :approve
         post :reject
       end
+    end
+    resources :support_threads, only: %i[index show] do
+      member do
+        post :resolve
+      end
+      resources :messages, only: :create, controller: "support_messages"
     end
   end
 

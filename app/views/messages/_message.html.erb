@@ -10,8 +10,6 @@
     <div class="rounded-2xl rounded-bl-md border border-ink-200 bg-white px-3.5 py-2.5 text-ink-900 shadow-sm" data-chat-bubble>
       <p class="whitespace-pre-wrap text-sm leading-relaxed"><%= message.body %></p>
     </div>
-    <p class="mt-1 px-1 text-left text-[10px] text-ink-400" data-chat-bubble-time>
-      <%= pretty_time(message.created_at) %>
-    </p>
+    <%= render "shared/chat_receipt", message: message %>
   </div>
 <% end %>

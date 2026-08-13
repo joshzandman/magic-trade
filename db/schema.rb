@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_13_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_180000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -86,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_040000) do
     t.json "photos_order", default: [], null: false
     t.integer "price_cents"
     t.string "product_url"
+    t.integer "shipping_cents", default: 0, null: false
     t.string "status", default: "draft", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
@@ -136,6 +137,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_040000) do
     t.string "paypal_order_id"
     t.integer "seller_id", null: false
     t.datetime "shipped_at"
+    t.integer "shipping_cents", default: 0, null: false
     t.text "shipping_notes"
     t.string "status", default: "open", null: false
     t.datetime "tos_accepted_at"
@@ -313,6 +315,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_040000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "support_messages", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.integer "support_thread_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["support_thread_id", "created_at"], name: "index_support_messages_on_support_thread_id_and_created_at"
+    t.index ["support_thread_id"], name: "index_support_messages_on_support_thread_id"
+    t.index ["user_id"], name: "index_support_messages_on_user_id"
+  end
+
+  create_table "support_threads", force: :cascade do |t|
+    t.datetime "admin_last_read_at"
+    t.datetime "created_at", null: false
+    t.datetime "last_message_at"
+    t.datetime "resolved_at"
+    t.integer "resolved_by_id"
+    t.string "status", default: "open", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.datetime "user_last_read_at"
+    t.index ["last_message_at"], name: "index_support_threads_on_last_message_at"
+    t.index ["resolved_by_id"], name: "index_support_threads_on_resolved_by_id"
+    t.index ["status"], name: "index_support_threads_on_status"
+    t.index ["user_id"], name: "index_support_threads_on_user_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "completed_sales_count", default: 0, null: false
     t.datetime "created_at", null: false
@@ -366,6 +395,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_040000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "support_messages", "support_threads"
+  add_foreign_key "support_messages", "users"
+  add_foreign_key "support_threads", "users"
+  add_foreign_key "support_threads", "users", column: "resolved_by_id"
   add_foreign_key "wishlist_items", "listings"
   add_foreign_key "wishlist_items", "users"
 end

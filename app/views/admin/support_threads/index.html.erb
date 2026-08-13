@@ -1,0 +1,68 @@
+<% content_for :title, "Support — Admin — MagicShire" %>
+<% content_for :hide_support_widget, true %>
+
+<div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
+    <h1 class="page-title mt-1">Customer service</h1>
+    <p class="mt-2 text-sm text-ink-500">Chats from members. Mark a thread closed when you’re finished.</p>
+  </div>
+  <%= link_to "Dashboard", admin_root_path, class: "btn-secondary" %>
+</div>
+
+<div class="mb-6 flex flex-wrap items-center gap-2">
+  <%= link_to admin_support_threads_path,
+        class: @filter == "open" ? "btn-primary !py-1.5 !px-3.5" : "btn-secondary !py-1.5 !px-3.5" do %>
+    Open
+    <span class="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-[10px] font-bold"><%= @open_count %></span>
+  <% end %>
+  <%= link_to admin_support_threads_path(filter: "done"),
+        class: @filter == "done" ? "btn-primary !py-1.5 !px-3.5" : "btn-secondary !py-1.5 !px-3.5" do %>
+    Closed
+    <span class="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink-100 px-1.5 text-[10px] font-bold text-ink-700"><%= @done_count %></span>
+  <% end %>
+</div>
+
+<% if @support_threads.any? %>
+  <div class="table-shell overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Latest</th>
+          <th>Status</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @support_threads.each do |thread| %>
+          <% unread = thread.unread_for_admins? %>
+          <tr class="<%= unread ? "bg-gold-50/50" : "" %>">
+            <td>
+              <%= link_to admin_support_thread_path(thread), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" do %>
+                <%= thread.user.display_name %>
+              <% end %>
+              <p class="mt-0.5 text-xs text-ink-500"><%= thread.user.email_address %></p>
+            </td>
+            <td class="max-w-[22rem]">
+              <p class="truncate text-sm text-ink-700"><%= thread.preview.presence || "—" %></p>
+              <% if unread %>
+                <p class="mt-0.5 text-[11px] font-semibold text-gold-800">Unread</p>
+              <% end %>
+            </td>
+            <td><span class="<%= status_badge_class(thread.status) %>"><%= thread.status_label %></span></td>
+            <td class="whitespace-nowrap text-sm text-ink-600"><%= pretty_time(thread.last_message_at || thread.updated_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="card border-dashed p-8 text-center text-sm text-ink-500">
+    <% if @filter == "done" %>
+      No closed chats yet.
+    <% else %>
+      No open support chats.
+    <% end %>
+  </div>
+<% end %>

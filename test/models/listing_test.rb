@@ -1,6 +1,13 @@
 require "test_helper"
 
 class ListingTest < ActiveSupport::TestCase
+  test "condition dropdown includes short hints" do
+    labels = Listing.condition_options.map(&:first)
+    assert_includes labels, "Like new — barely used"
+    assert_includes labels, "Good — used, still solid"
+    assert_includes labels, "Poor — obvious wear"
+  end
+
   test "conditions only allow like_new good poor" do
     listing = listings(:active_wand)
     listing.condition = "fair"
@@ -40,6 +47,21 @@ class ListingTest < ActiveSupport::TestCase
     listing = listings(:active_wand)
     listing.price_dollars = "42.50"
     assert_equal 4250, listing.price_cents
+  end
+
+  test "optional shipping fee is added to listing total" do
+    listing = listings(:active_wand)
+    assert_equal 0, listing.shipping_cents
+    assert_equal listing.price_cents, listing.total_cents
+
+    listing.shipping_dollars = "8.50"
+    assert_equal 850, listing.shipping_cents
+    assert_equal listing.price_cents + 850, listing.total_cents
+    assert listing.charged_shipping?
+
+    listing.shipping_dollars = ""
+    assert_equal 0, listing.shipping_cents
+    assert_not listing.charged_shipping?
   end
 
   test "relistable after the only paid order is refunded" do

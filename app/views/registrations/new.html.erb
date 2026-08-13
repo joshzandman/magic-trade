@@ -23,17 +23,17 @@
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <%= form.label :first_name, "First name", class: "label" %>
+          <%= form.label :first_name, class: "label" do %>First name <%= req %><% end %>
           <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", class: "input", placeholder: "First" %>
         </div>
         <div>
-          <%= form.label :last_name, "Last name", class: "label" %>
+          <%= form.label :last_name, class: "label" do %>Last name <%= req %><% end %>
           <%= form.text_field :last_name, required: true, autocomplete: "family-name", class: "input", placeholder: "Last" %>
         </div>
       </div>
 
       <div>
-        <%= form.label :email_address, "Email", class: "label" %>
+        <%= form.label :email_address, class: "label" do %>Email <%= req %><% end %>
         <%= form.email_field :email_address, required: true, autocomplete: "username", class: "input", placeholder: "you@example.com" %>
       </div>
 
@@ -44,12 +44,12 @@
       </div>
 
       <div>
-        <%= form.label :password, class: "label" %>
+        <%= form.label :password, class: "label" do %>Password <%= req %><% end %>
         <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, class: "input" %>
       </div>
 
       <div>
-        <%= form.label :password_confirmation, "Confirm password", class: "label" %>
+        <%= form.label :password_confirmation, class: "label" do %>Confirm password <%= req %><% end %>
         <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "input" %>
       </div>
 

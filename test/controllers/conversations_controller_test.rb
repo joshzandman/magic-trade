@@ -135,6 +135,33 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_match "is the wand still available", response.body.downcase
   end
 
+  test "buyer sees sent on their last message until the seller reads" do
+    conversation = conversations(:wand_chat)
+    Message.create!(conversation: conversation, user: users(:buyer), body: "Can you ship?")
+
+    sign_in_as users(:buyer)
+    get conversation_url(conversation)
+    assert_response :success
+    assert_match ">sent<", response.body
+    assert_no_match ">read<", response.body
+
+    conversation.mark_read_for!(users(:seller))
+    get conversation_url(conversation)
+    assert_response :success
+    assert_match ">read<", response.body
+  end
+
+  test "only the last outgoing message shows a receipt" do
+    conversation = conversations(:wand_chat)
+    Message.create!(conversation: conversation, user: users(:buyer), body: "First question")
+    Message.create!(conversation: conversation, user: users(:buyer), body: "Second question")
+
+    sign_in_as users(:buyer)
+    get conversation_url(conversation)
+    assert_response :success
+    assert_equal 1, response.body.scan(">sent<").size
+  end
+
   test "show forbidden for outsider" do
     sign_in_as users(:admin)
     get conversation_url(conversations(:wand_chat))

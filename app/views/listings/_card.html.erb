@@ -22,8 +22,13 @@
   <div class="p-4">
     <div class="mb-2 flex items-center justify-between gap-2">
       <span class="<%= condition_badge_class(listing.condition) %>"><%= listing.condition_label %></span>
-      <span class="text-lg font-semibold tracking-tight text-ink-900">
-        $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+      <span class="text-right">
+        <span class="block text-lg font-semibold tracking-tight text-ink-900">
+          $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+        </span>
+        <% if listing.charged_shipping? %>
+          <span class="block text-xs font-medium text-ink-500">+ $<%= number_with_precision(listing.shipping_dollars, precision: 2) %> ship</span>
+        <% end %>
       </span>
     </div>
     <h3 class="line-clamp-2 font-medium leading-snug text-ink-900 <%= sold ? "" : "group-hover:text-ink-700" %>">

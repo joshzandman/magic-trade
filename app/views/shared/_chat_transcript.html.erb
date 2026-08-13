@@ -1,0 +1,12 @@
+<% messages = local_assigns.fetch(:messages)
+   prefix = local_assigns.fetch(:prefix)
+   message_partial = local_assigns.fetch(:message_partial)
+   last_day = nil %>
+<% messages.each do |msg| %>
+  <% day = msg.created_at.in_time_zone.to_date %>
+  <% if last_day != day %>
+    <%= render "shared/chat_day_divider", time: msg.created_at, prefix: prefix %>
+    <% last_day = day %>
+  <% end %>
+  <%= render message_partial, message: msg %>
+<% end %>

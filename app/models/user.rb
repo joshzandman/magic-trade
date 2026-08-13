@@ -13,6 +13,8 @@ class User < ApplicationRecord
   has_many :conversations_as_buyer, class_name: "Conversation", foreign_key: :buyer_id, inverse_of: :buyer, dependent: :destroy
   has_many :conversations_as_seller, class_name: "Conversation", foreign_key: :seller_id, inverse_of: :seller, dependent: :destroy
   has_many :messages, dependent: :destroy
+  has_one :support_thread, dependent: :destroy
+  has_many :support_messages, dependent: :destroy
 
   has_many :active_follows, class_name: "Follow", foreign_key: :follower_id, dependent: :destroy, inverse_of: :follower
   has_many :passive_follows, class_name: "Follow", foreign_key: :followed_id, dependent: :destroy, inverse_of: :followed

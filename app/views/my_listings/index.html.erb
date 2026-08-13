@@ -24,7 +24,8 @@
         <% @listings.each do |listing| %>
           <tr>
             <td class="font-medium text-ink-900">
-              <%= listing.title.presence || "Untitled draft" %>
+              <%= link_to listing.title.presence || "Untitled draft", listing_path(listing),
+                    class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
             </td>
             <td>
               <span class="<%= status_badge_class(listing.status) %>"><%= listing.status.humanize %></span>
@@ -40,14 +41,11 @@
               <%= pretty_time(listing.updated_at) %>
             </td>
             <td class="!text-right">
-              <div class="flex flex-wrap items-center justify-end gap-2">
-                <% if listing.removable? || listing.draft? || listing.pending? || listing.active? %>
-                  <% unless listing.sold? || listing.removed? %>
-                    <%= link_to "Edit", edit_listing_path(listing), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
-                  <% end %>
+              <% if listing.removable? || listing.draft? || listing.pending? || listing.active? %>
+                <% unless listing.sold? || listing.removed? %>
+                  <%= link_to "Edit", edit_listing_path(listing), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
                 <% end %>
-                <%= link_to "View", listing_path(listing), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
-              </div>
+              <% end %>
             </td>
           </tr>
         <% end %>

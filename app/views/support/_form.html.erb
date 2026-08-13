@@ -1,0 +1,28 @@
+<% url = local_assigns.fetch(:url, support_messages_path)
+   autofocus = local_assigns.fetch(:autofocus, false) %>
+<%= form_with model: message,
+              url: url,
+              id: "new_support_message",
+              class: "flex items-end gap-2",
+              data: { controller: "chat-form", action: "turbo:submit-end->chat-form#reset" } do |f| %>
+  <div class="min-w-0 flex-1">
+    <%= f.label :body, "Message", class: "sr-only" %>
+    <%= f.text_area :body,
+          rows: 2,
+          required: true,
+          maxlength: 5000,
+          placeholder: "Write a message…",
+          autofocus: autofocus,
+          class: "input min-h-[2.75rem] resize-none",
+          data: {
+            chat_form_target: "input",
+            support_widget_target: "input",
+            action: "keydown->chat-form#keydown"
+          } %>
+    <% if message.errors[:body].any? %>
+      <p class="mt-1 text-xs text-red-600"><%= message.errors[:body].to_sentence %></p>
+    <% end %>
+  </div>
+  <%= f.submit thread&.support_messages&.exists? ? "Reply" : "Send",
+        class: "btn-primary shrink-0 !px-4 !py-2.5 cursor-pointer" %>
+<% end %>

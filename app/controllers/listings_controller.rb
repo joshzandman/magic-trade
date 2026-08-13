@@ -25,7 +25,7 @@ class ListingsController < ApplicationController
     Listing.purge_empty_drafts_for!(Current.user)
 
     @listing = Current.user.listings.new(
-      condition: "good",
+      condition: nil,
       currency: "USD",
       status: "draft"
     )
@@ -101,7 +101,7 @@ class ListingsController < ApplicationController
   end
 
   def listing_attributes
-    params.require(:listing).permit(:title, :description, :condition, :price_dollars)
+    params.require(:listing).permit(:title, :description, :condition, :price_dollars, :shipping_dollars)
   end
 
   def assign_status!(listing)

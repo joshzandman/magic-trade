@@ -1,0 +1,8 @@
+<% thread = local_assigns[:thread] %>
+<span id="support_thread_status">
+  <% if thread&.done? %>
+    <span class="<%= status_badge_class("done") %>">Closed</span>
+  <% elsif thread&.open? %>
+    <span class="<%= status_badge_class("open") %>">Open</span>
+  <% end %>
+</span>

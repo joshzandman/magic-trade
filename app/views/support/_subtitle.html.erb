@@ -1,0 +1,4 @@
+<% thread = local_assigns[:thread] %>
+<p id="support_subtitle" class="mt-0.5 truncate text-xs text-ink-500">
+  <%= thread&.member_subtitle.presence || "Send us a message" %>
+</p>

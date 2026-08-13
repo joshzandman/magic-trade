@@ -1,0 +1,5 @@
+<% if message.latest_from_sender? %>
+  <p id="<%= dom_id(message, :receipt) %>" class="mt-1 px-1 text-left text-[10px] text-ink-400" data-chat-bubble-time data-chat-receipt><%= message.receipt_label %></p>
+<% else %>
+  <span id="<%= dom_id(message, :receipt) %>" data-chat-receipt></span>
+<% end %>

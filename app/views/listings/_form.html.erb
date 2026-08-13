@@ -36,7 +36,7 @@
   <% end %>
 
   <div>
-    <%= form.label :title, class: "label" %>
+    <%= form.label :title, class: "label" do %>Title <%= req %><% end %>
     <%= form.text_field :title, required: true, class: "input" %>
   </div>
 
@@ -45,26 +45,37 @@
     <%= form.text_area :description, rows: 5, class: "input" %>
   </div>
 
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class="grid gap-5 sm:grid-cols-3">
     <div>
-      <%= form.label :condition, class: "label" %>
-      <%= form.select :condition, Listing::CONDITIONS.map { |k, v| [v, k] }, {}, class: "input" %>
+      <%= form.label :condition, class: "label" do %>Condition <%= req %><% end %>
+      <%= form.select :condition, Listing.condition_options,
+            { include_blank: "Select condition" },
+            class: "input", required: true %>
     </div>
     <div>
-      <%= form.label :price_dollars, "Price (USD)", class: "label" %>
-      <%= form.number_field :price_dollars,
+      <%= form.label :price_dollars, class: "label" do %>Price <%= req %><% end %>
+      <%= money_field form, :price_dollars,
             step: "0.01",
             min: Listing::MIN_PRICE_CENTS / 100.0,
             max: Listing::MAX_PRICE_CENTS / 100.0,
             required: true,
             value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
-            placeholder: "",
-            class: "input" %>
+            placeholder: "0.00" %>
+    </div>
+    <div>
+      <%= form.label :shipping_dollars, "Shipping", class: "label" %>
+      <%= money_field form, :shipping_dollars,
+            step: "0.01",
+            min: 0,
+            max: Listing::MAX_SHIPPING_CENTS / 100.0,
+            value: listing.charged_shipping? ? format("%.2f", listing.shipping_dollars) : nil,
+            placeholder: "0.00" %>
+      <p class="field-hint">Optional flat fee added at checkout. Leave blank for pickup or to arrange later.</p>
     </div>
   </div>
 
   <div class="space-y-3">
-    <p class="label">Photos <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %>; required to publish)</span></p>
+    <p class="label">Photos <%= req %> <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %> to publish)</span></p>
 
     <% if listing.persisted? %>
       <%= render "listings/photos_panel", listing: listing %>
@@ -115,6 +126,7 @@
             required: !listing.persisted?,
             disabled: listing.persisted? %>
       <span>
+        <span class="font-medium text-gold-700" aria-hidden="true">*</span>
         I own this item, am selling it as-is, and accept the
         <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
         Peer PayPal payments are between me and the buyer; the platform is not liable.

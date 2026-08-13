@@ -39,11 +39,11 @@
             <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-3" do |form| %>
               <div class="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <%= form.label :first_name, "First name", class: "label" %>
+                  <%= form.label :first_name, class: "label" do %>First name <%= req %><% end %>
                   <%= form.text_field :first_name, required: true, autocomplete: "given-name", class: "input", data: { inline_edit_target: "focus" } %>
                 </div>
                 <div>
-                  <%= form.label :last_name, "Last name", class: "label" %>
+                  <%= form.label :last_name, class: "label" do %>Last name <%= req %><% end %>
                   <%= form.text_field :last_name, required: true, autocomplete: "family-name", class: "input" %>
                 </div>
               </div>
@@ -71,7 +71,7 @@
           <div data-inline-edit-target="form" class="<%= "hidden" unless @user.errors[:email_address].any? %>">
             <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-3" do |form| %>
               <div>
-                <%= form.label :email_address, "Account email", class: "label" %>
+                <%= form.label :email_address, class: "label" do %>Account email <%= req %><% end %>
                 <%= form.email_field :email_address, required: true, autocomplete: "email", class: "input", data: { inline_edit_target: "focus" } %>
               </div>
               <div class="flex flex-wrap gap-2">

@@ -1,0 +1,10 @@
+<% thread = local_assigns[:thread] %>
+<div id="support_closed_notice">
+  <% if thread&.done? %>
+    <div class="mx-1 rounded-xl border border-ink-200 bg-ink-50 px-3 py-3 text-center"
+         data-chat-scroll-target="message">
+      <p class="text-sm font-semibold text-ink-800">This chat is closed</p>
+      <p class="mt-0.5 text-sm text-ink-500">Reply to open it back up</p>
+    </div>
+  <% end %>
+</div>

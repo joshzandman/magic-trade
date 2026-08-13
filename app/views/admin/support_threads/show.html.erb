@@ -1,0 +1,44 @@
+<% content_for :title, "Support · #{@thread.user.display_name} — Admin" %>
+<% content_for :hide_support_widget, true %>
+
+<%= turbo_stream_from @thread %>
+
+<nav class="mb-4 flex flex-wrap items-center gap-2" aria-label="Support navigation">
+  <%= link_to admin_support_threads_path,
+        class: "group inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3.5 py-2 text-sm font-semibold text-ink-700 shadow-sm transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 shrink-0 text-ink-500 transition group-hover:text-ink-800" aria-hidden="true">
+      <path fill-rule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clip-rule="evenodd" />
+    </svg>
+    <span>All support chats</span>
+  <% end %>
+</nav>
+
+<div class="card mx-auto flex max-w-3xl flex-col overflow-hidden" style="min-height: min(70vh, 720px);">
+  <div class="flex items-center gap-3 border-b border-ink-100 bg-white px-4 py-3">
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-sm font-semibold text-ink-900">
+        <%= link_to @thread.user.display_name, user_path(@thread.user), class: "hover:underline" %>
+      </p>
+      <p class="truncate text-xs text-ink-500"><%= @thread.user.email_address %></p>
+    </div>
+    <%= render "admin/support_threads/header_actions", thread: @thread %>
+  </div>
+
+  <div class="flex flex-1 flex-col overflow-y-auto bg-cream-50/40"
+       data-controller="chat-scroll"
+       data-chat-scroll-target="container">
+    <% if @messages.empty? %>
+      <div id="support_messages_empty" class="px-4 pt-10 text-center">
+        <p class="text-sm font-medium text-ink-700">No messages yet</p>
+      </div>
+    <% end %>
+    <div id="support_messages" class="flex flex-col gap-3 px-4 py-4">
+      <%= render "shared/chat_transcript",
+            messages: @messages,
+            prefix: "support",
+            message_partial: "support/message" %>
+    </div>
+  </div>
+
+  <%= render "admin/support_threads/compose_footer", thread: @thread, message: @message %>
+</div>

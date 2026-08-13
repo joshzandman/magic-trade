@@ -25,6 +25,9 @@
   <body class="min-h-screen flex flex-col font-sans">
     <% if authenticated? %>
       <%= turbo_stream_from Current.user, :notifications %>
+      <% unless Current.user.admin? %>
+        <%= turbo_stream_from Current.user, :support %>
+      <% end %>
     <% end %>
 
     <header class="sticky top-0 z-40 border-b border-ink-200/70 bg-cream-50/85 backdrop-blur-md">
@@ -44,6 +47,13 @@
               <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
               <% if Current.user.admin? %>
                 <%= link_to "Admin", admin_root_path, class: "nav-link" %>
+                <% support_open = open_support_threads_count %>
+                <%= link_to admin_support_threads_path, class: "nav-link inline-flex items-center gap-1.5" do %>
+                  Support
+                  <% if support_open.positive? %>
+                    <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= support_open %></span>
+                  <% end %>
+                <% end %>
               <% end %>
             <% else %>
               <%= link_to "How it works", how_it_works_path, class: "nav-link" %>
@@ -113,6 +123,12 @@
                     <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
                   <% end %>
                 <% end %>
+                <%= link_to (Current.user.admin? ? admin_support_threads_path : support_path),
+                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      role: "menuitem",
+                      data: { action: "dropdown#hide" } do %>
+                  Support
+                <% end %>
                 <div class="my-1 border-t border-ink-100" role="separator"></div>
                 <%= button_to "Sign out", session_path, method: :delete,
                       form: { class: "w-full", data: { action: "dropdown#hide" } },
@@ -138,6 +154,7 @@
           <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
           <% if Current.user.admin? %>
             <%= link_to "Admin", admin_root_path, class: "nav-link whitespace-nowrap" %>
+            <%= link_to "Support", admin_support_threads_path, class: "nav-link whitespace-nowrap" %>
           <% end %>
         <% else %>
           <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
@@ -166,7 +183,7 @@
 
     <%# Live toast stream for new notifications while browsing %>
     <% if authenticated? %>
-      <div id="notification_toasts" class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
+      <div id="notification_toasts" class="pointer-events-none fixed <%= show_support_widget? ? "bottom-24" : "bottom-4" %> right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
     <% end %>
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
@@ -184,6 +201,7 @@
         </div>
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-600">
           <%= link_to "How it works", how_it_works_path, class: "hover:text-ink-900" %>
+          <%= link_to "Support", support_path, class: "hover:text-ink-900" %>
           <%= link_to "Terms", terms_path, class: "hover:text-ink-900" %>
           <%= link_to "Privacy", privacy_path, class: "hover:text-ink-900" %>
         </div>
@@ -194,5 +212,9 @@
         </p>
       </div>
     </footer>
+
+    <% if show_support_widget? %>
+      <%= render "support/widget" %>
+    <% end %>
   </body>
 </html>

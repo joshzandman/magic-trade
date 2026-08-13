@@ -1,0 +1,36 @@
+<% thread = local_assigns[:thread]
+   messages = local_assigns[:messages] || []
+   message = local_assigns[:message] || SupportMessage.new %>
+<div id="support_page_body" class="flex min-h-0 flex-1 flex-col">
+  <% if thread&.persisted? %>
+    <%= turbo_stream_from thread %>
+  <% end %>
+
+  <div class="flex flex-1 flex-col overflow-y-auto bg-cream-50/40"
+       data-controller="chat-scroll"
+       data-chat-scroll-target="container">
+    <% if messages.blank? %>
+      <div id="support_messages_empty" class="px-4 pt-10 text-center">
+        <p class="text-sm font-medium text-ink-700">How can we help?</p>
+        <p class="mt-1 text-xs text-ink-500">Ask about an order, listing, or your account. An admin will reply here.</p>
+      </div>
+    <% end %>
+    <div id="support_messages" class="flex flex-col gap-3 px-4 py-4">
+      <%= render "shared/chat_transcript",
+            messages: messages,
+            prefix: "support",
+            message_partial: "support/message" %>
+    </div>
+    <div class="px-4 pb-4">
+      <%= render "support/closed_notice", thread: thread %>
+    </div>
+  </div>
+
+  <div class="border-t border-ink-100 bg-white p-3 sm:p-4">
+    <%= render "support/form",
+          thread: thread,
+          message: message,
+          url: support_messages_path,
+          autofocus: true %>
+  </div>
+</div>

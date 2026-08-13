@@ -1,0 +1,22 @@
+<% display_name = if message.from_staff? && !Current.user&.admin?
+     "MagicShire support"
+   else
+     message.user.display_name
+   end %>
+<%= tag.div id: dom_id(message),
+            class: "flex justify-start",
+            data: {
+              controller: "chat-bubble",
+              chat_bubble_sender_id_value: message.user_id,
+              chat_scroll_target: "message"
+            } do %>
+  <div class="max-w-[85%] sm:max-w-[75%]">
+    <p class="mb-1 px-1 text-[11px] font-medium text-ink-500" data-chat-bubble-name><%= display_name %></p>
+    <div class="rounded-2xl rounded-bl-md border border-ink-200 bg-white px-3.5 py-2.5 text-ink-900 shadow-sm" data-chat-bubble>
+      <p class="whitespace-pre-wrap text-sm leading-relaxed"><%= message.body %></p>
+    </div>
+    <% unless message.from_staff? %>
+      <%= render "shared/chat_receipt", message: message %>
+    <% end %>
+  </div>
+<% end %>

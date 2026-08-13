@@ -9,7 +9,7 @@
   <div class="card p-6 sm:p-8">
     <%= form_with url: passwords_path, class: "space-y-5" do |form| %>
       <div>
-        <%= form.label :email_address, "Email", class: "label" %>
+        <%= form.label :email_address, class: "label" do %>Email <%= req %><% end %>
         <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "you@example.com", value: params[:email_address], class: "input" %>
       </div>
       <%= form.submit "Email reset link", class: "btn-primary w-full" %>

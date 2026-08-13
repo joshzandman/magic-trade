@@ -47,10 +47,7 @@ module Paypal
             invoice_id: order.id.to_s,
             custom_id: order.id.to_s,
             description: order.listing.title.to_s.truncate(120),
-            amount: {
-              currency_code: order.currency,
-              value: format("%.2f", order.amount_dollars)
-            },
+            amount: paypal_amount,
             payee: {
               email_address: seller_email
             }
@@ -73,6 +70,20 @@ module Paypal
         paypal_order_id: data.fetch("id"),
         approve_url: approve&.fetch("href")
       )
+    end
+
+    def paypal_amount
+      amount = {
+        currency_code: order.currency,
+        value: format("%.2f", order.amount_dollars)
+      }
+      return amount unless order.charged_shipping?
+
+      amount[:breakdown] = {
+        item_total: { currency_code: order.currency, value: format("%.2f", order.item_dollars) },
+        shipping: { currency_code: order.currency, value: format("%.2f", order.shipping_dollars) }
+      }
+      amount
     end
 
     def url_helpers

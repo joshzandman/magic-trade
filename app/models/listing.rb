@@ -15,10 +15,17 @@ class Listing < ApplicationRecord
     "poor" => "Poor"
   }.freeze
 
+  CONDITION_HINTS = {
+    "like_new" => "barely used",
+    "good" => "used, still solid",
+    "poor" => "obvious wear"
+  }.freeze
+
   STATUSES = %w[draft pending active sold removed].freeze
 
   MIN_PRICE_CENTS = 100
   MAX_PRICE_CENTS = 500_000
+  MAX_SHIPPING_CENTS = 50_000
   MAX_PHOTOS = 3
 
   # Draft shells may start with a blank title/price so photos can upload first.
@@ -34,6 +41,11 @@ class Listing < ApplicationRecord
     less_than_or_equal_to: MAX_PRICE_CENTS
   }, allow_nil: true
   validates :price_cents, presence: true, unless: :draft?
+  validates :shipping_cents, numericality: {
+    only_integer: true,
+    greater_than_or_equal_to: 0,
+    less_than_or_equal_to: MAX_SHIPPING_CENTS
+  }
   validates :currency, presence: true
 
   SORTS = {
@@ -109,8 +121,39 @@ class Listing < ApplicationRecord
     self.price_cents = nil
   end
 
+  def shipping_dollars
+    shipping_cents.to_i / 100.0
+  end
+
+  def shipping_dollars=(value)
+    if value.blank?
+      self.shipping_cents = 0
+      return
+    end
+
+    self.shipping_cents = (BigDecimal(value.to_s) * 100).round
+  rescue ArgumentError, TypeError
+    self.shipping_cents = 0
+  end
+
+  def charged_shipping?
+    shipping_cents.to_i.positive?
+  end
+
+  def total_cents
+    price_cents.to_i + shipping_cents.to_i
+  end
+
+  def total_dollars
+    total_cents / 100.0
+  end
+
   def condition_label
     CONDITIONS[condition] || condition.to_s.humanize
+  end
+
+  def self.condition_options
+    CONDITIONS.map { |key, label| [ "#{label} — #{CONDITION_HINTS[key]}", key ] }
   end
 
   def draft?

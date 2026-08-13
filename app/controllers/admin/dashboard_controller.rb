@@ -16,6 +16,8 @@ module Admin
       }
 
       @pending_listings = Listing.pending.includes(:user).order(updated_at: :desc)
+      @open_support_threads = SupportThread.open.with_messages.includes(:user, :support_messages).recent_first.limit(8)
+      @open_support_count = SupportThread.open.with_messages.count
       @orders = Order.includes(:listing, :buyer, :seller).newest.limit(12)
       @listings = Listing.includes(:user).order(created_at: :desc).limit(10)
       @users = User.order(created_at: :desc).limit(10)

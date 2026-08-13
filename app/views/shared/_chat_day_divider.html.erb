@@ -1,0 +1,8 @@
+<% time = local_assigns.fetch(:time)
+   prefix = local_assigns.fetch(:prefix, "chat")
+   day_id = "#{prefix}_day_#{time.in_time_zone.to_date.iso8601}" %>
+<div id="<%= day_id %>"
+     class="py-1 text-center text-[11px] font-medium tracking-wide text-ink-400"
+     data-chat-scroll-target="message">
+  <%= pretty_date(time) %>
+</div>

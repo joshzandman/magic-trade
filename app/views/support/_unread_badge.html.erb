@@ -1,0 +1,9 @@
+<% count = local_assigns.fetch(:count, 0).to_i %>
+<span id="support_unread_badge">
+  <% if count.positive? %>
+    <span class="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-ink-900 ring-2 ring-cream-50">
+      <%= count > 9 ? "9+" : count %>
+      <span class="sr-only"><%= pluralize(count, "unread support message") %></span>
+    </span>
+  <% end %>
+</span>

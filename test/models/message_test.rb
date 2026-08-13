@@ -62,4 +62,26 @@ class MessageTest < ActiveSupport::TestCase
       assert_equal Time.current, conversation.reload.last_message_at
     end
   end
+
+  test "buyer message starts as sent and becomes read after seller views" do
+    conversation = conversations(:wand_chat)
+    message = Message.create!(conversation: conversation, user: users(:buyer), body: "Still interested")
+
+    assert message.latest_from_sender?
+    assert_not message.read_by_recipient?
+    assert_equal "sent", message.receipt_label
+
+    conversation.mark_read_for!(users(:seller))
+    assert message.reload.read_by_recipient?
+    assert_equal "read", message.receipt_label
+  end
+
+  test "only the latest message from a sender shows a receipt" do
+    conversation = conversations(:wand_chat)
+    first = Message.create!(conversation: conversation, user: users(:buyer), body: "First")
+    second = Message.create!(conversation: conversation, user: users(:buyer), body: "Second")
+
+    assert_not first.latest_from_sender?
+    assert second.latest_from_sender?
+  end
 end

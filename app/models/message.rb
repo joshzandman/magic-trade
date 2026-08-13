@@ -11,6 +11,28 @@ class Message < ApplicationRecord
     body.to_s.squish.truncate(100)
   end
 
+  def read_by_recipient?
+    recipient = conversation&.other_party(user)
+    return false if recipient.blank?
+
+    cursor = conversation.last_read_at_for(recipient)
+    cursor.present? && cursor >= created_at
+  end
+
+  def receipt_label
+    read_by_recipient? ? "read" : "sent"
+  end
+
+  def latest_from_sender?
+    conversation.latest_message_id_from(user_id) == id
+  end
+
+  def first_on_calendar_day?
+    range = created_at.in_time_zone.all_day
+    earliest_id = conversation.messages.where(created_at: range).order(:created_at, :id).limit(1).pick(:id)
+    earliest_id == id
+  end
+
   private
 
   def sender_is_participant
@@ -32,11 +54,37 @@ class Message < ApplicationRecord
 
   def broadcast_to_thread
     broadcast_remove_to(conversation, target: "messages_empty")
+    if first_on_calendar_day?
+      broadcast_append_to(
+        conversation,
+        target: "messages",
+        partial: "shared/chat_day_divider",
+        locals: { time: created_at, prefix: "chat" }
+      )
+    end
+    clear_previous_sender_receipt
     broadcast_append_to(
       conversation,
       target: "messages",
       partial: "messages/message",
       locals: { message: self }
+    )
+  end
+
+  def clear_previous_sender_receipt
+    previous = conversation.messages
+      .where(user_id: user_id)
+      .where.not(id: id)
+      .order(created_at: :desc, id: :desc)
+      .first
+    return if previous.blank?
+
+    previous.association(:conversation).target = conversation
+    broadcast_replace_to(
+      conversation,
+      target: ActionView::RecordIdentifier.dom_id(previous, :receipt),
+      partial: "shared/chat_receipt",
+      locals: { message: previous }
     )
   end
 

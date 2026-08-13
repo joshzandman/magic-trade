@@ -23,9 +23,23 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
     assert_equal @buyer, order.buyer
     assert_equal @seller, order.seller
     assert_equal @listing.price_cents, order.amount_cents
+    assert_equal 0, order.shipping_cents
     assert_equal "active", @listing.reload.status
     assert order.paypal_order_id.present?
     assert result[:approve_url].present?
+  end
+
+  test "adds listing shipping fee to the paypal total" do
+    @listing.update!(shipping_cents: 800)
+
+    order = Orders::CreateCheckout.call(
+      listing: @listing,
+      buyer: @buyer,
+      tos_accepted: true
+    )[:order]
+
+    assert_equal 800, order.shipping_cents
+    assert_equal @listing.price_cents + 800, order.amount_cents
   end
 
   test "rejects own listing" do

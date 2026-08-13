@@ -22,7 +22,9 @@
       <tbody>
         <% @orders.each do |order| %>
           <tr>
-            <td class="font-medium text-ink-900">#<%= order.id %></td>
+            <td class="font-medium text-ink-900">
+              <%= link_to "##{order.id}", order_path(order), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
+            </td>
             <td>
               <%= link_to order.listing.title, order_path(order), class: "font-medium text-ink-800 underline decoration-ink-200 underline-offset-2 hover:text-ink-950" %>
             </td>
@@ -47,11 +49,8 @@
               <%= pretty_time(order.paid_at || order.created_at) %>
             </td>
             <td class="!text-right">
-              <div class="flex flex-wrap items-center justify-end gap-2">
-                <%= link_to "Message buyer", contact_order_path(order),
-                      class: "btn-ghost !px-3 !py-1.5 text-xs" %>
-                <%= link_to "View", order_path(order), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
-              </div>
+              <%= link_to "Message buyer", contact_order_path(order),
+                    class: "btn-ghost !px-3 !py-1.5 text-xs" %>
             </td>
           </tr>
         <% end %>
