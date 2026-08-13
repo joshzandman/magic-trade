@@ -7,5 +7,8 @@
 set -o errexit
 
 bundle install
+# Build Tailwind first so Propshaft fingerprints the compiled file.
+# Do not run assets:clean — it can delete the just-built tailwind-*.css
+# and Cloudflare will cache that 404.
+bin/rails tailwindcss:build
 bin/rails assets:precompile
-bin/rails assets:clean

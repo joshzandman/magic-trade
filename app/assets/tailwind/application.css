@@ -1,3 +1,4 @@
+/* digest-bust: keep compiled tailwind.css after Render deploys */
 @import "tailwindcss";
 
 @theme {
