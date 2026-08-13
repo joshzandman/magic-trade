@@ -158,6 +158,33 @@ class ListingTest < ActiveSupport::TestCase
     assert listing.reload.active?
   end
 
+  test "emails the seller when a pending listing is approved" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending", title: "Ready for the floor")
+
+    assert_enqueued_email_with ListingMailer, :approved, args: [ listing ] do
+      listing.approve!
+    end
+  end
+
+  test "does not email the seller when a listing is created already active" do
+    seller = users(:other_seller)
+
+    assert_no_enqueued_emails do
+      listing = Listing.new(
+        user: seller,
+        title: "Seeded live listing",
+        description: "Live now",
+        condition: "good",
+        price_cents: 2_500,
+        currency: "USD",
+        status: "active"
+      )
+      listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg")
+      listing.save!
+    end
+  end
+
   test "approve clears pending approval alerts for that listing" do
     admin = users(:admin)
     admin.update!(email_address: AppConfig.admin_notify_email)

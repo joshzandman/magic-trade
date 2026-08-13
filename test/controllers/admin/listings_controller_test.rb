@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
   setup do
     @listing = listings(:draft_item)
     @listing.update!(status: "pending")
@@ -20,7 +22,9 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "admin can approve pending listing" do
     sign_in_as users(:admin)
-    post approve_admin_listing_url(@listing)
+    assert_enqueued_email_with ListingMailer, :approved, args: [ @listing ] do
+      post approve_admin_listing_url(@listing)
+    end
     assert_redirected_to admin_root_url
     assert @listing.reload.active?
     assert_match(/Approved/i, flash[:notice].to_s)

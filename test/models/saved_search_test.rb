@@ -16,7 +16,7 @@ class SavedSearchTest < ActiveSupport::TestCase
     listing.update!(title: "Pocket gimmick", status: "pending")
 
     assert_difference -> { users(:buyer).notifications.where(kind: "saved_search").count }, 1 do
-      assert_enqueued_emails 1 do
+      assert_enqueued_emails 2 do
         listing.approve!
       end
     end

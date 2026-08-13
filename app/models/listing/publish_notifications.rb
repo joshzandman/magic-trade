@@ -12,6 +12,7 @@ module Listing::PublishNotifications
     return unless saved_change_to_status?
 
     @just_submitted_for_review = status == "pending" && status_before_last_save != "pending"
+    @just_approved = status == "active" && status_before_last_save == "pending"
     @just_published = status == "active" && status_before_last_save != "active"
   end
 
@@ -20,9 +21,11 @@ module Listing::PublishNotifications
       notify_admins_of_pending_review!
     elsif @just_published
       notify_followers_and_seller_of_live_listing!
+      email_seller_listing_approved! if @just_approved
     end
   ensure
     @just_submitted_for_review = false
+    @just_approved = false
     @just_published = false
   end
 
@@ -97,6 +100,13 @@ module Listing::PublishNotifications
       url: path,
       actor: user
     )
+  end
+
+  def email_seller_listing_approved!
+    return if user.blank? || user.deleted?
+    return if user.email_address.blank?
+
+    ListingMailer.approved(self).deliver_later
   end
 
   def notify_admins_in_app!(title:, body:, url:, kind: "new_listing", skip_user_ids: [])

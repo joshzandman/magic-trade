@@ -1,8 +1,8 @@
 # Outbound email (SMTP)
 
 MagicShire sends mail for password reset, sale notices, saved-search matches,
-and **pending-listing approval**. Production only delivers when `SMTP_ADDRESS`
-is set.
+**pending-listing approval** (admins), and **listing approved** (seller).
+Production only delivers when `SMTP_ADDRESS` is set.
 
 Use **Resend**. Free tier is enough for this app. Do not use Gmail as the long-term
 sender — Google often blocks datacenter IPs.

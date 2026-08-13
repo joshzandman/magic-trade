@@ -1,0 +1,9 @@
+Hi <%= @seller.display_name %>,
+
+Your listing "<%= @listing.title %>" was approved and is now live on MagicShire.
+
+$<%= number_with_precision(@listing.price_dollars, precision: 2) %> · <%= @listing.condition_label %>
+
+<%= listing_url(@listing) %>
+
+— MagicShire
