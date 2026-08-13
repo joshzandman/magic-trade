@@ -1,0 +1,18 @@
+<div id="<%= dom_id(event) %>" class="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="<%= event.kind_badge_class %>"><%= event.kind_label %></span>
+      <% if event.internal_url.present? %>
+        <%= link_to event.title, event.internal_url, class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+      <% else %>
+        <span class="font-medium text-ink-900"><%= event.title %></span>
+      <% end %>
+    </div>
+    <% if event.body.present? %>
+      <p class="mt-1 text-sm text-ink-600"><%= event.body %></p>
+    <% end %>
+  </div>
+  <time class="shrink-0 text-[11px] text-ink-400" datetime="<%= event.created_at.iso8601 %>">
+    <%= pretty_time(event.created_at) %>
+  </time>
+</div>

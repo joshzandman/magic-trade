@@ -35,5 +35,13 @@ class ListingFlag < ApplicationRecord
         notifiable: self
       )
     end
+
+    LiveEvent.record!(
+      kind: "flag",
+      title: title,
+      body: body,
+      url: path,
+      actor: user
+    )
   end
 end

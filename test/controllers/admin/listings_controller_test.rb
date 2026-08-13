@@ -24,6 +24,7 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_root_url
     assert @listing.reload.active?
     assert_match(/Approved/i, flash[:notice].to_s)
+    assert LiveEvent.exists?(kind: "listing", actor: @listing.user)
   end
 
   test "admin can reject pending listing" do

@@ -22,6 +22,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     user = User.find_by!(email_address: "newmagician@example.com")
     assert_equal "New Magician", user.display_name
     assert_nil user.paypal_email
+    assert LiveEvent.exists?(kind: "signup", actor: user)
   end
 
   test "create accepts optional paypal email" do

@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   resource :session
+  resource :presence, only: :create
   resources :passwords, param: :token
   resource :registration, only: %i[new create]
   resource :profile, only: %i[show edit update destroy]
@@ -93,6 +94,7 @@ Rails.application.routes.draw do
       end
     end
     resource :impersonation, only: :destroy
+    get "live", to: "live#show", as: :live
     resources :support_threads, only: %i[index show] do
       member do
         post :resolve

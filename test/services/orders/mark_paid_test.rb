@@ -20,6 +20,7 @@ class Orders::MarkPaidTest < ActiveSupport::TestCase
     assert order.paid_at.present?
     assert_equal "sold", listing.status
     assert_equal prior_sales + 1, seller.completed_sales_count
+    assert LiveEvent.exists?(kind: "sale", actor: order.buyer)
   end
 
   test "is idempotent when already paid" do

@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_one :presence, dependent: :delete
   has_many :listings, dependent: :destroy
   has_many :orders_as_buyer, class_name: "Order", foreign_key: :buyer_id, inverse_of: :buyer, dependent: :restrict_with_exception
   has_many :orders_as_seller, class_name: "Order", foreign_key: :seller_id, inverse_of: :seller, dependent: :restrict_with_exception

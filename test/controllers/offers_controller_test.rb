@@ -14,6 +14,7 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
     assert_equal users(:buyer), offer.buyer
     assert_equal 800, offer.amount_cents
     assert users(:other_seller).notifications.where(kind: "new_offer").exists?
+    assert LiveEvent.exists?(kind: "offer", actor: users(:buyer))
   end
 
   test "seller can accept an offer" do

@@ -1,0 +1,20 @@
+<% count = local_assigns.fetch(:count, 0)
+   viewers = local_assigns[:viewers] || [] %>
+<div id="admin_live_presence" class="card p-5">
+  <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">On site now</p>
+  <p class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink-900"><%= count %></p>
+  <p class="mt-1 text-xs text-ink-500">Signed-in members with MagicShire open</p>
+  <% if viewers.any? %>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      <% viewers.each do |presence| %>
+        <li>
+          <%= link_to admin_user_path(presence.user),
+                class: "inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-ink-50 px-2.5 py-1 text-xs font-medium text-ink-800 hover:bg-ink-100" do %>
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            <%= presence.user.display_name %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

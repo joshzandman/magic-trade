@@ -79,6 +79,14 @@ module Listing::PublishNotifications
         notifiable: self
       )
     end
+
+    LiveEvent.record!(
+      kind: "listing",
+      title: "#{user.display_name} listed “#{title}”",
+      body: "$#{format("%.2f", price_dollars)} · #{condition_label}",
+      url: path,
+      actor: user
+    )
   end
 
   def notify_admins_in_app!(title:, body:, url:, kind: "new_listing", skip_user_ids: [])

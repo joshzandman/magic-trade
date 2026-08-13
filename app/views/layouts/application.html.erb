@@ -25,6 +25,7 @@
 
   <body class="min-h-screen flex flex-col font-sans">
     <% if authenticated? %>
+      <div class="hidden" data-controller="presence" data-presence-url-value="<%= presence_path %>" aria-hidden="true"></div>
       <%= turbo_stream_from Current.user, :notifications %>
       <% unless Current.user.admin? %>
         <%= turbo_stream_from Current.user, :support %>
@@ -59,6 +60,7 @@
               <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
               <% if Current.user.admin? %>
                 <%= link_to "Admin", admin_root_path, class: "nav-link" %>
+                <%= link_to "Live", admin_live_path, class: "nav-link" %>
                 <%= link_to "Users", admin_users_path, class: "nav-link" %>
                 <% support_open = open_support_threads_count %>
                 <%= link_to admin_support_threads_path, class: "nav-link inline-flex items-center gap-1.5" do %>
@@ -171,6 +173,7 @@
           <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
           <% if Current.user.admin? %>
             <%= link_to "Admin", admin_root_path, class: "nav-link whitespace-nowrap" %>
+            <%= link_to "Live", admin_live_path, class: "nav-link whitespace-nowrap" %>
             <%= link_to "Users", admin_users_path, class: "nav-link whitespace-nowrap" %>
             <%= link_to "Support", admin_support_threads_path, class: "nav-link whitespace-nowrap" %>
           <% end %>

@@ -11,6 +11,13 @@ class RegistrationsController < ApplicationController
 
     if @user.save
       start_new_session_for @user
+      LiveEvent.record!(
+        kind: "signup",
+        title: "#{@user.display_name} joined",
+        body: @user.email_address,
+        url: Rails.application.routes.url_helpers.admin_user_path(@user),
+        actor: @user
+      )
       redirect_to after_authentication_url, notice: "Welcome to MagicShire."
     else
       render :new, status: :unprocessable_entity

@@ -44,6 +44,14 @@ module Orders
         notifiable: @order
       )
 
+      LiveEvent.record!(
+        kind: "sale",
+        title: "#{@order.listing.title} sold",
+        body: "$#{format("%.2f", @order.amount_dollars)} · #{@order.buyer.display_name} → #{@order.seller.display_name}",
+        url: Rails.application.routes.url_helpers.order_path(@order),
+        actor: @order.buyer
+      )
+
       @order.reload
     end
   end

@@ -1,0 +1,24 @@
+<% content_for :title, "Live — Admin — MagicShire" %>
+
+<%= turbo_stream_from LiveEvent::STREAM %>
+
+<div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
+    <h1 class="page-title mt-1">Live</h1>
+    <p class="mt-2 text-sm text-ink-500">Sales, listings, offers, and signups as they happen.</p>
+  </div>
+  <%= link_to "Dashboard", admin_root_path, class: "btn-secondary" %>
+</div>
+
+<%= render "admin/live/presence", viewers: @viewers, count: @online_count %>
+
+<section class="mt-8">
+  <h2 class="section-title mb-4">Activity</h2>
+  <div id="admin_live_events" class="admin-live-events table-shell divide-y divide-ink-100"><%= render partial: "admin/live/event", collection: @events, as: :event %></div>
+  <% if @events.empty? %>
+    <div id="admin_live_empty" class="card border-dashed p-8 text-center text-sm text-ink-500">
+      Waiting for activity…
+    </div>
+  <% end %>
+</section>

@@ -42,7 +42,7 @@
   }
 
   body {
-    --ms-asset-rev: 23;
+    --ms-asset-rev: 24;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -289,6 +289,10 @@
     margin-top: 0.2rem;
     font-size: 0.8125rem;
     color: var(--color-ink-500);
+  }
+
+  .admin-live-events:empty {
+    display: none;
   }
 
   .my-listings-price {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_13_240000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_13_250000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -97,6 +97,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_240000) do
     t.index ["user_id"], name: "index_listings_on_user_id"
   end
 
+  create_table "live_events", force: :cascade do |t|
+    t.integer "actor_id"
+    t.string "body"
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.index ["actor_id"], name: "index_live_events_on_actor_id"
+    t.index ["created_at"], name: "index_live_events_on_created_at"
+    t.index ["kind"], name: "index_live_events_on_kind"
+  end
+
   create_table "messages", force: :cascade do |t|
     t.text "body", null: false
     t.integer "conversation_id", null: false
@@ -170,6 +183,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_240000) do
     t.index ["paypal_order_id"], name: "index_orders_on_paypal_order_id", unique: true
     t.index ["seller_id"], name: "index_orders_on_seller_id"
     t.index ["status"], name: "index_orders_on_status"
+  end
+
+  create_table "presences", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "path"
+    t.datetime "seen_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["seen_at"], name: "index_presences_on_seen_at"
+    t.index ["user_id"], name: "index_presences_on_user_id", unique: true
   end
 
   create_table "ratings", force: :cascade do |t|
@@ -415,6 +438,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_240000) do
   add_foreign_key "listing_flags", "listings"
   add_foreign_key "listing_flags", "users"
   add_foreign_key "listings", "users"
+  add_foreign_key "live_events", "users", column: "actor_id"
   add_foreign_key "messages", "conversations"
   add_foreign_key "messages", "users"
   add_foreign_key "notifications", "users"
@@ -426,6 +450,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_13_240000) do
   add_foreign_key "orders", "offers"
   add_foreign_key "orders", "users", column: "buyer_id"
   add_foreign_key "orders", "users", column: "seller_id"
+  add_foreign_key "presences", "users"
   add_foreign_key "ratings", "listings"
   add_foreign_key "ratings", "orders"
   add_foreign_key "ratings", "users", column: "buyer_id"

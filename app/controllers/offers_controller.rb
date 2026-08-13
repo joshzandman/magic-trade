@@ -44,6 +44,13 @@ class OffersController < ApplicationController
         url: offer_path(offer),
         notifiable: offer
       )
+      LiveEvent.record!(
+        kind: "offer",
+        title: "Offer on “#{@listing.title}”",
+        body: "#{Current.user.display_name} offered $#{format("%.2f", offer.amount_dollars)}",
+        url: offer_path(offer),
+        actor: Current.user
+      )
       redirect_to offer_path(offer), notice: "Offer sent. The seller can accept, decline, or counter."
     else
       redirect_to listing_path(@listing), alert: offer.errors.full_messages.to_sentence.presence || "Couldn’t send offer."
