@@ -23,20 +23,20 @@ class ProfilesController < ApplicationController
 
     if ActiveModel::Type::Boolean.new.cast(attrs.delete(:remove_banner))
       @user.remove_custom_banner!
-      redirect_to profile_path, notice: "Custom banner removed. Showing a beach sunset again."
+      redirect_to profile_path, notice: "Custom banner removed. Showing a dark abstract background again."
       return
     end
 
     if ActiveModel::Type::Boolean.new.cast(attrs.delete(:refresh_banner))
       unless @user.can_refresh_unsplash_banner?
         wait = helpers.distance_of_time_in_words(Time.current, @user.unsplash_refresh_available_at)
-        redirect_to profile_path, alert: "You can pick a new sunset in #{wait}."
+        redirect_to profile_path, alert: "You can pick a new background in #{wait}."
         return
       end
 
       Unsplash::RandomSunset.assign!(@user, force: true)
       @user.mark_unsplash_banner_refreshed!
-      redirect_to profile_path, notice: "New beach sunset applied."
+      redirect_to profile_path, notice: "New dark abstract background applied."
       return
     end
 

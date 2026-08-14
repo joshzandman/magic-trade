@@ -25,7 +25,12 @@ class Unsplash::RandomSunsetTest < ActiveSupport::TestCase
     assert_nil photo
   end
 
-  test "assign persists a fallback beach sunset without an API key" do
+  test "searches Unsplash for dark abstract backgrounds" do
+    assert_equal "dark abstract background", Unsplash::RandomSunset::QUERY
+    assert_equal "https://api.unsplash.com/search/photos", Unsplash::RandomSunset::API_URL
+  end
+
+  test "assign persists a fallback dark abstract without an API key" do
     prior = AppConfig.unsplash_access_key
     ENV["UNSPLASH_ACCESS_KEY"] = ""
     user = users(:seller)

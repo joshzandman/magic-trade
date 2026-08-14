@@ -22,7 +22,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "img.profile-banner-image"
     assert_match "Upload photo", response.body
-    assert_match "New sunset", response.body
+    assert_match "New background", response.body
   end
 
   test "upload a custom banner" do
@@ -31,8 +31,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to profile_url
     assert users(:seller).reload.custom_banner?
     follow_redirect!
-    assert_match "Use a sunset instead", response.body
-    assert_no_match "New sunset", response.body
+    assert_match "Use a background instead", response.body
+    assert_no_match "New background", response.body
   end
 
   test "remove a custom banner" do
@@ -50,17 +50,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert seller.unsplash_banner.present?
   end
 
-  test "refresh picks a new Unsplash sunset" do
+  test "refresh picks a new Unsplash background" do
     sign_in_as users(:seller)
     users(:seller).update!(unsplash_banner: Unsplash::RandomSunset::FALLBACKS.first)
 
     patch profile_url, params: { user: { refresh_banner: "1" } }
     assert_redirected_to profile_url
     assert users(:seller).reload.unsplash_banner.present?
-    assert_match(/sunset/i, flash[:notice].to_s)
+    assert_match(/background/i, flash[:notice].to_s)
     follow_redirect!
-    assert_match "New sunset in", response.body
-    assert_select "form button", text: "New sunset", count: 0
+    assert_match "New background in", response.body
+    assert_select "form button", text: "New background", count: 0
   end
 
   test "refresh is rate limited per user" do
@@ -73,7 +73,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     patch profile_url, params: { user: { refresh_banner: "1" } }
     assert_redirected_to profile_url
-    assert_match(/new sunset in/i, flash[:alert].to_s)
+    assert_match(/new background in/i, flash[:alert].to_s)
     assert_equal banner_id, users(:seller).reload.unsplash_banner["id"]
   end
 

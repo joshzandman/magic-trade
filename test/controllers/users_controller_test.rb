@@ -84,7 +84,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Sign in to follow", response.body
   end
 
-  test "public profile shows an Unsplash beach sunset banner" do
+  test "public profile shows an Unsplash dark abstract banner" do
     get user_url(users(:seller))
     assert_response :success
     assert_select "img.profile-banner-image"

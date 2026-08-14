@@ -5,33 +5,34 @@ require "net/http"
 
 module Unsplash
   class RandomSunset
-    API_URL = "https://api.unsplash.com/photos/random"
-    QUERY = "beach sunset"
+    API_URL = "https://api.unsplash.com/search/photos"
+    QUERY = "dark abstract background"
     UTM = { utm_source: "magicshire", utm_medium: "referral" }.freeze
     ALLOWED_HOST = "images.unsplash.com"
     API_BUDGET_PER_HOUR = 20
     API_BLOCK_TTL = 15.minutes
+    SEARCH_PER_PAGE = 20
 
-    # Curated landscape beach sunsets used when the API key is missing or the
-    # request fails. Image URLs are Unsplash CDN hotlinks.
+    # Curated dark abstracts used when the API key is missing or the request
+    # fails. Image URLs are Unsplash CDN hotlinks.
     FALLBACKS = [
       {
-        "id" => "KMn4VEeEPR8",
-        "image_url" => "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "photographer_name" => "Sean Oulashin",
-        "photographer_username" => "oulashin"
+        "id" => "1550684376-efcbd6e3f031",
+        "image_url" => "https://images.unsplash.com/photo-1550684376-efcbd6e3f031",
+        "photographer_name" => "Pawel Czerwinski",
+        "photographer_username" => "pawel_czerwinski"
       },
       {
-        "id" => "lCPhGxs7pww",
-        "image_url" => "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a",
-        "photographer_name" => "Cristian Palmer",
-        "photographer_username" => "cristianpalmer"
+        "id" => "1478760329108-5c3ed9d495a0",
+        "image_url" => "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0",
+        "photographer_name" => "Jeremy Bishop",
+        "photographer_username" => "jeremybishop"
       },
       {
-        "id" => "1519046904884",
-        "image_url" => "https://images.unsplash.com/photo-1519046904884-53103b34b206",
-        "photographer_name" => "Sean Oulashin",
-        "photographer_username" => "oulashin"
+        "id" => "1533134486753-c833f0ed4866",
+        "image_url" => "https://images.unsplash.com/photo-1533134486753-c833f0ed4866",
+        "photographer_name" => "Unsplash",
+        "photographer_username" => ""
       }
     ].freeze
 
@@ -58,7 +59,8 @@ module Unsplash
       uri.query = URI.encode_www_form(
         query: QUERY,
         orientation: "landscape",
-        content_filter: "high"
+        content_filter: "high",
+        per_page: SEARCH_PER_PAGE
       )
 
       http = Net::HTTP.new(uri.host, uri.port)
@@ -73,7 +75,7 @@ module Unsplash
       res = http.request(req)
       if res.is_a?(Net::HTTPSuccess)
         increment_api_budget!
-        return parse(JSON.parse(res.body))
+        return pick(JSON.parse(res.body)["results"])
       end
 
       mark_api_blocked! if res.code.to_i == 403
@@ -86,6 +88,10 @@ module Unsplash
       pool = FALLBACKS.reject { |photo| photo["id"] == exclude_id }
       pool = FALLBACKS if pool.empty?
       pool.sample.dup
+    end
+
+    def pick(results)
+      Array(results).filter_map { |item| parse(item) }.sample
     end
 
     def parse(data)
