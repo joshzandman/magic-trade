@@ -5,11 +5,12 @@ class RegistrationsController < ApplicationController
 
   def new
     @user = User.new
-    @user.country_code = request_country_code if Geo::Restriction.allowed_country?(request_country_code)
   end
 
   def create
     @user = User.new(registration_params)
+    @user.require_usa_confirmation = true
+    @user.country_code = "US"
 
     if @user.save
       start_new_session_for @user
@@ -30,7 +31,7 @@ class RegistrationsController < ApplicationController
 
   def registration_params
     params.require(:user).permit(
-      :first_name, :last_name, :email_address, :paypal_email, :country_code,
+      :first_name, :last_name, :email_address, :paypal_email, :usa_confirmed,
       :password, :password_confirmation
     )
   end

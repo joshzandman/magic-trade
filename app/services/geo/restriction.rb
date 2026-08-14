@@ -2,8 +2,8 @@
 
 module Geo
   module Restriction
-    ALLOWED_COUNTRIES = %w[US CA].freeze
-    REGION_LABEL = "the United States and Canada"
+    ALLOWED_COUNTRIES = %w[US].freeze
+    REGION_LABEL = "the United States"
 
     COUNTRY_NAMES = {
       "US" => "United States",

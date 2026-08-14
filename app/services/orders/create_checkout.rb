@@ -9,19 +9,17 @@ module Orders
         buyer_notes: buyer_notes,
         tos_accepted: tos_accepted,
         offer: offer,
-        country_code: country_code,
-        ship_to: ship_to
+        country_code: country_code
       ).call
     end
 
-    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil, country_code: nil, ship_to: nil)
+    def initialize(listing:, buyer:, buyer_notes:, tos_accepted:, offer: nil, country_code: nil)
       @listing = listing
       @buyer = buyer
       @buyer_notes = buyer_notes
       @tos_accepted = tos_accepted
       @offer = offer
       @country_code = country_code
-      @ship_to = resolve_ship_to(buyer, ship_to, country_code)
     end
 
     def call
@@ -43,7 +41,7 @@ module Orders
           listing.price_cents
         end
 
-        shipping_cents = listing.shipping_cents_for(@ship_to)
+        shipping_cents = listing.shipping_cents.to_i
 
         order = Order.create!(
           listing: listing,
@@ -52,7 +50,7 @@ module Orders
           offer: @offer,
           amount_cents: item_cents + shipping_cents,
           shipping_cents: shipping_cents,
-          ship_to_country: @ship_to,
+          ship_to_country: "US",
           currency: listing.currency,
           status: "open",
           buyer_notes: @buyer_notes,
@@ -67,16 +65,6 @@ module Orders
     rescue Paypal::Client::Error => e
       order&.update!(status: "cancelled")
       raise Error, "PayPal error: #{e.message}"
-    end
-
-    private
-
-    def resolve_ship_to(buyer, ship_to, country_code)
-      if buyer && Geo::Restriction.allowed_country?(buyer.country_code)
-        Listing.normalize_ship_to(buyer.country_code)
-      else
-        Listing.normalize_ship_to(ship_to.presence || country_code)
-      end
     end
   end
 end

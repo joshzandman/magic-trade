@@ -6,7 +6,7 @@
       <%= render "shared/brand_mark", size_class: "h-14 w-14" %>
     </div>
     <h1 class="page-title">Join MagicShire</h1>
-    <p class="mt-2 text-sm text-ink-500">Buy and sell pre-owned magic effects in the United States and Canada.</p>
+    <p class="mt-2 text-sm text-ink-500">Buy and sell pre-owned magic effects in the United States.</p>
   </div>
 
   <div class="card p-6 sm:p-8">
@@ -37,18 +37,14 @@
         <%= form.email_field :email_address, required: true, autocomplete: "username", class: "input", placeholder: "you@example.com" %>
       </div>
 
-      <div>
-        <%= form.label :country_code, class: "label" do %>Country <%= req %><% end %>
-        <div class="mt-1.5 grid gap-2 sm:grid-cols-2">
-          <% User.country_options.each do |label, code| %>
-            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-800 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50">
-              <%= form.radio_button :country_code, code, class: "h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400" %>
-              <span class="font-medium"><%= label %></span>
-            </label>
-          <% end %>
-        </div>
-        <p class="field-hint">Used for shipping defaults. MagicShire is only available in these countries.</p>
-      </div>
+      <label class="flex items-start gap-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 text-sm text-ink-700">
+        <%= form.check_box :usa_confirmed, required: true, class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
+        <span>
+          <span class="font-medium text-gold-700" aria-hidden="true">*</span>
+          I confirm I am based in the United States.
+          <span class="mt-0.5 block text-xs text-ink-500">MagicShire is only available in the USA.</span>
+        </span>
+      </label>
 
       <div>
         <%= form.label :paypal_email, "PayPal email (optional)", class: "label" %>
@@ -67,7 +63,7 @@
       </div>
 
       <p class="text-xs leading-relaxed text-ink-500">
-        Accounts can only be created from the United States and Canada.
+        Accounts can only be created from the United States.
       </p>
 
       <%= form.submit "Create account", class: "btn-primary w-full" %>

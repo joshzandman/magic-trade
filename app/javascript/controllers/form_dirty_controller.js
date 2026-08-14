@@ -99,8 +99,7 @@ export default class extends Controller {
       "listing[description]",
       "listing[condition]",
       "listing[price_dollars]",
-      "listing[shipping_us_dollars]",
-      "listing[shipping_ca_dollars]"
+      "listing[shipping_dollars]"
     ]
     return keys.map((key) => `${key}=${data.get(key) ?? ""}`).join("&")
   }

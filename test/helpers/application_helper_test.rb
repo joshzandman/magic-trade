@@ -29,17 +29,9 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "—", pretty_date(nil)
   end
 
-  test "shipping_fee_summary shows both countries when fees differ" do
+  test "shipping_fee_summary shows the flat fee" do
     listing = listings(:active_wand)
-    listing.shipping_us_cents = 800
-    listing.shipping_ca_cents = 2200
-    assert_equal "+ $8.00 USA · + $22.00 Canada", shipping_fee_summary(listing)
-  end
-
-  test "shipping_fee_summary collapses matching fees" do
-    listing = listings(:active_wand)
-    listing.shipping_us_cents = 800
-    listing.shipping_ca_cents = 800
+    listing.shipping_dollars = "8.00"
     assert_equal "+ $8.00 shipping", shipping_fee_summary(listing)
   end
 

@@ -43,9 +43,8 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
     assert_equal "US", order.ship_to_country
   end
 
-  test "locks shipping to the buyer profile country" do
-    @listing.update!(shipping_us_cents: 800, shipping_ca_cents: 2200)
-    assert_equal "US", @buyer.country_code
+  test "ignores a requested Canada ship-to and charges the flat fee" do
+    @listing.update!(shipping_dollars: "8.00")
 
     order = Orders::CreateCheckout.call(
       listing: @listing,
@@ -58,22 +57,6 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
     assert_equal 800, order.shipping_cents
     assert_equal "US", order.ship_to_country
     assert_equal @listing.price_cents + 800, order.amount_cents
-  end
-
-  test "buyer without a country can pick Canada shipping" do
-    @listing.update!(shipping_us_cents: 800, shipping_ca_cents: 2200)
-    @buyer.update!(country_code: nil)
-
-    order = Orders::CreateCheckout.call(
-      listing: @listing,
-      buyer: @buyer,
-      tos_accepted: true,
-      country_code: "US",
-      ship_to: "CA"
-    )[:order]
-
-    assert_equal 2200, order.shipping_cents
-    assert_equal "CA", order.ship_to_country
   end
 
   test "rejects own listing" do
@@ -98,7 +81,7 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
     assert_match(/terms/i, error.message)
   end
 
-  test "rejects buyers outside the US and Canada" do
+  test "rejects buyers outside the United States" do
     error = assert_raises Orders::CreateCheckout::Error do
       Orders::CreateCheckout.call(
         listing: @listing,
@@ -107,7 +90,8 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
         country_code: "GB"
       )
     end
-    assert_match(/United States and Canada/, error.message)
+    assert_match(/United States/, error.message)
+    assert_no_match(/Canada/, error.message)
   end
 
   test "allows a US buyer country code" do

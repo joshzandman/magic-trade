@@ -40,7 +40,7 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    params.require(:user).permit(:first_name, :last_name, :public_name, :username, :email_address, :paypal_email, :country_code)
+    params.require(:user).permit(:first_name, :last_name, :public_name, :username, :email_address, :paypal_email)
   end
 
   def field_notice(attrs)
@@ -50,8 +50,6 @@ class ProfilesController < ApplicationController
       else
         "PayPal email cleared. Add one before publishing listings."
       end
-    elsif attrs.key?(:country_code)
-      "Country updated. Checkout will default shipping to #{@user.country_name}."
     elsif attrs.key?(:email_address)
       "Account email updated."
     elsif attrs.key?(:username)

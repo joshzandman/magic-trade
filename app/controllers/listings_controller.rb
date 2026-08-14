@@ -17,8 +17,6 @@ class ListingsController < ApplicationController
   def show
     @public_preview = authenticated? && @listing.owned_by?(Current.user) && params[:preview].to_s == "1"
 
-    @ship_to = preferred_ship_to
-
     if authenticated? && !@public_preview
       @wishlist_item = Current.user.wishlist_items.find_by(listing: @listing)
       @follow = Current.user.active_follows.find_by(followed: @listing.user) unless @listing.owned_by?(Current.user)
@@ -127,7 +125,7 @@ class ListingsController < ApplicationController
   def listing_attributes
     params.require(:listing).permit(
       :title, :description, :condition, :price_dollars,
-      :shipping_us_dollars, :shipping_ca_dollars, :shipping_dollars,
+      :shipping_dollars,
       :offers_enabled, :offer_min_dollars
     )
   end

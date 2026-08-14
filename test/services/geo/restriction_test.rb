@@ -3,11 +3,11 @@
 require "test_helper"
 
 class Geo::RestrictionTest < ActiveSupport::TestCase
-  test "allows US and CA" do
+  test "allows US only" do
     assert Geo::Restriction.allowed?(country_code: "US")
-    assert Geo::Restriction.allowed?(country_code: "ca")
     assert Geo::Restriction.allowed_country?("US")
-    assert Geo::Restriction.allowed_country?("CA")
+    assert_not Geo::Restriction.allowed?(country_code: "CA")
+    assert_not Geo::Restriction.allowed_country?("CA")
   end
 
   test "rejects other countries" do
@@ -34,7 +34,8 @@ class Geo::RestrictionTest < ActiveSupport::TestCase
   end
 
   test "messages mention the region" do
-    assert_match(/United States and Canada/, Geo::Restriction.message_for(:signup))
+    assert_match(/United States/, Geo::Restriction.message_for(:signup))
+    assert_no_match(/Canada/, Geo::Restriction.message_for(:signup))
     assert_match(/Buying/, Geo::Restriction.message_for(:purchase))
     assert_match(/Selling/, Geo::Restriction.message_for(:sell))
   end

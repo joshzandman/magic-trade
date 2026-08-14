@@ -90,8 +90,12 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true
   validates :role, inclusion: { in: ROLES }
+  attr_accessor :usa_confirmed
+  attr_accessor :require_usa_confirmation
+
   validates :country_code, inclusion: { in: COUNTRY_CODES }, allow_blank: true
   validates :country_code, presence: true, on: :create
+  validate :usa_residence_confirmed, on: :create, if: :require_usa_confirmation
 
   def self.country_options
     COUNTRY_CODES.map { |code| [ Geo::Restriction.country_name(code), code ] }
@@ -138,6 +142,7 @@ class User < ApplicationRecord
   validate :username_not_reserved
 
   before_validation :assign_username, on: :create
+  before_validation :assign_usa_country, on: :create
   before_validation :sync_full_name
 
   def admin?
@@ -257,6 +262,16 @@ class User < ApplicationRecord
     return if username.present?
 
     self.username = self.class.unique_username_from(email_address)
+  end
+
+  def assign_usa_country
+    self.country_code = "US"
+  end
+
+  def usa_residence_confirmed
+    return if ActiveModel::Type::Boolean.new.cast(usa_confirmed)
+
+    errors.add(:usa_confirmed, "Please confirm you are based in the United States")
   end
 
   def username_not_reserved

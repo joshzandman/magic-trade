@@ -48,7 +48,7 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Demo Seller", seller.display_name
   end
 
-  test "new users must pick US or Canada" do
+  test "new users are stamped as United States" do
     user = User.new(
       first_name: "New",
       last_name: "User",
@@ -56,22 +56,38 @@ class UserTest < ActiveSupport::TestCase
       password: "password123",
       password_confirmation: "password123"
     )
-    assert_not user.valid?
-    assert_includes user.errors[:country_code], "can't be blank"
+    assert user.valid?
+    assert_equal "US", user.country_code
+  end
 
-    user.country_code = "US"
+  test "registration requires a USA confirmation" do
+    user = User.new(
+      first_name: "New",
+      last_name: "User",
+      email_address: "newconfirm@example.com",
+      password: "password123",
+      password_confirmation: "password123"
+    )
+    user.require_usa_confirmation = true
+    assert_not user.valid?
+    assert_match(/based in the United States/i, user.errors[:usa_confirmed].to_sentence)
+
+    user.usa_confirmed = "1"
     assert user.valid?
   end
 
-  test "country_code must be US or CA when present" do
+  test "country_code must be US when present" do
     user = users(:buyer)
     user.country_code = "GB"
     assert_not user.valid?
     assert_includes user.errors[:country_code], "is not included in the list"
 
     user.country_code = "CA"
+    assert_not user.valid?
+
+    user.country_code = "US"
     assert user.valid?
-    assert_equal "Canada", user.country_name
+    assert_equal "United States", user.country_name
   end
 
   test "can_sell requires paypal email" do

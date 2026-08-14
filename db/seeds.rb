@@ -74,7 +74,7 @@ seller_two.assign_attributes(
   last_name: "Chen",
   role: "member",
   paypal_email: "maya-paypal@example.com",
-  country_code: "CA",
+  country_code: "US",
   tos_accepted_at: Time.current
 )
 seller_two.save!

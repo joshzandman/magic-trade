@@ -74,7 +74,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match new_listing_conversation_path(listings(:active_wand)), response.body
   end
 
-  test "guest outside the US and Canada cannot buy or sign up from a listing" do
+  test "guest outside the United States cannot buy or sign up from a listing" do
     get listing_url(listings(:active_wand)), headers: geo_headers("GB")
     assert_response :success
     assert_match "Not available in your region", response.body
@@ -82,7 +82,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Create an Account to purchase", response.body
   end
 
-  test "buyer outside the US and Canada cannot see checkout" do
+  test "buyer outside the United States cannot see checkout" do
     sign_in_as users(:buyer)
     get listing_url(listings(:active_wand)), headers: geo_headers("FR")
     assert_response :success
@@ -90,7 +90,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Buy with PayPal", response.body
   end
 
-  test "new listing is blocked outside the US and Canada" do
+  test "new listing is blocked outside the United States" do
     sign_in_as users(:seller)
     get new_listing_url, headers: geo_headers("GB")
     assert_response :forbidden
@@ -135,27 +135,24 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
-  test "new listing form explains USA and Canada shipping" do
+  test "new listing form has a single flat shipping fee" do
     sign_in_as users(:seller)
     get new_listing_url
     assert_response :success
-    assert_match "Cross-border shipping usually costs more", response.body
-    assert_select "input[name='listing[shipping_us_dollars]']"
-    assert_select "input[name='listing[shipping_ca_dollars]']"
+    assert_select "input[name='listing[shipping_dollars]']"
+    assert_select "input[name='listing[shipping_us_dollars]']", count: 0
+    assert_select "input[name='listing[shipping_ca_dollars]']", count: 0
+    assert_match "Flat shipping fee", response.body
   end
 
-  test "buyer sees ship-to options and the matching total" do
-    listings(:active_wand).update!(shipping_us_cents: 800, shipping_ca_cents: 2200)
-    users(:buyer).update!(country_code: "CA")
+  test "buyer sees the flat shipping total" do
+    listings(:active_wand).update!(shipping_dollars: "8.00")
     sign_in_as users(:buyer)
     get listing_url(listings(:active_wand)), headers: geo_headers("US")
     assert_response :success
-    assert_match "+ $8.00 USA · + $22.00 Canada", response.body
-    assert_select "input[name=ship_to_display][value=CA][checked]"
-    assert_select "input[name=ship_to_display][value=US][disabled]"
-    assert_select "input[type=hidden][name=ship_to][value=CA]"
-    assert_select "[data-ship-to-target=total]", text: "62.00"
-    assert_match "Locked to your profile country", response.body
+    assert_match "+ $8.00 shipping", response.body
+    assert_no_match "Ship to", response.body
+    assert_match "Buy with PayPal — $48.00", response.body
   end
 
   test "new is available when signed in without creating a record" do

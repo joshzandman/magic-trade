@@ -109,9 +109,9 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
-  test "buyer checkout ignores a ship-to that does not match their country" do
+  test "buyer checkout always uses the flat shipping fee" do
     listing = listings(:cheap_silks)
-    listing.update!(shipping_us_cents: 500, shipping_ca_cents: 1800)
+    listing.update!(shipping_dollars: "5.00")
     sign_in_as users(:buyer)
     post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "CA" }, headers: geo_headers("US")
     order = Order.order(:id).last
@@ -119,25 +119,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "US", order.ship_to_country
   end
 
-  test "buyer with a Canada profile is charged the Canada fee" do
-    listing = listings(:cheap_silks)
-    listing.update!(shipping_us_cents: 500, shipping_ca_cents: 1800)
-    users(:buyer).update!(country_code: "CA")
-    sign_in_as users(:buyer)
-    post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "US" }, headers: geo_headers("US")
-    order = Order.order(:id).last
-    assert_equal 1800, order.shipping_cents
-    assert_equal "CA", order.ship_to_country
-  end
-
-  test "buyer outside the US and Canada cannot start checkout" do
+  test "buyer outside the United States cannot start checkout" do
     sign_in_as users(:buyer)
     listing = listings(:cheap_silks)
     assert_no_difference "Order.count" do
       post listing_orders_url(listing), params: { tos_accepted: "1" }, headers: geo_headers("GB")
     end
     assert_redirected_to listing_url(listing)
-    assert_match(/United States and Canada/, flash[:alert])
+    assert_match(/United States/, flash[:alert])
   end
 
   test "show rejects non participants" do

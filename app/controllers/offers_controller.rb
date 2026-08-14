@@ -14,10 +14,6 @@ class OffersController < ApplicationController
     end
   end
 
-  def show
-    @ship_to = preferred_ship_to
-  end
-
   def create
     unless @listing.accepts_offers?
       redirect_to listing_path(@listing), alert: "This seller isn’t accepting offers."

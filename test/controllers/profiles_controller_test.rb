@@ -85,13 +85,19 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Buyer", users(:buyer).last_name
   end
 
-  test "update country" do
+  test "profile does not offer a country picker" do
     sign_in_as users(:buyer)
-    assert_equal "US", users(:buyer).country_code
+    get profile_url
+    assert_response :success
+    assert_select "select[name='user[country_code]']", count: 0
+    assert_no_match(/>Country</, response.body)
+  end
+
+  test "update ignores a submitted country" do
+    sign_in_as users(:buyer)
     patch profile_url, params: { user: { country_code: "CA" } }
     assert_redirected_to profile_url
-    assert_equal "CA", users(:buyer).reload.country_code
-    assert_match(/Canada/, flash[:notice].to_s)
+    assert_equal "US", users(:buyer).reload.country_code
   end
 
   test "update account email" do

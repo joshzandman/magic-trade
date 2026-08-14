@@ -65,35 +65,15 @@
     </div>
   </div>
 
-  <div class="rounded-xl border border-ink-100 bg-ink-50/40 p-4 space-y-3">
-    <div>
-      <p class="label">Flat shipping</p>
-      <p class="mt-1 text-sm leading-relaxed text-ink-600">
-        Cross-border shipping usually costs more than domestic. Set one fee for the
-        United States and one for Canada. Buyers see both; checkout charges the fee
-        for the country you ship to. Leave a field blank for pickup or to arrange later.
-      </p>
-    </div>
-    <div class="grid gap-5 sm:grid-cols-2">
-      <div>
-        <%= form.label :shipping_us_dollars, "USA", class: "label" %>
-        <%= money_field form, :shipping_us_dollars,
-              step: "0.01",
-              min: 0,
-              max: Listing::MAX_SHIPPING_CENTS / 100.0,
-              value: listing.shipping_us_cents.to_i.positive? ? format("%.2f", listing.shipping_us_dollars) : nil,
-              placeholder: "0.00" %>
-      </div>
-      <div>
-        <%= form.label :shipping_ca_dollars, "Canada", class: "label" %>
-        <%= money_field form, :shipping_ca_dollars,
-              step: "0.01",
-              min: 0,
-              max: Listing::MAX_SHIPPING_CENTS / 100.0,
-              value: listing.shipping_ca_cents.to_i.positive? ? format("%.2f", listing.shipping_ca_dollars) : nil,
-              placeholder: "0.00" %>
-      </div>
-    </div>
+  <div>
+    <%= form.label :shipping_dollars, "Flat shipping fee", class: "label" %>
+    <%= money_field form, :shipping_dollars,
+          step: "0.01",
+          min: 0,
+          max: Listing::MAX_SHIPPING_CENTS / 100.0,
+          value: listing.shipping_cents.to_i.positive? ? format("%.2f", listing.shipping_dollars) : nil,
+          placeholder: "0.00" %>
+    <p class="field-hint">Optional. Added to the buyer’s total. Leave blank for pickup or to arrange later.</p>
   </div>
 
   <div class="rounded-xl border border-ink-100 bg-ink-50/40 p-4 space-y-3">

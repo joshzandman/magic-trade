@@ -33,7 +33,7 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
     assert offer.reload.accepted?
   end
 
-  test "buyer outside the US and Canada cannot send an offer" do
+  test "buyer outside the United States cannot send an offer" do
     sign_in_as users(:buyer)
     listing = listings(:cheap_silks)
 
@@ -41,7 +41,7 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
       post listing_offers_url(listing), params: { offer: { amount_dollars: "8.00" } }, headers: geo_headers("GB")
     end
     assert_redirected_to listing_url(listing)
-    assert_match(/United States and Canada/, flash[:alert])
+    assert_match(/United States/, flash[:alert])
   end
 
   test "guest cannot create an offer" do
