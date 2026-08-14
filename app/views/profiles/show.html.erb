@@ -1,13 +1,9 @@
 <% content_for :title, "Profile — MagicShire" %>
 
-<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-  <div>
-    <h1 class="page-title">Profile</h1>
-    <p class="mt-2 text-sm text-ink-500">Your PayPal email is where buyers send payment.</p>
-  </div>
-  <div class="flex flex-wrap gap-2">
-    <%= link_to "Public profile", user_path(@user), class: "btn-secondary" %>
-  </div>
+<div class="mb-8">
+  <h1 class="page-title">Profile</h1>
+  <%= link_to "Public profile", user_path(@user), class: "btn-secondary mt-3 inline-flex !px-3 !py-1.5 text-xs" %>
+  <p class="mt-2 text-sm text-ink-500">Your PayPal email is where buyers send payment.</p>
 </div>
 
 <% if @user.errors.any? %>
