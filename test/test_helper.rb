@@ -5,6 +5,7 @@ require "rails/test_help"
 # Never hit real PayPal during tests (dotenv may load sandbox keys from .env).
 # Individual tests can temporarily set PAYPAL_MODE and replace Paypal::Client.new.
 ENV["PAYPAL_MODE"] = "mock"
+ENV["UNSPLASH_ACCESS_KEY"] = ""
 
 module ActiveSupport
   class TestCase

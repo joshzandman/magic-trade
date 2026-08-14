@@ -22,6 +22,7 @@ module Users
 
       User.transaction do
         @user.remove_marketplace_presence!
+        @user.banner.purge if @user.banner.attached?
         purge_removed_listing_photos
         @user.notifications.delete_all
         @user.listing_flags.delete_all

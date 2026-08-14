@@ -1,42 +1,53 @@
 <% content_for :title, "#{@user.display_name} — MagicShire" %>
 
-<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-  <div>
-    <div class="flex flex-wrap items-center gap-2">
-      <h1 class="page-title"><%= @user.display_name %></h1>
-      <% if @user.ratings_count.positive? %>
-        <span class="inline-flex items-center gap-1.5 pt-1">
-          <%= star_rating(@user.average_rating) %>
-          <span class="text-sm font-medium text-ink-600">
-            <%= number_with_precision(@user.average_rating, precision: 1) %>
-            <span class="font-normal text-ink-400">(<%= @user.ratings_count %>)</span>
-          </span>
-        </span>
-      <% end %>
+<% content_for :profile_banner do %>
+  <section class="profile-hero" aria-label="<%= @user.display_name %>">
+    <%= render "users/banner", user: @user, priority: true %>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="profile-hero-identity">
+        <div class="profile-avatar profile-avatar--on-banner" aria-hidden="true"><%= user_initials(@user) %></div>
+        <div class="profile-hero-copy">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="page-title"><%= @user.display_name %></h1>
+                <% if @user.ratings_count.positive? %>
+                  <span class="inline-flex items-center gap-1.5 pt-1">
+                    <%= star_rating(@user.average_rating) %>
+                    <span class="text-sm font-medium text-ink-600">
+                      <%= number_with_precision(@user.average_rating, precision: 1) %>
+                      <span class="font-normal text-ink-400">(<%= @user.ratings_count %>)</span>
+                    </span>
+                  </span>
+                <% end %>
+              </div>
+              <p class="mt-2 text-sm text-ink-500">
+                <% if @user.inactive? %>
+                  This account is no longer active.
+                <% else %>
+                  <%= pluralize(@user.completed_sales_count, "sale") %>
+                  · <%= pluralize(@user.followers.count, "follower") %>
+                  · <%= pluralize(@active_count, "active listing") %>
+                <% end %>
+              </p>
+            </div>
+            <% if @user.followable? && Current.user&.id != @user.id %>
+              <% if authenticated? %>
+                <% if @follow %>
+                  <%= button_to "Unfollow", follow_path(@follow), method: :delete, class: "btn-secondary" %>
+                <% else %>
+                  <%= button_to "Follow", user_follows_path(@user), method: :post, class: "btn-primary" %>
+                <% end %>
+              <% else %>
+                <%= link_to "Sign in to follow", new_session_path, class: "btn-secondary" %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="mt-2 text-sm text-ink-500">
-      <% if @user.inactive? %>
-        This account is no longer active.
-      <% else %>
-        <%= pluralize(@user.completed_sales_count, "sale") %>
-        · <%= pluralize(@user.followers.count, "follower") %>
-        · <%= pluralize(@active_count, "active listing") %>
-      <% end %>
-    </p>
-  </div>
-
-  <% if @user.followable? && Current.user&.id != @user.id %>
-    <% if authenticated? %>
-      <% if @follow %>
-        <%= button_to "Unfollow", follow_path(@follow), method: :delete, class: "btn-secondary" %>
-      <% else %>
-        <%= button_to "Follow", user_follows_path(@user), method: :post, class: "btn-primary" %>
-      <% end %>
-    <% else %>
-      <%= link_to "Sign in to follow", new_session_path, class: "btn-secondary" %>
-    <% end %>
-  <% end %>
-</div>
+  </section>
+<% end %>
 
 <% if @user.followable? && authenticated? && Current.user.id != @user.id && !@follow %>
   <p class="mb-6 text-sm text-ink-500">

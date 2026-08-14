@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_14_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_14_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -421,6 +421,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_14_060000) do
     t.string "removed_email"
     t.string "role", default: "member", null: false
     t.datetime "tos_accepted_at"
+    t.json "unsplash_banner"
+    t.datetime "unsplash_banner_refreshed_at"
     t.datetime "updated_at", null: false
     t.string "username", null: false
     t.index ["banned_at"], name: "index_users_on_banned_at"

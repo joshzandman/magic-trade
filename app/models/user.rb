@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include User::Banner
+
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_one :presence, dependent: :delete

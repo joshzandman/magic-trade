@@ -208,7 +208,11 @@
       <div id="notification_toasts" class="pointer-events-none fixed <%= show_support_widget? ? "bottom-24" : "bottom-4" %> right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
     <% end %>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+    <% if content_for?(:profile_banner) %>
+      <%= yield :profile_banner %>
+    <% end %>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 <%= content_for?(:profile_banner) ? "pb-8 sm:pb-10" : "py-8 sm:py-10" %>">
       <%= yield %>
     </main>
 

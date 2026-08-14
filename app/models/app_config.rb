@@ -84,4 +84,8 @@ module AppConfig
   def geo_country_override
     ENV["GEO_COUNTRY_OVERRIDE"].to_s.strip.upcase.presence
   end
+
+  def unsplash_access_key
+    ENV["UNSPLASH_ACCESS_KEY"].to_s.strip
+  end
 end

@@ -59,6 +59,41 @@
       </div>
     </header>
 
+    <div class="profile-banner-editor border-b border-ink-100">
+      <%= render "users/banner", user: @user %>
+      <div class="profile-banner-editor-actions">
+        <%= form_with model: @user, url: profile_path, method: :patch, multipart: true, class: "inline" do |form| %>
+          <%= form.label :banner, "Upload photo", class: "btn-secondary !px-3 !py-1.5 text-xs cursor-pointer" %>
+          <%= form.file_field :banner,
+                accept: "image/jpeg,image/png,image/webp,image/gif",
+                class: "sr-only",
+                onchange: "this.form.requestSubmit()" %>
+        <% end %>
+        <% if @user.custom_banner? %>
+          <%= button_to "Use a sunset instead", profile_path,
+                method: :patch,
+                params: { user: { remove_banner: "1" } },
+                class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+        <% elsif @user.can_refresh_unsplash_banner? %>
+          <%= button_to "New sunset", profile_path,
+                method: :patch,
+                params: { user: { refresh_banner: "1" } },
+                class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+        <% else %>
+          <span class="text-xs text-ink-400">
+            New sunset in <%= distance_of_time_in_words(Time.current, @user.unsplash_refresh_available_at) %>
+          </span>
+        <% end %>
+        <p class="text-xs text-ink-500 sm:ml-auto">
+          <% if @user.custom_banner? %>
+            Your photo. JPEG, PNG, WebP, or GIF up to 8 MB.
+          <% else %>
+            Default is a random beach sunset from Unsplash.
+          <% end %>
+        </p>
+      </div>
+    </div>
+
     <%= render layout: "profiles/setting_row", locals: {
           label: "Display name",
           description: "Shown as your seller name on listings. Leave blank to use your first and last name.",

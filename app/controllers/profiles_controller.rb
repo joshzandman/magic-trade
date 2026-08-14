@@ -1,6 +1,7 @@
 class ProfilesController < ApplicationController
+  before_action :set_profile_user, only: %i[show update]
+
   def show
-    @user = Current.user
   end
 
   def edit
@@ -8,8 +9,36 @@ class ProfilesController < ApplicationController
   end
 
   def update
-    @user = Current.user
     attrs = profile_params
+
+    if banner_upload = attrs.delete(:banner).presence
+      if @user.attach_banner!(banner_upload)
+        redirect_to profile_path, notice: "Banner photo updated."
+      else
+        flash.now[:alert] = @user.errors.full_messages.to_sentence
+        render :show, status: :unprocessable_entity
+      end
+      return
+    end
+
+    if ActiveModel::Type::Boolean.new.cast(attrs.delete(:remove_banner))
+      @user.remove_custom_banner!
+      redirect_to profile_path, notice: "Custom banner removed. Showing a beach sunset again."
+      return
+    end
+
+    if ActiveModel::Type::Boolean.new.cast(attrs.delete(:refresh_banner))
+      unless @user.can_refresh_unsplash_banner?
+        wait = helpers.distance_of_time_in_words(Time.current, @user.unsplash_refresh_available_at)
+        redirect_to profile_path, alert: "You can pick a new sunset in #{wait}."
+        return
+      end
+
+      Unsplash::RandomSunset.assign!(@user, force: true)
+      @user.mark_unsplash_banner_refreshed!
+      redirect_to profile_path, notice: "New beach sunset applied."
+      return
+    end
 
     if ActiveModel::Type::Boolean.new.cast(params.dig(:user, :accept_tos))
       attrs = attrs.merge(tos_accepted_at: Time.current)
@@ -39,8 +68,16 @@ class ProfilesController < ApplicationController
 
   private
 
+  def set_profile_user
+    @user = Current.user
+    @user.ensure_unsplash_banner!
+  end
+
   def profile_params
-    params.require(:user).permit(:first_name, :last_name, :public_name, :username, :email_address, :paypal_email)
+    params.require(:user).permit(
+      :first_name, :last_name, :public_name, :username, :email_address, :paypal_email,
+      :banner, :remove_banner, :refresh_banner
+    )
   end
 
   def field_notice(attrs)

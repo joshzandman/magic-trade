@@ -84,6 +84,27 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Sign in to follow", response.body
   end
 
+  test "public profile shows an Unsplash beach sunset banner" do
+    get user_url(users(:seller))
+    assert_response :success
+    assert_select "img.profile-banner-image"
+    assert_no_match "Photo by", response.body
+    assert users(:seller).reload.unsplash_banner.present?
+  end
+
+  test "custom banner still shows on the public profile" do
+    seller = users(:seller)
+    seller.banner.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "banner.jpg",
+      content_type: "image/jpeg"
+    )
+
+    get user_url(seller)
+    assert_response :success
+    assert_select "img.profile-banner-image"
+  end
+
   test "banned profile hides listings and follow" do
     seller = users(:seller)
     Users::Ban.call(user: seller, by: users(:admin))

@@ -20,6 +20,78 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     %w[Save\ display\ name Save\ username Save\ name Save\ email Save\ PayPal\ email].each do |label|
       assert_select "input[type=submit][value=?][disabled]", label
     end
+    assert_select "img.profile-banner-image"
+    assert_match "Upload photo", response.body
+    assert_match "New sunset", response.body
+  end
+
+  test "upload a custom banner" do
+    sign_in_as users(:seller)
+    patch profile_url, params: { user: { banner: sample_photo_upload } }
+    assert_redirected_to profile_url
+    assert users(:seller).reload.custom_banner?
+    follow_redirect!
+    assert_match "Use a sunset instead", response.body
+    assert_no_match "New sunset", response.body
+  end
+
+  test "remove a custom banner" do
+    seller = users(:seller)
+    seller.banner.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "banner.jpg",
+      content_type: "image/jpeg"
+    )
+    sign_in_as seller
+
+    patch profile_url, params: { user: { remove_banner: "1" } }
+    assert_redirected_to profile_url
+    assert_not seller.reload.custom_banner?
+    assert seller.unsplash_banner.present?
+  end
+
+  test "refresh picks a new Unsplash sunset" do
+    sign_in_as users(:seller)
+    users(:seller).update!(unsplash_banner: Unsplash::RandomSunset::FALLBACKS.first)
+
+    patch profile_url, params: { user: { refresh_banner: "1" } }
+    assert_redirected_to profile_url
+    assert users(:seller).reload.unsplash_banner.present?
+    assert_match(/sunset/i, flash[:notice].to_s)
+    follow_redirect!
+    assert_match "New sunset in", response.body
+    assert_select "form button", text: "New sunset", count: 0
+  end
+
+  test "refresh is rate limited per user" do
+    sign_in_as users(:seller)
+    users(:seller).update!(
+      unsplash_banner: Unsplash::RandomSunset::FALLBACKS.first,
+      unsplash_banner_refreshed_at: Time.current
+    )
+    banner_id = users(:seller).unsplash_banner["id"]
+
+    patch profile_url, params: { user: { refresh_banner: "1" } }
+    assert_redirected_to profile_url
+    assert_match(/new sunset in/i, flash[:alert].to_s)
+    assert_equal banner_id, users(:seller).reload.unsplash_banner["id"]
+  end
+
+  test "rejects a non-image banner" do
+    sign_in_as users(:seller)
+    bad = Tempfile.new([ "note", ".txt" ])
+    bad.write("not an image")
+    bad.rewind
+
+    patch profile_url, params: {
+      user: { banner: Rack::Test::UploadedFile.new(bad.path, "text/plain") }
+    }
+
+    assert_response :unprocessable_entity
+    assert_not users(:seller).reload.custom_banner?
+    assert_match(/JPEG|banner/i, response.body)
+  ensure
+    bad.close!
   end
 
   test "edit redirects to show" do

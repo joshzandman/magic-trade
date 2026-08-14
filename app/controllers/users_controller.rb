@@ -3,6 +3,7 @@ class UsersController < ApplicationController
 
   def show
     @user = User.from_param!(params[:username].presence || params[:id])
+    @user.ensure_unsplash_banner!
     if params[:id].to_s.match?(/\A\d+\z/)
       redirect_to user_path(@user, request.query_parameters), status: :moved_permanently
       return
