@@ -45,6 +45,27 @@ class Unsplash::RandomSunsetTest < ActiveSupport::TestCase
     ENV["UNSPLASH_ACCESS_KEY"] = prior
   end
 
+  test "choose skips the current photo" do
+    first, second = Unsplash::RandomSunset::FALLBACKS.first(2)
+    photo = Unsplash::RandomSunset.new.choose([ first, second ], exclude_id: first["id"])
+
+    assert_equal second["id"], photo["id"]
+  end
+
+  test "refresh without an API key picks a different fallback" do
+    prior = AppConfig.unsplash_access_key
+    ENV["UNSPLASH_ACCESS_KEY"] = ""
+    user = users(:seller)
+
+    Unsplash::RandomSunset.assign!(user)
+    first_id = user.reload.unsplash_banner["id"]
+
+    Unsplash::RandomSunset.assign!(user, force: true)
+    assert_not_equal first_id, user.reload.unsplash_banner["id"]
+  ensure
+    ENV["UNSPLASH_ACCESS_KEY"] = prior
+  end
+
   test "fetch skips the API when the hourly budget is used up" do
     ENV["UNSPLASH_ACCESS_KEY"] = "test-key"
     client = Unsplash::RandomSunset.new

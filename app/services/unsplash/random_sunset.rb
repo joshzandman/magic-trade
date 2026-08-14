@@ -11,7 +11,9 @@ module Unsplash
     ALLOWED_HOST = "images.unsplash.com"
     API_BUDGET_PER_HOUR = 20
     API_BLOCK_TTL = 15.minutes
-    SEARCH_PER_PAGE = 20
+    SEARCH_PER_PAGE = 30
+    POOL_PAGES = 3
+    POOL_CACHE_TTL = 6.hours
 
     # Curated dark abstracts used when the API key is missing or the request
     # fails. Image URLs are Unsplash CDN hotlinks.
@@ -44,23 +46,67 @@ module Unsplash
       return user.unsplash_banner if user.unsplash_banner.present? && !force
 
       current_id = user.unsplash_banner.is_a?(Hash) ? user.unsplash_banner["id"] : nil
-      photo = fetch || fallback(exclude_id: current_id)
+      photo = fetch(exclude_id: current_id) || fallback(exclude_id: current_id)
       user.update!(unsplash_banner: photo)
       track_download(photo["download_location"])
       photo
     end
 
-    def fetch
-      key = AppConfig.unsplash_access_key
-      return if key.blank?
+    def fetch(exclude_id: nil)
+      return if AppConfig.unsplash_access_key.blank?
+
+      pool = photo_pool
+      return if pool.blank?
+
+      choose(pool, exclude_id: exclude_id)
+    end
+
+    def fallback(exclude_id: nil)
+      choose(FALLBACKS, exclude_id: exclude_id)&.dup
+    end
+
+    # Already-parsed photo hashes, or raw Unsplash search hits.
+    def choose(photos, exclude_id: nil)
+      pool = Array(photos).filter_map do |item|
+        next item if item.is_a?(Hash) && item["image_url"].present?
+
+        parse(item)
+      end
+      filtered = exclude_id.present? ? pool.reject { |photo| photo["id"] == exclude_id } : pool
+      (filtered.presence || pool).sample
+    end
+
+    def photo_pool
+      cached = Rails.cache.read(pool_cache_key)
+      return cached if cached.present?
       return if api_budget_exhausted?
 
+      pool = load_pool
+      Rails.cache.write(pool_cache_key, pool, expires_in: POOL_CACHE_TTL) if pool.present?
+      pool.presence
+    end
+
+    def load_pool
+      photos = []
+      (1..POOL_PAGES).each do |page|
+        break if api_budget_exhausted?
+
+        results = search_page(page)
+        break if results.blank?
+
+        photos.concat(Array(results).filter_map { |item| parse(item) })
+      end
+      photos.uniq { |photo| photo["id"] }
+    end
+
+    def search_page(page)
       uri = URI(API_URL)
       uri.query = URI.encode_www_form(
         query: QUERY,
         orientation: "landscape",
         content_filter: "high",
-        per_page: SEARCH_PER_PAGE
+        per_page: SEARCH_PER_PAGE,
+        page: page
       )
 
       http = Net::HTTP.new(uri.host, uri.port)
@@ -69,29 +115,19 @@ module Unsplash
       http.read_timeout = 4
 
       req = Net::HTTP::Get.new(uri)
-      req["Authorization"] = "Client-ID #{key}"
+      req["Authorization"] = "Client-ID #{AppConfig.unsplash_access_key}"
       req["Accept-Version"] = "v1"
 
       res = http.request(req)
       if res.is_a?(Net::HTTPSuccess)
         increment_api_budget!
-        return pick(JSON.parse(res.body)["results"])
+        return JSON.parse(res.body)["results"]
       end
 
       mark_api_blocked! if res.code.to_i == 403
       nil
     rescue StandardError
       nil
-    end
-
-    def fallback(exclude_id: nil)
-      pool = FALLBACKS.reject { |photo| photo["id"] == exclude_id }
-      pool = FALLBACKS if pool.empty?
-      pool.sample.dup
-    end
-
-    def pick(results)
-      Array(results).filter_map { |item| parse(item) }.sample
     end
 
     def parse(data)
@@ -169,6 +205,10 @@ module Unsplash
 
     def api_block_key
       "unsplash_api_blocked"
+    end
+
+    def pool_cache_key
+      "unsplash_photo_pool:#{QUERY}"
     end
 
     def track_download(location)
