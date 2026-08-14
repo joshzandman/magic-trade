@@ -31,6 +31,15 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "buyer-paypal@example.com", users(:buyer).reload.paypal_email
   end
 
+  test "update username" do
+    sign_in_as users(:seller)
+    patch profile_url, params: { user: { username: "wand-shop" } }
+    assert_redirected_to profile_url
+    assert_equal "wand-shop", users(:seller).reload.username
+    get user_url(users(:seller))
+    assert_response :success
+  end
+
   test "update display name" do
     sign_in_as users(:seller)
     patch profile_url, params: { user: { public_name: "Coin Kid" } }

@@ -6,10 +6,11 @@ Rails.application.routes.draw do
   resource :profile, only: %i[show edit update destroy]
   get "my_listings", to: "my_listings#index", as: :my_listings
 
-  resources :users, only: :show do
+  resources :users, only: [] do
     resources :follows, only: %i[create]
   end
   resources :follows, only: :destroy
+  get "users/:id", to: "users#show", constraints: { id: /\d+/ }, as: :legacy_user
 
   resources :listings do
     resources :orders, only: :create
@@ -113,4 +114,6 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "pages#home"
+
+  get "/:username", to: "users#show", as: :user, constraints: { username: User::USERNAME_ROUTE }
 end

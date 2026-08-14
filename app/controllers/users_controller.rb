@@ -2,7 +2,11 @@ class UsersController < ApplicationController
   allow_unauthenticated_access only: :show
 
   def show
-    @user = User.find(params[:id])
+    @user = User.from_param!(params[:username].presence || params[:id])
+    if params[:id].to_s.match?(/\A\d+\z/)
+      redirect_to user_path(@user, request.query_parameters), status: :moved_permanently
+      return
+    end
     @filter = params[:filter].to_s
     @filter = "all" unless %w[all active].include?(@filter)
 

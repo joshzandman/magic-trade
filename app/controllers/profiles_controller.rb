@@ -40,7 +40,7 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    params.require(:user).permit(:first_name, :last_name, :public_name, :email_address, :paypal_email, :country_code)
+    params.require(:user).permit(:first_name, :last_name, :public_name, :username, :email_address, :paypal_email, :country_code)
   end
 
   def field_notice(attrs)
@@ -54,6 +54,8 @@ class ProfilesController < ApplicationController
       "Country updated. Checkout will default shipping to #{@user.country_name}."
     elsif attrs.key?(:email_address)
       "Account email updated."
+    elsif attrs.key?(:username)
+      "Profile URL updated to /#{@user.username}."
     elsif attrs.key?(:public_name)
       if @user.public_name.present?
         "Display name updated. Listings will show “#{@user.public_name}”."

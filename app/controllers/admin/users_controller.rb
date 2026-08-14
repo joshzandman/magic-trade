@@ -55,7 +55,7 @@ module Admin
     private
 
     def set_user
-      @user = User.find(params[:id])
+      @user = User.from_param!(params[:id])
     end
   end
 end

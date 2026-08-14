@@ -5,6 +5,16 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get user_url(users(:seller))
     assert_response :success
     assert_match users(:seller).display_name, response.body
+    assert_match %r{/seller\z}, user_url(users(:seller))
+  end
+
+  test "numeric user url redirects to the username" do
+    seller = users(:seller)
+    get "/users/#{seller.id}"
+    assert_redirected_to user_path(seller)
+    follow_redirect!
+    assert_response :success
+    assert_match seller.display_name, response.body
   end
 
   test "public profile uses display name" do

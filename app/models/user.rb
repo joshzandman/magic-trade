@@ -27,6 +27,18 @@ class User < ApplicationRecord
 
   ROLES = %w[member admin].freeze
   COUNTRY_CODES = Geo::Restriction::ALLOWED_COUNTRIES
+  USERNAME_FORMAT = /\A[a-z][a-z0-9\-]{0,28}[a-z0-9]\z/
+  USERNAME_ROUTE = /[a-z][a-z0-9\-]{0,29}/
+  RESERVED_USERNAMES = %w[
+    session sessions presence password passwords registration registrations
+    profile profiles my_listings users user listings listing orders order
+    offers offer saved_searches saved_search wishlist wishlist_items
+    notifications notification conversations conversation support
+    support_messages purchases sold webhooks admin terms privacy
+    search up assets rails login logout signup signin sign-up sign-in
+    iso browse help about settings account accounts dashboard live
+    how-it-works how_it_works favicon robots sitemap api new edit
+  ].freeze
 
   scope :admins, -> { where(role: "admin") }
   scope :banned, -> { where.not(banned_at: nil) }
@@ -45,6 +57,7 @@ class User < ApplicationRecord
         OR LOWER(COALESCE(users.removed_email, '')) LIKE :term
         OR LOWER(COALESCE(users.name, '')) LIKE :term
         OR LOWER(COALESCE(users.public_name, '')) LIKE :term
+        OR LOWER(COALESCE(users.username, '')) LIKE :term
         OR LOWER(COALESCE(users.first_name, '')) LIKE :term
         OR LOWER(COALESCE(users.last_name, '')) LIKE :term
       SQL
@@ -73,6 +86,7 @@ class User < ApplicationRecord
   normalizes :first_name, with: ->(n) { n.to_s.strip.presence }
   normalizes :last_name, with: ->(n) { n.to_s.strip.presence }
   normalizes :public_name, with: ->(n) { n.to_s.strip.presence }
+  normalizes :username, with: ->(u) { u.present? ? User.normalize_username(u) : u }
 
   validates :email_address, presence: true, uniqueness: true
   validates :role, inclusion: { in: ROLES }
@@ -82,11 +96,48 @@ class User < ApplicationRecord
   def self.country_options
     COUNTRY_CODES.map { |code| [ Geo::Restriction.country_name(code), code ] }
   end
+
+  def self.reserved_username?(value)
+    RESERVED_USERNAMES.include?(normalize_username(value))
+  end
+
+  def self.normalize_username(value)
+    value.to_s.downcase.gsub(/[^a-z0-9]+/, "-").gsub(/\A-+|-+\z/, "").slice(0, 30)
+  end
+
+  def self.unique_username_from(source, exclude_id: nil)
+    base = normalize_username(source.to_s.split("@").first)
+    base = "member" if base.blank? || reserved_username?(base) || base.length < 2 || base.match?(/\A[^a-z]/)
+    candidate = base
+    n = 2
+    scope = exclude_id ? where.not(id: exclude_id) : all
+    while reserved_username?(candidate) || scope.exists?(username: candidate)
+      suffix = "-#{n}"
+      candidate = "#{base.slice(0, 30 - suffix.length)}#{suffix}"
+      n += 1
+    end
+    candidate
+  end
+
+  def self.from_param!(value)
+    raw = value.to_s
+    user = if raw.match?(/\A\d+\z/)
+      find_by(id: raw) || find_by!(username: raw)
+    else
+      find_by!(username: raw.downcase)
+    end
+    user
+  end
+
   validates :paypal_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :first_name, presence: true, length: { maximum: 80 }
   validates :last_name, presence: true, length: { maximum: 80 }
   validates :public_name, length: { maximum: 80 }, allow_blank: true
+  validates :username, presence: true, uniqueness: { case_sensitive: false },
+    length: { in: 2..30 }, format: { with: USERNAME_FORMAT, message: "must be letters, numbers, or hyphens" }
+  validate :username_not_reserved
 
+  before_validation :assign_username, on: :create
   before_validation :sync_full_name
 
   def admin?
@@ -150,6 +201,10 @@ class User < ApplicationRecord
     public_name.presence || legal_name
   end
 
+  def to_param
+    username.presence || id.to_s
+  end
+
   def country_name
     Geo::Restriction.country_name(country_code)
   end
@@ -196,5 +251,18 @@ class User < ApplicationRecord
   def sync_full_name
     composed = [ first_name, last_name ].compact_blank.join(" ")
     self.name = composed if composed.present?
+  end
+
+  def assign_username
+    return if username.present?
+
+    self.username = self.class.unique_username_from(email_address)
+  end
+
+  def username_not_reserved
+    return if username.blank?
+    return unless self.class.reserved_username?(username)
+
+    errors.add(:username, "is reserved")
   end
 end

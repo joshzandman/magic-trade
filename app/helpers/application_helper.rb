@@ -135,6 +135,12 @@ module ApplicationHelper
       offer_path(Regexp.last_match(1))
     when %r{\A/admin/users/(\d+)\z}
       admin_user_path(Regexp.last_match(1))
+    when %r{\A/users/(\d+)\z}
+      found = User.find_by(id: Regexp.last_match(1))
+      user_path(found) if found
+    when %r{\A/([a-z][a-z0-9\-]{0,29})\z}
+      name = Regexp.last_match(1)
+      user_path(name) if User.exists?(username: name)
     end
   end
 

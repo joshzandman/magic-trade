@@ -4,6 +4,7 @@ seller:
   first_name: Demo
   last_name: Seller
   name: Demo Seller
+  username: seller
   role: member
   country_code: US
   paypal_email: seller-paypal@example.com
@@ -16,6 +17,7 @@ buyer:
   first_name: Demo
   last_name: Buyer
   name: Demo Buyer
+  username: buyer
   role: member
   country_code: US
   tos_accepted_at: <%= Time.current %>
@@ -27,6 +29,7 @@ admin:
   first_name: Admin
   last_name: User
   name: Admin User
+  username: admin-user
   role: admin
   country_code: US
   paypal_email: admin-paypal@example.com
@@ -39,6 +42,7 @@ other_seller:
   first_name: Other
   last_name: Seller
   name: Other Seller
+  username: other
   role: member
   country_code: CA
   paypal_email: other-paypal@example.com
