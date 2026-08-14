@@ -26,6 +26,14 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match listings(:active_wand).title, response.body
   end
 
+  test "listing shows public display name when set" do
+    users(:seller).update!(public_name: "Wand Wizard")
+    get listing_url(listings(:active_wand))
+    assert_response :success
+    assert_match "Wand Wizard", response.body
+    assert_no_match "Demo Seller", response.body
+  end
+
   test "guest sees create account CTA instead of buy button" do
     get listing_url(listings(:active_wand))
     assert_response :success
@@ -116,12 +124,16 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "buyer sees ship-to options and the matching total" do
     listings(:active_wand).update!(shipping_us_cents: 800, shipping_ca_cents: 2200)
+    users(:buyer).update!(country_code: "CA")
     sign_in_as users(:buyer)
-    get listing_url(listings(:active_wand)), headers: geo_headers("CA")
+    get listing_url(listings(:active_wand)), headers: geo_headers("US")
     assert_response :success
     assert_match "+ $8.00 USA · + $22.00 Canada", response.body
-    assert_select "input[name=ship_to][value=CA][checked]"
+    assert_select "input[name=ship_to_display][value=CA][checked]"
+    assert_select "input[name=ship_to_display][value=US][disabled]"
+    assert_select "input[type=hidden][name=ship_to][value=CA]"
     assert_select "[data-ship-to-target=total]", text: "62.00"
+    assert_match "Locked to your profile country", response.body
   end
 
   test "new is available when signed in without creating a record" do

@@ -21,7 +21,7 @@ module Orders
       @tos_accepted = tos_accepted
       @offer = offer
       @country_code = country_code
-      @ship_to = Listing.normalize_ship_to(ship_to.presence || country_code)
+      @ship_to = resolve_ship_to(buyer, ship_to, country_code)
     end
 
     def call
@@ -67,6 +67,16 @@ module Orders
     rescue Paypal::Client::Error => e
       order&.update!(status: "cancelled")
       raise Error, "PayPal error: #{e.message}"
+    end
+
+    private
+
+    def resolve_ship_to(buyer, ship_to, country_code)
+      if buyer && Geo::Restriction.allowed_country?(buyer.country_code)
+        Listing.normalize_ship_to(buyer.country_code)
+      else
+        Listing.normalize_ship_to(ship_to.presence || country_code)
+      end
     end
   end
 end

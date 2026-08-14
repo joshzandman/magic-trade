@@ -1,36 +1,39 @@
 <% ship_to = local_assigns.fetch(:ship_to, "US") %>
 <% listing = local_assigns.fetch(:listing) %>
+<% locked_to = local_assigns[:locked_to].presence %>
+<% locked_to = Listing.normalize_ship_to(locked_to) if locked_to %>
 
 <div>
   <p class="label">Ship to <%= req %></p>
+  <% if locked_to %>
+    <%= hidden_field_tag :ship_to, locked_to %>
+    <p class="mt-1 text-xs text-ink-500">
+      Locked to your profile country.
+      <%= link_to "Change in Profile", profile_path, class: "font-medium text-ink-700 underline decoration-gold-300 underline-offset-2 hover:text-ink-900" %>
+    </p>
+  <% end %>
   <div class="mt-1.5 grid gap-2 sm:grid-cols-2">
-    <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-700 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50">
-      <input type="radio"
-             name="ship_to"
-             value="US"
-             class="mt-0.5 h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400"
-             data-action="ship-to#sync"
-             <%= "checked" if ship_to == "US" %> />
-      <span>
-        <span class="font-medium text-ink-800">United States</span>
-        <span class="mt-0.5 block text-xs text-ink-500">
-          + $<%= number_with_precision(listing.shipping_us_dollars, precision: 2) %>
+    <% [
+      ["US", "United States", listing.shipping_us_dollars],
+      ["CA", "Canada", listing.shipping_ca_dollars]
+    ].each do |code, label, dollars| %>
+      <% locked_out = locked_to.present? && locked_to != code %>
+      <label class="flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm
+                    <%= locked_out ? "cursor-not-allowed border-ink-100 bg-ink-50/60 text-ink-400" : "cursor-pointer border-ink-200 bg-white text-ink-700 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50" %>">
+        <input type="radio"
+               name="<%= locked_to ? "ship_to_display" : "ship_to" %>"
+               value="<%= code %>"
+               class="mt-0.5 h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400 disabled:opacity-50"
+               data-action="ship-to#sync"
+               <%= "checked" if ship_to == code %>
+               <%= "disabled" if locked_out %> />
+        <span>
+          <span class="font-medium <%= locked_out ? "text-ink-400" : "text-ink-800" %>"><%= label %></span>
+          <span class="mt-0.5 block text-xs <%= locked_out ? "text-ink-400" : "text-ink-500" %>">
+            + $<%= number_with_precision(dollars, precision: 2) %>
+          </span>
         </span>
-      </span>
-    </label>
-    <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-700 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50">
-      <input type="radio"
-             name="ship_to"
-             value="CA"
-             class="mt-0.5 h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400"
-             data-action="ship-to#sync"
-             <%= "checked" if ship_to == "CA" %> />
-      <span>
-        <span class="font-medium text-ink-800">Canada</span>
-        <span class="mt-0.5 block text-xs text-ink-500">
-          + $<%= number_with_precision(listing.shipping_ca_dollars, precision: 2) %>
-        </span>
-      </span>
-    </label>
+      </label>
+    <% end %>
   </div>
 </div>

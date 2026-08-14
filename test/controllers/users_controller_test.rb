@@ -7,6 +7,14 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_match users(:seller).display_name, response.body
   end
 
+  test "public profile uses display name" do
+    users(:seller).update!(public_name: "Wand Wizard")
+    get user_url(users(:seller))
+    assert_response :success
+    assert_match "Wand Wizard", response.body
+    assert_no_match "Demo Seller", response.body
+  end
+
   test "profile shows active and sold listings by default" do
     get user_url(users(:seller))
     assert_response :success

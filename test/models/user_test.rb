@@ -14,6 +14,33 @@ class UserTest < ActiveSupport::TestCase
 
   test "display_name combines first and last" do
     assert_equal "Demo Seller", users(:seller).display_name
+    assert_equal "Demo Seller", users(:seller).legal_name
+  end
+
+  test "display_name prefers public_name" do
+    seller = users(:seller)
+    seller.update!(public_name: "The Wand Shop")
+    assert_equal "The Wand Shop", seller.display_name
+    assert_equal "Demo Seller", seller.legal_name
+
+    seller.update!(public_name: "  ")
+    assert_nil seller.public_name
+    assert_equal "Demo Seller", seller.display_name
+  end
+
+  test "new users must pick US or Canada" do
+    user = User.new(
+      first_name: "New",
+      last_name: "User",
+      email_address: "newcountry@example.com",
+      password: "password123",
+      password_confirmation: "password123"
+    )
+    assert_not user.valid?
+    assert_includes user.errors[:country_code], "can't be blank"
+
+    user.country_code = "US"
+    assert user.valid?
   end
 
   test "country_code must be US or CA when present" do

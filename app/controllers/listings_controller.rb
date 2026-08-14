@@ -16,7 +16,7 @@ class ListingsController < ApplicationController
   def show
     @public_preview = authenticated? && @listing.owned_by?(Current.user) && params[:preview].to_s == "1"
 
-    @ship_to = Listing.normalize_ship_to(request_country_code)
+    @ship_to = preferred_ship_to
 
     if authenticated? && !@public_preview
       @wishlist_item = Current.user.wishlist_items.find_by(listing: @listing)

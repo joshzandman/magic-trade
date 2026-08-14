@@ -38,6 +38,19 @@
       </div>
 
       <div>
+        <%= form.label :country_code, class: "label" do %>Country <%= req %><% end %>
+        <div class="mt-1.5 grid gap-2 sm:grid-cols-2">
+          <% User.country_options.each do |label, code| %>
+            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-800 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-50">
+              <%= form.radio_button :country_code, code, class: "h-4 w-4 border-ink-300 text-ink-900 focus:ring-gold-400" %>
+              <span class="font-medium"><%= label %></span>
+            </label>
+          <% end %>
+        </div>
+        <p class="field-hint">Used for shipping defaults. MagicShire is only available in these countries.</p>
+      </div>
+
+      <div>
         <%= form.label :paypal_email, "PayPal email (optional)", class: "label" %>
         <%= form.email_field :paypal_email, autocomplete: "email", class: "input", placeholder: "you@paypal.com" %>
         <p class="field-hint">Required later if you sell — where buyers send payment.</p>
@@ -54,7 +67,7 @@
       </div>
 
       <p class="text-xs leading-relaxed text-ink-500">
-        MagicShire is only available in the United States and Canada. Creating an account confirms you are in one of those countries.
+        Accounts can only be created from the United States and Canada.
       </p>
 
       <%= form.submit "Create account", class: "btn-primary w-full" %>

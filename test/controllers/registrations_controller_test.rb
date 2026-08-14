@@ -13,6 +13,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
           first_name: "New",
           last_name: "Magician",
           email_address: "newmagician@example.com",
+          country_code: "US",
           password: "password123",
           password_confirmation: "password123"
         }
@@ -21,6 +22,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
     user = User.find_by!(email_address: "newmagician@example.com")
     assert_equal "New Magician", user.display_name
+    assert_equal "US", user.country_code
     assert_nil user.paypal_email
     assert LiveEvent.exists?(kind: "signup", actor: user)
   end
@@ -33,6 +35,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
           last_name: "Ready",
           email_address: "sellerready@example.com",
           paypal_email: "pay@paypal.com",
+          country_code: "US",
           password: "password123",
           password_confirmation: "password123"
         }
@@ -43,11 +46,45 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert user.can_sell?
   end
 
-  test "new form includes optional paypal field" do
+  test "new form includes optional paypal field and country radios" do
     get new_registration_url
     assert_response :success
     assert_select "input[name='user[paypal_email]']"
     assert_match "optional", response.body
+    assert_select "input[name='user[country_code]'][value=US]"
+    assert_select "input[name='user[country_code]'][value=CA]"
+  end
+
+  test "create requires country" do
+    assert_no_difference "User.count" do
+      post registration_url, params: {
+        user: {
+          first_name: "No",
+          last_name: "Country",
+          email_address: "nocountry@example.com",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }, headers: geo_headers("US")
+    end
+    assert_response :unprocessable_entity
+    assert_match(/Country/i, response.body)
+  end
+
+  test "signup keeps the chosen country even if IP is the other one" do
+    assert_difference "User.count", 1 do
+      post registration_url, params: {
+        user: {
+          first_name: "Can",
+          last_name: "OnUsNet",
+          email_address: "canonus@example.com",
+          country_code: "CA",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }, headers: geo_headers("US")
+    end
+    assert_equal "CA", User.find_by!(email_address: "canonus@example.com").country_code
   end
 
   test "create requires first and last name" do
@@ -70,6 +107,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
           first_name: "Usa",
           last_name: "Buyer",
           email_address: "usabuyer@example.com",
+          country_code: "US",
           password: "password123",
           password_confirmation: "password123"
         }
@@ -87,6 +125,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
           first_name: "Can",
           last_name: "Seller",
           email_address: "canseller@example.com",
+          country_code: "CA",
           password: "password123",
           password_confirmation: "password123"
         }
@@ -110,6 +149,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
           first_name: "Blocked",
           last_name: "User",
           email_address: "blocked@example.com",
+          country_code: "US",
           password: "password123",
           password_confirmation: "password123"
         }
@@ -126,6 +166,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
           first_name: "Dup",
           last_name: "User",
           email_address: users(:buyer).email_address,
+          country_code: "US",
           password: "password123",
           password_confirmation: "password123"
         }

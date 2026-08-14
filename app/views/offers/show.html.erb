@@ -43,7 +43,7 @@
             ship_to_ca_value: listing.shipping_ca_cents.to_i
           },
           class: "mt-6 space-y-4" do %>
-      <%= render "listings/ship_to_fields", listing: listing, ship_to: @ship_to %>
+      <%= render "listings/ship_to_fields", listing: listing, ship_to: @ship_to, locked_to: locked_ship_to %>
       <label class="flex items-start gap-3 text-sm text-ink-700">
         <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
         <span>

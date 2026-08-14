@@ -4,13 +4,23 @@ module MarketplaceRegion
   extend ActiveSupport::Concern
 
   included do
-    helper_method :marketplace_region_allowed?, :request_country_code
+    helper_method :marketplace_region_allowed?, :request_country_code, :preferred_ship_to, :locked_ship_to
   end
 
   private
 
   def request_country_code
     @request_country_code ||= Geo::CountryLookup.code_for(request)
+  end
+
+  def locked_ship_to
+    return unless Current.user && Geo::Restriction.allowed_country?(Current.user.country_code)
+
+    Listing.normalize_ship_to(Current.user.country_code)
+  end
+
+  def preferred_ship_to
+    locked_ship_to || Listing.normalize_ship_to(request_country_code)
   end
 
   def marketplace_region_allowed?

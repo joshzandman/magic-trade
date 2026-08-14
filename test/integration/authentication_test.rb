@@ -21,6 +21,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
           first_name: "New",
           last_name: "User",
           email_address: "newbie@example.com",
+          country_code: "US",
           password: "password123",
           password_confirmation: "password123"
         }

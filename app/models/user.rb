@@ -44,6 +44,7 @@ class User < ApplicationRecord
         LOWER(users.email_address) LIKE :term
         OR LOWER(COALESCE(users.removed_email, '')) LIKE :term
         OR LOWER(COALESCE(users.name, '')) LIKE :term
+        OR LOWER(COALESCE(users.public_name, '')) LIKE :term
         OR LOWER(COALESCE(users.first_name, '')) LIKE :term
         OR LOWER(COALESCE(users.last_name, '')) LIKE :term
       SQL
@@ -71,13 +72,20 @@ class User < ApplicationRecord
   normalizes :paypal_email, with: ->(e) { e.present? ? e.strip.downcase : e }
   normalizes :first_name, with: ->(n) { n.to_s.strip.presence }
   normalizes :last_name, with: ->(n) { n.to_s.strip.presence }
+  normalizes :public_name, with: ->(n) { n.to_s.strip.presence }
 
   validates :email_address, presence: true, uniqueness: true
   validates :role, inclusion: { in: ROLES }
   validates :country_code, inclusion: { in: COUNTRY_CODES }, allow_blank: true
+  validates :country_code, presence: true, on: :create
+
+  def self.country_options
+    COUNTRY_CODES.map { |code| [ Geo::Restriction.country_name(code), code ] }
+  end
   validates :paypal_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :first_name, presence: true, length: { maximum: 80 }
   validates :last_name, presence: true, length: { maximum: 80 }
+  validates :public_name, length: { maximum: 80 }, allow_blank: true
 
   before_validation :sync_full_name
 
@@ -133,9 +141,13 @@ class User < ApplicationRecord
     Rating.count_for(self)
   end
 
-  def display_name
+  def legal_name
     full = [ first_name, last_name ].compact_blank.join(" ")
     full.presence || name.presence || email_address.to_s.split("@").first
+  end
+
+  def display_name
+    public_name.presence || legal_name
   end
 
   def country_name

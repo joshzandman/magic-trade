@@ -31,6 +31,40 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "buyer-paypal@example.com", users(:buyer).reload.paypal_email
   end
 
+  test "update display name" do
+    sign_in_as users(:seller)
+    patch profile_url, params: { user: { public_name: "Coin Kid" } }
+    assert_redirected_to profile_url
+    assert_equal "Coin Kid", users(:seller).reload.public_name
+    assert_match(/Display name updated/i, flash[:notice].to_s)
+
+    patch profile_url, params: { user: { public_name: "" } }
+    assert_redirected_to profile_url
+    assert_nil users(:seller).reload.public_name
+    assert_match(/cleared/i, flash[:notice].to_s)
+  end
+
+  test "saved display name is prefilled in the profile edit field" do
+    users(:seller).update!(public_name: "Wand Wizard")
+    sign_in_as users(:seller)
+    get profile_url
+    assert_response :success
+    assert_select "input[name='user[public_name]'][value=?]", "Wand Wizard"
+    assert_select "[data-inline-edit-target=display]", text: /Wand Wizard/
+    assert_no_match "Not set — listings show", response.body
+  end
+
+  test "saving a display name then reopening profile still prefills the field" do
+    sign_in_as users(:seller)
+    patch profile_url, params: { user: { public_name: "The Coin Kid" } }
+    assert_redirected_to profile_url
+
+    get profile_url
+    assert_response :success
+    assert_select "input[name='user[public_name]'][value=?]", "The Coin Kid"
+    assert_equal "The Coin Kid", users(:seller).reload.public_name
+  end
+
   test "update name" do
     sign_in_as users(:buyer)
     patch profile_url, params: {
@@ -40,6 +74,15 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     users(:buyer).reload
     assert_equal "Alex", users(:buyer).first_name
     assert_equal "Buyer", users(:buyer).last_name
+  end
+
+  test "update country" do
+    sign_in_as users(:buyer)
+    assert_equal "US", users(:buyer).country_code
+    patch profile_url, params: { user: { country_code: "CA" } }
+    assert_redirected_to profile_url
+    assert_equal "CA", users(:buyer).reload.country_code
+    assert_match(/Canada/, flash[:notice].to_s)
   end
 
   test "update account email" do

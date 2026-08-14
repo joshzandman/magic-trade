@@ -109,11 +109,22 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
-  test "buyer checkout uses the Canada shipping fee" do
+  test "buyer checkout ignores a ship-to that does not match their country" do
     listing = listings(:cheap_silks)
     listing.update!(shipping_us_cents: 500, shipping_ca_cents: 1800)
     sign_in_as users(:buyer)
     post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "CA" }, headers: geo_headers("US")
+    order = Order.order(:id).last
+    assert_equal 500, order.shipping_cents
+    assert_equal "US", order.ship_to_country
+  end
+
+  test "buyer with a Canada profile is charged the Canada fee" do
+    listing = listings(:cheap_silks)
+    listing.update!(shipping_us_cents: 500, shipping_ca_cents: 1800)
+    users(:buyer).update!(country_code: "CA")
+    sign_in_as users(:buyer)
+    post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "US" }, headers: geo_headers("US")
     order = Order.order(:id).last
     assert_equal 1800, order.shipping_cents
     assert_equal "CA", order.ship_to_country

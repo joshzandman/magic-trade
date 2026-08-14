@@ -15,7 +15,7 @@ class OffersController < ApplicationController
   end
 
   def show
-    @ship_to = Listing.normalize_ship_to(request_country_code)
+    @ship_to = preferred_ship_to
   end
 
   def create

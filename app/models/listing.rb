@@ -102,6 +102,7 @@ class Listing < ApplicationRecord
           OR LOWER(COALESCE(users.first_name, '')) LIKE :term
           OR LOWER(COALESCE(users.last_name, '')) LIKE :term
           OR LOWER(COALESCE(users.name, '')) LIKE :term
+          OR LOWER(COALESCE(users.public_name, '')) LIKE :term
         SQL
         term: term
       )
