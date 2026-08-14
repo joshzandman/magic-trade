@@ -16,12 +16,12 @@
         <span class="badge-muted">Removed</span>
       <% end %>
     </div>
-    <p class="mt-2 text-sm text-ink-500"><%= @user.admin_email %></p>
+    <p class="mt-2 text-sm text-ink-500">Email · <%= @user.admin_email %></p>
+    <% if @user.paypal_email.present? && @user.paypal_email != @user.admin_email %>
+      <p class="mt-0.5 font-mono text-xs text-ink-400">PayPal · <%= @user.paypal_email %></p>
+    <% end %>
     <% if @user.country_name.present? %>
       <p class="mt-0.5 text-xs text-ink-400"><%= @user.country_name %></p>
-    <% end %>
-    <% if @user.paypal_email.present? %>
-      <p class="mt-0.5 font-mono text-xs text-ink-400"><%= @user.paypal_email %></p>
     <% end %>
   </div>
   <div class="flex flex-wrap items-center gap-2">

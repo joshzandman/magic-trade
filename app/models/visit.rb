@@ -25,7 +25,6 @@ class Visit < ApplicationRecord
     return false if rec.persisted?
 
     rec.save!
-    broadcast_daily
     true
   rescue ActiveRecord::RecordNotUnique
     false
@@ -52,15 +51,6 @@ class Visit < ApplicationRecord
 
   def self.today_total
     where(visited_on: Date.current).count
-  end
-
-  def self.broadcast_daily
-    Turbo::StreamsChannel.broadcast_replace_to(
-      LiveEvent::STREAM,
-      target: "admin_live_visits",
-      partial: "admin/live/visits",
-      locals: { months: month_rows, today_total: today_total }
-    )
   end
 
   def self.month_row(month, grouped)
