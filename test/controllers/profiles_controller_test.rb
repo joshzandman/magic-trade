@@ -14,6 +14,12 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     # Account dropdown header links here as "Edit profile"
     assert_match "Edit profile", response.body
     assert_match profile_path, response.body
+    assert_select "table.data-table", count: 0
+    assert_select ".profile-page"
+    assert_select ".profile-avatar"
+    %w[Save\ display\ name Save\ username Save\ name Save\ email Save\ PayPal\ email].each do |label|
+      assert_select "input[type=submit][value=?][disabled]", label
+    end
   end
 
   test "edit redirects to show" do
@@ -116,6 +122,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     }
     assert_response :unprocessable_entity
     assert_match "Email address has already been taken", response.body
+    assert_select "input[type=submit][value='Save email'][disabled]", count: 0
   end
 
   test "profile shows delete account with DELETE confirmation" do

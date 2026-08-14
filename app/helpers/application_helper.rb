@@ -97,6 +97,17 @@ module ApplicationHelper
     tag.span "*", class: "req", "aria-hidden": true
   end
 
+  def user_initials(user)
+    letters = [ user.first_name, user.last_name ].filter_map { |part| part.to_s.strip.first&.upcase }
+    return letters.join if letters.any?
+
+    user.display_name.to_s.gsub(/[^A-Za-z0-9]/, "").first(2).upcase.presence || "?"
+  end
+
+  def profile_field_unchanged?(user, *attrs)
+    attrs.all? { |attr| user.public_send(attr).to_s == user.attribute_in_database(attr).to_s }
+  end
+
   def money_field(form, method, **options)
     extra_style = options.delete(:style)
     tag.div(style: "position:relative") do

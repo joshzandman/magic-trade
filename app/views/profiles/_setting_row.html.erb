@@ -1,0 +1,40 @@
+<% errors = local_assigns.fetch(:errors, false) %>
+<% value = local_assigns[:value] %>
+<% empty_text = local_assigns[:empty] %>
+<% present = value.present? %>
+<% action_label = local_assigns[:action_label] || (present || empty_text.blank? ? "Edit" : "Add") %>
+<% value_class = local_assigns[:value_class] || "font-medium text-ink-900" %>
+
+<div data-controller="inline-edit" class="profile-row">
+  <div data-inline-edit-target="display" class="<%= "hidden" if errors %>">
+    <div class="profile-row-head">
+      <div class="min-w-0">
+        <p class="profile-row-label"><%= label %></p>
+        <% if local_assigns[:description].present? %>
+          <p class="profile-row-desc"><%= description %></p>
+        <% end %>
+      </div>
+      <button type="button"
+              data-action="inline-edit#edit"
+              class="profile-row-edit"
+              aria-label="<%= "#{action_label} #{label.to_s.downcase}" %>">
+        <%= action_label %>
+      </button>
+    </div>
+    <div class="profile-row-value">
+      <% if present %>
+        <p class="<%= value_class %>"><%= value %></p>
+      <% else %>
+        <p class="profile-row-empty"><%= empty_text %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <div data-inline-edit-target="form" class="<%= "hidden" unless errors %>">
+    <p class="profile-row-label"><%= label %></p>
+    <% if local_assigns[:description].present? %>
+      <p class="profile-row-desc mb-3"><%= description %></p>
+    <% end %>
+    <%= yield %>
+  </div>
+</div>
