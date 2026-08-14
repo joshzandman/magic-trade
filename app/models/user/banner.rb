@@ -5,7 +5,7 @@ module User::Banner
 
   BANNER_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
   BANNER_MAX_BYTES = 8.megabytes
-  SUNSET_REFRESH_COOLDOWN = 15.minutes
+  SUNSET_REFRESH_COOLDOWN = 2.minutes
 
   included do
     has_one_attached :banner
