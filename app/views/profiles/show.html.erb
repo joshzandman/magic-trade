@@ -81,18 +81,23 @@
                   params: { user: { refresh_banner: "1" } },
                   class: "btn-ghost !px-3 !py-1.5 text-xs" %>
           <% else %>
-            <span class="text-xs text-ink-400">
-              New background in <%= distance_of_time_in_words(Time.current, @user.unsplash_refresh_available_at) %>
-            </span>
+            <div data-controller="banner-cooldown"
+                 data-banner-cooldown-ends-at-value="<%= @user.unsplash_refresh_available_at.iso8601(3) %>">
+              <span class="text-xs text-ink-400" data-banner-cooldown-target="waiting">
+                Select a new background in <strong class="banner-cooldown-count" data-banner-cooldown-target="count"><%= @user.unsplash_refresh_seconds_remaining %></strong> seconds.
+              </span>
+              <template data-banner-cooldown-target="ready">
+                <%= button_to "New background", profile_path,
+                      method: :patch,
+                      params: { user: { refresh_banner: "1" } },
+                      class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+              </template>
+            </div>
           <% end %>
         </div>
-        <p class="text-xs text-ink-500">
-          <% if @user.custom_banner? %>
-            Your photo. JPEG, PNG, WebP, or GIF up to 8 MB.
-          <% else %>
-            Default is a random dark abstract background from Unsplash.
-          <% end %>
-        </p>
+        <% if @user.custom_banner? %>
+          <p class="text-xs text-ink-500">Your photo. JPEG, PNG, WebP, or GIF up to 8 MB.</p>
+        <% end %>
       </div>
     </div>
 

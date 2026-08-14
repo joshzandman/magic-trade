@@ -29,8 +29,8 @@ class ProfilesController < ApplicationController
 
     if ActiveModel::Type::Boolean.new.cast(attrs.delete(:refresh_banner))
       unless @user.can_refresh_unsplash_banner?
-        wait = helpers.distance_of_time_in_words(Time.current, @user.unsplash_refresh_available_at)
-        redirect_to profile_path, alert: "You can pick a new background in #{wait}."
+        wait = @user.unsplash_refresh_seconds_remaining
+        redirect_to profile_path, alert: "Select a new background in #{wait} seconds."
         return
       end
 

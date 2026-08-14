@@ -59,8 +59,11 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert users(:seller).reload.unsplash_banner.present?
     assert_match(/background/i, flash[:notice].to_s)
     follow_redirect!
-    assert_match "New background in", response.body
-    assert_select "form button", text: "New background", count: 0
+    assert_select "[data-controller=banner-cooldown]"
+    assert_select "[data-banner-cooldown-target=waiting]", text: /Select a new background in .* seconds/
+    seconds = css_select("[data-banner-cooldown-target=count]").text.to_i
+    assert_includes 115..120, seconds
+    assert_select "[data-controller=banner-cooldown] > form", count: 0
   end
 
   test "refresh is rate limited per user" do
@@ -73,7 +76,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     patch profile_url, params: { user: { refresh_banner: "1" } }
     assert_redirected_to profile_url
-    assert_match(/new background in/i, flash[:alert].to_s)
+    assert_match(/select a new background in \d+ seconds/i, flash[:alert].to_s)
     assert_equal banner_id, users(:seller).reload.unsplash_banner["id"]
   end
 

@@ -51,6 +51,10 @@ module User::Banner
     unsplash_banner_refreshed_at + SUNSET_REFRESH_COOLDOWN
   end
 
+  def unsplash_refresh_seconds_remaining
+    [ (unsplash_refresh_available_at - Time.current).ceil, 0 ].max
+  end
+
   def mark_unsplash_banner_refreshed!
     update_column(:unsplash_banner_refreshed_at, Time.current)
   end
