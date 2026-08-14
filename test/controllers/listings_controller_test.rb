@@ -21,9 +21,31 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
 
   # --- show ---
   test "show is public" do
-    get listing_url(listings(:active_wand))
+    listing = listings(:active_wand)
+    get listing_url(listing)
     assert_response :success
-    assert_match listings(:active_wand).title, response.body
+    assert_match listing.title, response.body
+    assert_match %r{/listings/#{listing.slug}\z}, listing_url(listing)
+  end
+
+  test "numeric listing url redirects to the slug" do
+    listing = listings(:active_wand)
+    get "/listings/#{listing.id}"
+    assert_redirected_to listing_path(listing)
+    assert_equal 301, response.status
+    follow_redirect!
+    assert_response :success
+    assert_match listing.title, response.body
+  end
+
+  test "numeric edit url redirects to the slug" do
+    listing = listings(:active_wand)
+    sign_in_as users(:seller)
+    get "/listings/#{listing.id}/edit"
+    assert_redirected_to edit_listing_path(listing)
+    assert_equal 301, response.status
+    follow_redirect!
+    assert_response :success
   end
 
   test "listing shows public display name when set" do

@@ -14,6 +14,6 @@ class SavedSearchMailerTest < ActionMailer::TestCase
     assert_match(/ISO match/i, email.subject)
     assert_match "wand", email.subject
     assert_match listing.title, email.body.encoded
-    assert_match "/listings/#{listing.id}", email.body.encoded
+    assert_match "/listings/#{listing.to_param}", email.body.encoded
   end
 end

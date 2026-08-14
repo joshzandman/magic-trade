@@ -56,5 +56,8 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_nil live_event_href(LiveEvent.new(url: "//evil.test"))
     assert_equal user_path(users(:seller)), live_event_href(LiveEvent.new(url: "/#{users(:seller).username}"))
     assert_equal user_path(users(:seller)), live_event_href(LiveEvent.new(url: "/users/#{users(:seller).id}"))
+    listing = listings(:active_wand)
+    assert_equal listing_path(listing), live_event_href(LiveEvent.new(url: "/listings/#{listing.id}"))
+    assert_equal listing_path(listing), live_event_href(LiveEvent.new(url: "/listings/#{listing.slug}"))
   end
 end

@@ -29,11 +29,18 @@ class Listing < ApplicationRecord
   MAX_SHIPPING_CENTS = 50_000
   MAX_PHOTOS = 3
   SHIP_TO_COUNTRIES = %w[US CA].freeze
+  SLUG_MAX = 80
+  SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+  RESERVED_SLUGS = %w[new edit].freeze
 
   # Draft shells may start with a blank title/price so photos can upload first.
   # Publishing / non-draft rows still require a real title and price.
   validates :title, length: { maximum: 120 }, allow_blank: true
   validates :title, presence: true, unless: :draft?
+  validates :slug, uniqueness: { case_sensitive: false }, allow_blank: true
+  validates :slug, presence: true, unless: :draft?
+  validates :slug, format: { with: SLUG_FORMAT }, allow_blank: true
+  validate :slug_not_reserved
   validates :description, length: { maximum: 5_000 }, allow_blank: true
   validates :condition, inclusion: { in: CONDITIONS.keys }
   validates :status, inclusion: { in: STATUSES }
@@ -50,6 +57,7 @@ class Listing < ApplicationRecord
   }
   validates :currency, presence: true
 
+  before_validation :assign_slug
   before_validation :sync_shipping_columns
 
   SORTS = {
@@ -124,6 +132,41 @@ class Listing < ApplicationRecord
     self.price_cents = (BigDecimal(value.to_s) * 100).round
   rescue ArgumentError, TypeError
     self.price_cents = nil
+  end
+
+  def self.reserved_slug?(value)
+    RESERVED_SLUGS.include?(normalize_slug(value))
+  end
+
+  def self.normalize_slug(value)
+    value.to_s.parameterize.gsub(/[^a-z0-9]+/, "-").gsub(/\A-+|-+\z/, "").slice(0, SLUG_MAX)
+  end
+
+  def self.unique_slug_from(source, exclude_id: nil)
+    base = normalize_slug(source)
+    base = "listing" if base.blank? || reserved_slug?(base) || base.match?(/\A\d+\z/)
+    candidate = base
+    n = 2
+    scope = exclude_id ? where.not(id: exclude_id) : all
+    while reserved_slug?(candidate) || candidate.match?(/\A\d+\z/) || scope.exists?(slug: candidate)
+      suffix = "-#{n}"
+      candidate = "#{base.slice(0, SLUG_MAX - suffix.length)}#{suffix}"
+      n += 1
+    end
+    candidate
+  end
+
+  def self.from_param!(value)
+    raw = value.to_s
+    if raw.match?(/\A\d+\z/)
+      find_by(id: raw) || find_by!(slug: raw)
+    else
+      find_by!(slug: raw.downcase)
+    end
+  end
+
+  def to_param
+    slug.presence || id.to_s
   end
 
   def self.normalize_ship_to(code)
@@ -314,6 +357,20 @@ class Listing < ApplicationRecord
   end
 
   private
+
+  def assign_slug
+    return if slug.present?
+    return if title.blank?
+
+    self.slug = self.class.unique_slug_from(title, exclude_id: id)
+  end
+
+  def slug_not_reserved
+    return if slug.blank?
+    return unless self.class.reserved_slug?(slug)
+
+    errors.add(:slug, "is reserved")
+  end
 
   def dollars_to_cents(value)
     return 0 if value.blank?

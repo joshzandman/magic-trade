@@ -4,7 +4,7 @@ class WishlistItemsController < ApplicationController
   end
 
   def create
-    listing = Listing.find(params[:listing_id])
+    listing = Listing.from_param!(params[:listing_id])
     item = Current.user.wishlist_items.find_or_initialize_by(listing: listing)
 
     if item.persisted? || item.save

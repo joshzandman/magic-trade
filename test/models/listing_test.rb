@@ -2,6 +2,70 @@ require "test_helper"
 
 class ListingTest < ActiveSupport::TestCase
   include ActionMailer::TestHelper
+  test "assigns a unique slug from the title on create" do
+    listing = Listing.create!(
+      user: users(:seller),
+      title: "Used ebony wand copy",
+      condition: "good",
+      price_cents: 2_000,
+      currency: "USD",
+      status: "draft"
+    )
+    assert_equal "used-ebony-wand-copy", listing.slug
+    assert_equal "used-ebony-wand-copy", listing.to_param
+  end
+
+  test "suffixes colliding slugs" do
+    listing = Listing.create!(
+      user: users(:seller),
+      title: "Used ebony wand",
+      condition: "good",
+      price_cents: 2_000,
+      currency: "USD",
+      status: "draft"
+    )
+    assert_equal "used-ebony-wand-2", listing.slug
+  end
+
+  test "reserved titles become listing" do
+    listing = Listing.create!(
+      user: users(:seller),
+      title: "New",
+      condition: "good",
+      price_cents: 2_000,
+      currency: "USD",
+      status: "draft"
+    )
+    assert_equal "listing", listing.slug
+  end
+
+  test "numeric titles are not used as slugs" do
+    listing = Listing.create!(
+      user: users(:seller),
+      title: "9",
+      condition: "good",
+      price_cents: 2_000,
+      currency: "USD",
+      status: "draft"
+    )
+    assert_equal "listing", listing.slug
+    assert_not_equal listing.id.to_s, listing.slug
+  end
+
+  test "slug stays stable after the title changes" do
+    listing = listings(:active_wand)
+    original = listing.slug
+    listing.update!(title: "Brand new wand name")
+    assert_equal original, listing.reload.slug
+    assert_equal original, listing.to_param
+  end
+
+  test "from_param! finds by slug or numeric id" do
+    listing = listings(:active_wand)
+    assert_equal listing, Listing.from_param!(listing.slug)
+    assert_equal listing, Listing.from_param!(listing.id.to_s)
+  end
+
   test "condition dropdown includes short hints" do
     labels = Listing.condition_options.map(&:first)
     assert_includes labels, "Like new — barely used"

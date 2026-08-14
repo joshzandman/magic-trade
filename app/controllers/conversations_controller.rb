@@ -21,7 +21,7 @@ class ConversationsController < ApplicationController
 
   # Compose UI only — does not create a conversation until the first message is sent.
   def new
-    @listing = Listing.find(params[:listing_id])
+    @listing = Listing.from_param!(params[:listing_id])
     return unless ensure_can_message_listing!(@listing)
 
     existing = Conversation.find_for(listing: @listing, buyer: Current.user)
@@ -41,7 +41,7 @@ class ConversationsController < ApplicationController
 
   # Creates the conversation only when the first message body is present.
   def create
-    @listing = Listing.find(params[:listing_id])
+    @listing = Listing.from_param!(params[:listing_id])
     return unless ensure_can_message_listing!(@listing)
     return unless ensure_messaging_allowed!(@listing)
 

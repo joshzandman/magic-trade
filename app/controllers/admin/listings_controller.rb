@@ -29,7 +29,7 @@ module Admin
     private
 
     def set_listing
-      @listing = Listing.find(params[:id])
+      @listing = Listing.from_param!(params[:id])
     end
   end
 end

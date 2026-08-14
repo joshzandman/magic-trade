@@ -14,7 +14,7 @@ class AdminMailerTest < ActionMailer::TestCase
     assert_match listing.title, email.body.encoded
     assert_match listing.user.display_name, email.body.encoded
     assert_match "/admin", email.body.encoded
-    assert_match "/listings/#{listing.id}", email.body.encoded
+    assert_match "/listings/#{listing.to_param}", email.body.encoded
   end
 
   test "smtp_test" do

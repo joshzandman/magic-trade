@@ -35,7 +35,7 @@ class OrdersController < ApplicationController
   end
 
   def create
-    listing = Listing.find(params[:listing_id])
+    listing = Listing.from_param!(params[:listing_id])
     unless marketplace_region_allowed?
       redirect_to listing_path(listing), alert: Geo::Restriction.message_for(:purchase)
       return

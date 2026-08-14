@@ -13,6 +13,6 @@ class ListingMailerTest < ActionMailer::TestCase
     assert_equal "Your listing is live: “#{listing.title}”", email.subject
     assert_match listing.title, email.body.encoded
     assert_match listing.user.display_name, email.body.encoded
-    assert_match "/listings/#{listing.id}", email.body.encoded
+    assert_match "/listings/#{listing.to_param}", email.body.encoded
   end
 end

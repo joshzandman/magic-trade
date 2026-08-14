@@ -1,6 +1,7 @@
 active_wand:
   user: seller
   title: Used ebony wand
+  slug: used-ebony-wand
   description: Light stage wear, solid condition.
   condition: good
   price_cents: 4000
@@ -10,6 +11,7 @@ active_wand:
 expensive_deck:
   user: seller
   title: Marked deck worker
+  slug: marked-deck-worker
   description: Walkaround ready.
   condition: like_new
   price_cents: 7500
@@ -19,6 +21,7 @@ expensive_deck:
 cheap_silks:
   user: other_seller
   title: Jewel-tone silks
+  slug: jewel-tone-silks
   description: Dozen silks.
   condition: good
   price_cents: 1800
@@ -28,6 +31,7 @@ cheap_silks:
 draft_item:
   user: seller
   title: Draft only listing
+  slug: draft-only-listing
   description: Not public.
   condition: poor
   price_cents: 1000
@@ -37,6 +41,7 @@ draft_item:
 sold_item:
   user: seller
   title: Already sold hat
+  slug: already-sold-hat
   description: Gone.
   condition: good
   price_cents: 5000

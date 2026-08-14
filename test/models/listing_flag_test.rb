@@ -45,7 +45,7 @@ class ListingFlagTest < ActiveSupport::TestCase
     note = admin.notifications.where(kind: "listing_flagged").order(:id).last
     assert_match "flagged", note.title.downcase
     assert_match "Possible counterfeit", note.body
-    assert_equal "/listings/#{listings(:active_wand).id}", note.url
+    assert_equal "/listings/#{listings(:active_wand).to_param}", note.url
     assert_equal users(:buyer), note.actor
   end
 end

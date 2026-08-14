@@ -23,7 +23,7 @@ class SavedSearchTest < ActiveSupport::TestCase
 
     note = users(:buyer).notifications.where(kind: "saved_search").last
     assert_includes note.title, "gimmick"
-    assert_equal "/listings/#{listing.id}", note.url
+    assert_equal "/listings/#{listing.to_param}", note.url
   end
 
   test "follower still gets an ISO email when a watched item is listed" do

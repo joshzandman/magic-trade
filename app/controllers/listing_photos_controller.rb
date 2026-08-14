@@ -56,7 +56,7 @@ class ListingPhotosController < ApplicationController
   private
 
   def set_listing
-    @listing = Listing.find(params[:listing_id])
+    @listing = Listing.from_param!(params[:listing_id])
   end
 
   def block_if_sold!

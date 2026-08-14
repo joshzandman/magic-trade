@@ -6,6 +6,7 @@ class ListingsController < ApplicationController
   before_action :require_listing_owner!, only: %i[edit update destroy]
   before_action :require_public_or_privileged!, only: :show
   before_action :block_edit_if_sold!, only: %i[edit update]
+  before_action :redirect_legacy_listing_id, only: %i[show edit]
   before_action -> { require_marketplace_region!(:sell) }, only: %i[new create edit update destroy]
 
   def index
@@ -88,7 +89,20 @@ class ListingsController < ApplicationController
   private
 
   def set_listing
-    @listing = Listing.find(params[:id])
+    @listing = Listing.from_param!(params[:id])
+  end
+
+  def redirect_legacy_listing_id
+    return unless request.get?
+    return unless params[:id].to_s.match?(/\A\d+\z/)
+    return if @listing.slug.blank?
+
+    location = if action_name == "edit"
+      edit_listing_path(@listing, request.query_parameters)
+    else
+      listing_path(@listing, request.query_parameters)
+    end
+    redirect_to location, status: :moved_permanently
   end
 
   def require_public_or_privileged!

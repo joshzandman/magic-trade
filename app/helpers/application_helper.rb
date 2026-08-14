@@ -130,7 +130,11 @@ module ApplicationHelper
     when %r{\A/orders/(\d+)\z}
       order_path(Regexp.last_match(1))
     when %r{\A/listings/(\d+)\z}
-      listing_path(Regexp.last_match(1))
+      found = Listing.find_by(id: Regexp.last_match(1))
+      listing_path(found) if found
+    when %r{\A/listings/([a-z0-9]+(?:-[a-z0-9]+)*)\z}
+      found = Listing.find_by(slug: Regexp.last_match(1))
+      listing_path(found) if found
     when %r{\A/offers/(\d+)\z}
       offer_path(Regexp.last_match(1))
     when %r{\A/admin/users/(\d+)\z}
