@@ -24,25 +24,28 @@ class SavedSearch < ApplicationRecord
       listing.description,
       listing.user&.first_name,
       listing.user&.last_name,
-      listing.user&.name
+      listing.user&.name,
+      listing.user&.public_name
     ].compact.join(" ").downcase
 
     haystack.include?(query_key)
   end
 
-  def notify_match!(listing)
+  def notify_match!(listing, in_app: true)
     return unless matches?(listing)
     return if user_id == listing.user_id
 
-    Notification.notify!(
-      user: user,
-      actor: listing.user,
-      kind: "saved_search",
-      title: "New match for “#{query}”",
-      body: "#{listing.title} · $#{format("%.2f", listing.price_dollars)} · #{listing.condition_label}",
-      url: Rails.application.routes.url_helpers.listing_path(listing),
-      notifiable: listing
-    )
+    if in_app
+      Notification.notify!(
+        user: user,
+        actor: listing.user,
+        kind: "saved_search",
+        title: "New match for “#{query}”",
+        body: "#{listing.title} · $#{format("%.2f", listing.price_dollars)} · #{listing.condition_label}",
+        url: Rails.application.routes.url_helpers.listing_path(listing),
+        notifiable: listing
+      )
+    end
     SavedSearchMailer.match_found(self, listing).deliver_later
     update_column(:last_notified_at, Time.current)
   end

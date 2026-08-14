@@ -1,6 +1,6 @@
 Hi <%= @user.display_name %>,
 
-A new listing matches your saved search "<%= @saved_search.query %>":
+A new listing matches what you're in search of ("<%= @saved_search.query %>"):
 
 <%= @listing.title %>
 $<%= number_with_precision(@listing.price_dollars, precision: 2) %> · <%= @listing.condition_label %>

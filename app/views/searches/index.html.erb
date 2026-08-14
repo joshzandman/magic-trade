@@ -31,8 +31,33 @@
 <% end %>
 
 <% if @query.blank? %>
-  <div class="card border-dashed p-10 text-center text-sm text-ink-500">
-    Start typing to search active listings.
+  <div class="card max-w-xl space-y-4 p-6 sm:p-8">
+    <div>
+      <h2 class="font-semibold text-ink-900">In search of</h2>
+      <p class="mt-1 text-sm text-ink-500">
+        Don’t see it listed? Tell us what you want. We’ll notify you in the app and by email when a match goes live.
+      </p>
+    </div>
+    <% if authenticated? %>
+      <%= form_with url: saved_searches_path, method: :post, class: "flex flex-col gap-3 sm:flex-row sm:items-end" do %>
+        <div class="min-w-0 flex-1">
+          <label for="iso_query" class="label">What are you looking for?</label>
+          <input id="iso_query"
+                 type="text"
+                 name="query"
+                 required
+                 maxlength="<%= SavedSearch::MAX_QUERY %>"
+                 placeholder="Chop cup, Invisible Deck…"
+                 class="input" />
+        </div>
+        <%= submit_tag "Notify me when it’s listed", class: "btn-primary cursor-pointer" %>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-ink-600">
+        <%= link_to "Sign in", new_session_path, class: "font-medium text-ink-800 underline decoration-gold-300 underline-offset-2 hover:text-ink-950" %>
+        to post an ISO.
+      </p>
+    <% end %>
   </div>
 <% elsif @listings.any? %>
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -42,13 +67,13 @@
     <% if authenticated? %>
       <% existing = Current.user.saved_searches.find_by(query_key: SavedSearch.normalize_query(@query).downcase) %>
       <% if existing %>
-        <p class="text-xs font-medium text-ink-500">Saved · <%= link_to "Manage", saved_searches_path, class: "underline decoration-ink-200 underline-offset-2" %></p>
+        <p class="text-xs font-medium text-ink-500">Watching · <%= link_to "Manage ISO", saved_searches_path, class: "underline decoration-ink-200 underline-offset-2" %></p>
       <% else %>
-        <%= button_to "Save this search", saved_searches_path, method: :post, params: { query: @query },
+        <%= button_to "Notify me if this is listed", saved_searches_path, method: :post, params: { query: @query },
               class: "btn-secondary !py-1.5 !px-3 text-xs cursor-pointer" %>
       <% end %>
     <% else %>
-      <%= link_to "Sign in to save this search", new_session_path, class: "text-xs font-semibold text-gold-800 underline decoration-gold-300 underline-offset-2" %>
+      <%= link_to "Sign in to get notified", new_session_path, class: "text-xs font-semibold text-gold-800 underline decoration-gold-300 underline-offset-2" %>
     <% end %>
   </div>
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -57,18 +82,18 @@
 <% else %>
   <div class="card border-dashed p-10 text-center">
     <p class="font-display text-xl text-ink-800">No results for “<%= @query %>”</p>
-    <p class="mt-2 text-sm text-ink-500">Try a different keyword, or save this search and we’ll tell you when something matches.</p>
+    <p class="mt-2 text-sm text-ink-500">Nothing live matches that yet. Get notified when someone lists it.</p>
     <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
       <% if authenticated? %>
         <% existing = Current.user.saved_searches.find_by(query_key: SavedSearch.normalize_query(@query).downcase) %>
         <% if existing %>
-          <%= link_to "Saved searches", saved_searches_path, class: "btn-secondary" %>
+          <%= link_to "Manage ISO", saved_searches_path, class: "btn-secondary" %>
         <% else %>
-          <%= button_to "Save this search", saved_searches_path, method: :post, params: { query: @query },
+          <%= button_to "Get notified when this is available", saved_searches_path, method: :post, params: { query: @query },
                 class: "btn-primary cursor-pointer" %>
         <% end %>
       <% else %>
-        <%= link_to "Sign in to save this search", new_session_path, class: "btn-primary" %>
+        <%= link_to "Get notified when this is available", new_session_path, class: "btn-primary" %>
       <% end %>
       <%= link_to "Browse listings", listings_path, class: "btn-secondary" %>
     </div>

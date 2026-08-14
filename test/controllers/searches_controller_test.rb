@@ -25,6 +25,31 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
     assert_match listings(:active_wand).title, response.body
   end
 
+  test "empty search page offers ISO" do
+    sign_in_as users(:buyer)
+    get search_url
+    assert_response :success
+    assert_match "In search of", response.body
+    assert_match "What are you looking for?", response.body
+    assert_no_match "Start typing to search", response.body
+  end
+
+  test "suggest empty state offers notify instead of browse all" do
+    sign_in_as users(:buyer)
+    get search_suggest_url, params: { q: "zzznomatchxyz" }
+    assert_response :success
+    assert_match "Get notified when this is available", response.body
+    assert_no_match "Browse all listings", response.body
+  end
+
+  test "suggest empty state sends guests to sign in" do
+    get search_suggest_url, params: { q: "zzznomatchxyz" }
+    assert_response :success
+    assert_match "Get notified when this is available", response.body
+    assert_match new_session_path, response.body
+    assert_no_match "Browse all listings", response.body
+  end
+
   test "suggest ignores short queries" do
     get search_suggest_url, params: { q: "w" }
     assert_response :success

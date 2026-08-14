@@ -16,7 +16,7 @@ class SavedSearchTest < ActiveSupport::TestCase
     listing.update!(title: "Pocket gimmick", status: "pending")
 
     assert_difference -> { users(:buyer).notifications.where(kind: "saved_search").count }, 1 do
-      assert_enqueued_emails 2 do
+      assert_enqueued_email_with SavedSearchMailer, :match_found, args: [ search, listing ] do
         listing.approve!
       end
     end
@@ -24,6 +24,21 @@ class SavedSearchTest < ActiveSupport::TestCase
     note = users(:buyer).notifications.where(kind: "saved_search").last
     assert_includes note.title, "gimmick"
     assert_equal "/listings/#{listing.id}", note.url
+  end
+
+  test "follower still gets an ISO email when a watched item is listed" do
+    buyer = users(:buyer)
+    listing = listings(:cheap_silks)
+    Follow.find_or_create_by!(follower: buyer, followed: listing.user)
+    search = SavedSearch.create!(user: buyer, query: "gimmick")
+    listing.update!(title: "Pocket gimmick", status: "pending")
+
+    assert_no_difference -> { buyer.notifications.where(kind: "saved_search").count } do
+      assert_enqueued_email_with SavedSearchMailer, :match_found, args: [ search, listing ] do
+        listing.approve!
+      end
+    end
+    assert buyer.notifications.where(kind: "new_listing").exists?
   end
 
   test "does not notify the listing owner" do

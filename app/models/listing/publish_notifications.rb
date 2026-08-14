@@ -74,10 +74,11 @@ module Listing::PublishNotifications
     end
 
     SavedSearch.find_each do |search|
-      next if notified_ids.include?(search.user_id)
       next unless search.matches?(self)
 
-      search.notify_match!(self)
+      # Followers already got an in-app new-listing alert; still send the ISO email.
+      already_in_app = notified_ids.include?(search.user_id)
+      search.notify_match!(self, in_app: !already_in_app)
       notified_ids << search.user_id
     end
 

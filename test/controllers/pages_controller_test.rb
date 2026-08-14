@@ -15,7 +15,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Buying", response.body
     assert_match "Selling", response.body
     assert_match "Buy or make an offer", response.body
-    assert_match "Saved searches", response.body
+    assert_match "In search of", response.body
     assert_match "Support", response.body
     assert_match "joshzandman", response.body
     assert_match "https://venmo.com/u/joshzandman", response.body

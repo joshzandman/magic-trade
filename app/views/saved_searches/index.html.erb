@@ -1,9 +1,25 @@
-<% content_for :title, "Saved searches — MagicShire" %>
+<% content_for :title, "In search of — MagicShire" %>
 
-<div class="mb-8">
-  <h1 class="page-title">Saved searches</h1>
-  <p class="mt-2 text-sm text-ink-500">We’ll send you an in-app notification when a new listing matches.</p>
+<div class="mb-8 max-w-xl">
+  <h1 class="page-title">In search of</h1>
+  <p class="mt-2 text-sm text-ink-500">
+    We’ll notify you in the app and by email when a new listing matches.
+  </p>
 </div>
+
+<%= form_with url: saved_searches_path, method: :post, class: "mb-8 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end" do %>
+  <div class="min-w-0 flex-1">
+    <label for="iso_query" class="label">What are you looking for?</label>
+    <input id="iso_query"
+           type="text"
+           name="query"
+           required
+           maxlength="<%= SavedSearch::MAX_QUERY %>"
+           placeholder="Chop cup, Invisible Deck…"
+           class="input" />
+  </div>
+  <%= submit_tag "Notify me when it’s listed", class: "btn-primary cursor-pointer" %>
+<% end %>
 
 <% if @saved_searches.any? %>
   <div class="card max-w-xl divide-y divide-ink-100 overflow-hidden">
@@ -16,7 +32,7 @@
     <% end %>
   </div>
 <% else %>
-  <div class="card border-dashed p-8 text-center text-sm text-ink-500">
-    No saved searches yet. Run a search and click Save this search.
+  <div class="card max-w-xl border-dashed p-8 text-center text-sm text-ink-500">
+    No ISO watches yet. Add one above, or search and click notify me.
   </div>
 <% end %>
