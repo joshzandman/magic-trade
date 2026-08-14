@@ -93,7 +93,7 @@ class ListingsController < ApplicationController
   end
 
   def redirect_legacy_listing_id
-    return unless request.get?
+    return unless request.get? || request.head?
     return unless params[:id].to_s.match?(/\A\d+\z/)
     return if @listing.slug.blank?
 
