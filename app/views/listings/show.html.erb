@@ -297,13 +297,7 @@
                   <%= link_to "View offer", offer_path(@open_offer), class: "btn-secondary" %>
                 <% else %>
                   <p class="text-sm font-semibold text-ink-800">Make an offer</p>
-                  <p class="text-xs text-ink-500">
-                    Propose a price for the item
-                    <% if @listing.offer_min_cents.present? %>
-                      (minimum $<%= number_with_precision(@listing.offer_min_dollars, precision: 2) %>)
-                    <% end %>.
-                    Shipping is added at checkout.
-                  </p>
+                  <p class="text-xs text-ink-500">Propose a price for <%= @listing.title %>.</p>
                   <%= form_with url: listing_offers_path(@listing), scope: :offer, class: "flex flex-col gap-3 sm:flex-row sm:items-end" do |f| %>
                     <div class="min-w-0 flex-1">
                       <%= f.label :amount_dollars, "Your offer", class: "label" %>
