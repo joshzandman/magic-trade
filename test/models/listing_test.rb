@@ -186,7 +186,7 @@ class ListingTest < ActiveSupport::TestCase
 
     note = admin.notifications.where(kind: "listing_pending").order(:id).last
     assert_match "Admin should review this listing", note.title
-    assert_equal Rails.application.routes.url_helpers.admin_root_path, note.url
+    assert_equal Rails.application.routes.url_helpers.listing_path(listing), note.url
   end
 
   test "emails admins when listing is submitted for approval" do
@@ -194,9 +194,12 @@ class ListingTest < ActiveSupport::TestCase
     admin.update!(email_address: AppConfig.admin_notify_email)
     listing = listings(:draft_item)
 
-    assert_enqueued_email_with AdminMailer, :pending_approval, args: [ listing, { to: admin.email_address } ] do
+    assert_emails 1 do
       listing.update!(status: "pending", title: "Email the admin about this")
     end
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ admin.email_address ], email.to
+    assert_match "Email the admin about this", email.subject
   end
 
   test "does not email the seller about their own pending listing" do
@@ -206,7 +209,7 @@ class ListingTest < ActiveSupport::TestCase
     listing = listings(:draft_item)
     assert_equal seller, listing.user
 
-    assert_no_enqueued_emails do
+    assert_no_emails do
       listing.update!(status: "pending", title: "Seller is the only admin")
     end
   end
@@ -244,15 +247,18 @@ class ListingTest < ActiveSupport::TestCase
     listing = listings(:draft_item)
     listing.update!(status: "pending", title: "Ready for the floor")
 
-    assert_enqueued_email_with ListingMailer, :approved, args: [ listing ] do
+    assert_emails 1 do
       listing.approve!
     end
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ listing.user.email_address ], email.to
+    assert_match "Ready for the floor", email.subject
   end
 
   test "does not email the seller when a listing is created already active" do
     seller = users(:other_seller)
 
-    assert_no_enqueued_emails do
+    assert_no_emails do
       listing = Listing.new(
         user: seller,
         title: "Seeded live listing",

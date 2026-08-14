@@ -69,7 +69,18 @@ That sends to `ADMIN_NOTIFY_EMAIL`. Override with `TO=you@example.com bin/rails 
 You should get “MagicShire SMTP test”. Resend → **Emails** shows the attempt
 (and any bounce).
 
-Then publish a listing as a seller: you should get the pending-approval email.
+Check config without sending:
+
+```bash
+bin/rails mail:status
+```
+
+`smtp_address` must be `smtp.resend.com`. If it is `(unset)`, mail will not leave
+the server — add `SMTP_ADDRESS` / `SMTP_PASSWORD` and **Manual Deploy**.
+
+Pending-approval and listing-approved mail is sent **in the request** (not a
+background job). Publish a listing as a seller: you should get the
+pending-approval email. Approve it: the seller should get the live email.
 
 ## Local
 

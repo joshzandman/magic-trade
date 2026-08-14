@@ -22,9 +22,12 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "admin can approve pending listing" do
     sign_in_as users(:admin)
-    assert_enqueued_email_with ListingMailer, :approved, args: [ @listing ] do
+    assert_emails 1 do
       post approve_admin_listing_url(@listing)
     end
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ @listing.user.email_address ], email.to
+    assert_match(/live/i, email.subject)
     assert_redirected_to admin_root_url
     assert @listing.reload.active?
     assert_match(/Approved/i, flash[:notice].to_s)

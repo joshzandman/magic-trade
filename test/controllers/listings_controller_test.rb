@@ -326,7 +326,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as seller
 
     assert_difference -> { admin.notifications.where(kind: "listing_pending").count }, 1 do
-      assert_enqueued_emails 1 do
+      assert_emails 1 do
         post listings_url, params: {
           listing: {
             title: "Brand new effect for sale",
@@ -350,7 +350,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
 
     note = admin.notifications.where(kind: "listing_pending").order(:id).last
     assert_match "Brand new effect for sale", note.title
-    assert_equal admin_root_path, note.url
+    assert_equal listing_path(listing), note.url
   end
 
   test "admin publish goes live without approval" do

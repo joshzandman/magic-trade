@@ -30,8 +30,8 @@ module Listing::PublishNotifications
   end
 
   def notify_admins_of_pending_review!
-    path = Rails.application.routes.url_helpers.admin_root_path
-    body = "$#{format("%.2f", price_dollars)} · #{condition_label} · Review in Admin"
+    path = Rails.application.routes.url_helpers.listing_path(self)
+    body = "$#{format("%.2f", price_dollars)} · #{condition_label}"
     notice_title = "Pending approval: “#{self.title}”"
 
     notify_admins_in_app!(
@@ -49,8 +49,11 @@ module Listing::PublishNotifications
     User.admin_notify_emails.each do |email|
       next if email == seller_email
 
-      AdminMailer.pending_approval(self, to: email).deliver_later
+      # deliver_now: a missing/stuck Solid Queue worker must not swallow review mail.
+      AdminMailer.pending_approval(self, to: email).deliver_now
     end
+  rescue StandardError => e
+    Rails.logger.error("[mail] pending approval email failed listing=#{id}: #{e.class}: #{e.message}")
   end
 
   def notify_followers_and_seller_of_live_listing!
@@ -107,7 +110,10 @@ module Listing::PublishNotifications
     return if user.blank? || user.deleted?
     return if user.email_address.blank?
 
-    ListingMailer.approved(self).deliver_later
+    # deliver_now: approval already committed; don't depend on a background worker.
+    ListingMailer.approved(self).deliver_now
+  rescue StandardError => e
+    Rails.logger.error("[mail] listing approved email failed listing=#{id} to=#{user.email_address}: #{e.class}: #{e.message}")
   end
 
   def notify_admins_in_app!(title:, body:, url:, kind: "new_listing", skip_user_ids: [])

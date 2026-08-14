@@ -21,5 +21,6 @@ production:
   primary:
     adapter: postgresql
     encoding: unicode
-    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+    # Puma threads + Solid Queue workers (in-process) share this pool.
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + ENV.fetch("JOB_CONCURRENCY", 1).to_i * 3 + 2 %>
     url: <%= ENV["DATABASE_URL"] %>

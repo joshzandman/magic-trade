@@ -58,10 +58,6 @@ Rails.application.configure do
   # Single Postgres (Render DATABASE_URL) — all Solid tables live on primary.
   config.solid_queue.connects_to = { database: { writing: :primary } }
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
-
   # Set host to be used by links generated in mailer templates.
   # Prefer APP_HOST (e.g. https://magicshire.example.com) so emails match the live domain.
   mailer_uri = URI.parse(ENV.fetch("APP_HOST", "https://example.com"))
@@ -69,10 +65,12 @@ Rails.application.configure do
     host: mailer_uri.host,
     protocol: mailer_uri.scheme.presence || "https"
   }.compact
+  config.action_mailer.perform_deliveries = true
 
   # Outbound mail when SMTP_ADDRESS is set (Resend, Postmark, SendGrid, etc.).
   if ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
+    config.action_mailer.raise_delivery_errors = true
     config.action_mailer.smtp_settings = {
       address: ENV["SMTP_ADDRESS"],
       port: ENV.fetch("SMTP_PORT", "587").to_i,
@@ -81,6 +79,10 @@ Rails.application.configure do
       authentication: ENV.fetch("SMTP_AUTHENTICATION", "plain").to_sym,
       enable_starttls_auto: ActiveModel::Type::Boolean.new.cast(ENV.fetch("SMTP_STARTTLS", "true"))
     }.compact
+  else
+    # Without SMTP, Rails would try localhost:25 and fail quietly. Log instead.
+    config.action_mailer.perform_deliveries = false
+    config.action_mailer.raise_delivery_errors = false
   end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
