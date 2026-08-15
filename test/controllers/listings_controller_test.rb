@@ -48,6 +48,32 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "guest view increments the listing view count" do
+    listing = listings(:active_wand)
+    assert_difference -> { listing.reload.views_count }, 1 do
+      get listing_url(listing)
+    end
+    assert_response :success
+    assert_match "1 view", response.body
+  end
+
+  test "repeat guest view does not increment again" do
+    listing = listings(:active_wand)
+    get listing_url(listing)
+    assert_no_difference -> { listing.reload.views_count } do
+      get listing_url(listing)
+    end
+  end
+
+  test "owner view does not increment the listing view count" do
+    sign_in_as users(:seller)
+    listing = listings(:active_wand)
+    assert_no_difference -> { listing.reload.views_count } do
+      get listing_url(listing)
+    end
+    assert_match "0 views", response.body
+  end
+
   test "listing shows public display name when set" do
     users(:seller).update!(public_name: "Wand Wizard")
     get listing_url(listings(:active_wand))
@@ -166,6 +192,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='listing[condition]'] option[value='']", text: /Select condition/
     assert_select "select[name='listing[condition]'] option[value=good][selected]", count: 0
     assert_select "select[name='listing[condition]'] option[value=like_new][selected]", count: 0
+    assert_select "select[name='listing[includes_instructions]'] option[value=true][selected]", text: "Comes with instructions"
+    assert_select "select[name='listing[includes_instructions]'] option[value=false]", text: "No instructions included"
   end
 
   test "new form greys publish when seller has no paypal email" do
@@ -312,8 +340,28 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     end
     listing = Listing.order(:id).last
     assert_equal "draft", listing.status
+    assert listing.includes_instructions?
     assert_not listing.photos.attached?
     assert_redirected_to listing_url(listing)
+  end
+
+  test "create can mark a listing as having no instructions" do
+    sign_in_as users(:seller)
+    post listings_url, params: {
+      listing: {
+        title: "No booklet",
+        condition: "good",
+        price_dollars: "20.00",
+        includes_instructions: "false",
+        publish: "0"
+      }
+    }
+    listing = Listing.order(:id).last
+    assert_equal "No booklet", listing.title
+    assert_not listing.includes_instructions?
+    assert_equal "No instructions included", listing.instructions_label
+    get listing_url(listing)
+    assert_match "No instructions included", response.body
   end
 
   test "create published submits for admin approval" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_14_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_14_170000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -78,11 +78,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_14_130000) do
     t.index ["user_id"], name: "index_listing_flags_on_user_id"
   end
 
+  create_table "listing_views", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "listing_id", null: false
+    t.string "visitor_key", null: false
+    t.index ["listing_id", "visitor_key"], name: "index_listing_views_on_listing_id_and_visitor_key", unique: true
+    t.index ["listing_id"], name: "index_listing_views_on_listing_id"
+  end
+
   create_table "listings", force: :cascade do |t|
     t.string "condition", default: "good", null: false
     t.datetime "created_at", null: false
     t.string "currency", default: "USD", null: false
     t.text "description"
+    t.boolean "includes_instructions", default: true, null: false
     t.integer "offer_min_cents"
     t.boolean "offers_enabled", default: true, null: false
     t.json "photos_order", default: [], null: false
@@ -96,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_14_130000) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "views_count", default: 0, null: false
     t.index ["slug"], name: "index_listings_on_slug", unique: true
     t.index ["status"], name: "index_listings_on_status"
     t.index ["user_id"], name: "index_listings_on_user_id"
@@ -463,6 +473,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_14_130000) do
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "listing_flags", "listings"
   add_foreign_key "listing_flags", "users"
+  add_foreign_key "listing_views", "listings"
   add_foreign_key "listings", "users"
   add_foreign_key "live_events", "users", column: "actor_id"
   add_foreign_key "messages", "conversations"

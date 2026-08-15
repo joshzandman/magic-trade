@@ -24,6 +24,8 @@ class ListingsController < ApplicationController
         @open_offer = Offer.open_for(listing: @listing, buyer: Current.user)
       end
     end
+
+    record_listing_view
   end
 
   # In-memory form only — nothing is written until Save draft / Publish.
@@ -90,6 +92,18 @@ class ListingsController < ApplicationController
     @listing = Listing.from_param!(params[:id])
   end
 
+  def record_listing_view
+    return unless request.get?
+
+    @listing.record_view!(viewer: Current.user, visitor_key: listing_viewer_key)
+  end
+
+  def listing_viewer_key
+    return "u:#{Current.user.id}" if Current.user
+
+    session.id.to_s.presence || request.remote_ip
+  end
+
   def redirect_legacy_listing_id
     return unless request.get? || request.head?
     return unless params[:id].to_s.match?(/\A\d+\z/)
@@ -124,7 +138,7 @@ class ListingsController < ApplicationController
 
   def listing_attributes
     params.require(:listing).permit(
-      :title, :description, :condition, :price_dollars,
+      :title, :description, :condition, :includes_instructions, :price_dollars,
       :shipping_dollars,
       :offers_enabled, :offer_min_dollars
     )

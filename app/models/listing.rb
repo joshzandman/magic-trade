@@ -9,11 +9,17 @@ class Listing < ApplicationRecord
   has_many :listing_flags, dependent: :destroy
   has_many :ratings, dependent: :destroy
   has_many :offers, dependent: :destroy
+  has_many :listing_views, dependent: :destroy
 
   CONDITIONS = {
     "like_new" => "Like new",
     "good" => "Good",
     "poor" => "Poor"
+  }.freeze
+
+  INSTRUCTIONS = {
+    true => "Comes with instructions",
+    false => "No instructions included"
   }.freeze
 
   CONDITION_HINTS = {
@@ -43,6 +49,7 @@ class Listing < ApplicationRecord
   validate :slug_not_reserved
   validates :description, length: { maximum: 5_000 }, allow_blank: true
   validates :condition, inclusion: { in: CONDITIONS.keys }
+  validates :includes_instructions, inclusion: { in: [ true, false ] }
   validates :status, inclusion: { in: STATUSES }
   validates :price_cents, numericality: {
     only_integer: true,
@@ -265,8 +272,16 @@ class Listing < ApplicationRecord
     CONDITIONS[condition] || condition.to_s.humanize
   end
 
+  def instructions_label
+    INSTRUCTIONS.fetch(includes_instructions?)
+  end
+
   def self.condition_options
     CONDITIONS.map { |key, label| [ "#{label} — #{CONDITION_HINTS[key]}", key ] }
+  end
+
+  def self.instructions_options
+    INSTRUCTIONS.map { |value, label| [ label, value ] }
   end
 
   def draft?
@@ -348,6 +363,18 @@ class Listing < ApplicationRecord
   # Public browse/show only for active listings; sold/removed stay in DB for admin.
   def publicly_visible?
     active?
+  end
+
+  def record_view!(viewer:, visitor_key:)
+    return false if visitor_key.blank?
+    return false if owned_by?(viewer)
+    return false unless publicly_visible?
+
+    listing_views.create!(visitor_key: visitor_key.to_s)
+    increment!(:views_count)
+    true
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    false
   end
 
   def soft_remove!

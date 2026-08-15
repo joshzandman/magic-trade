@@ -98,6 +98,7 @@ export default class extends Controller {
       "listing[title]",
       "listing[description]",
       "listing[condition]",
+      "listing[includes_instructions]",
       "listing[price_dollars]",
       "listing[shipping_dollars]"
     ]

@@ -66,6 +66,13 @@
   </div>
 
   <div>
+    <%= form.label :includes_instructions, class: "label" do %>Instructions <%= req %><% end %>
+    <%= form.select :includes_instructions, Listing.instructions_options,
+          {},
+          class: "input", required: true %>
+  </div>
+
+  <div>
     <%= form.label :shipping_dollars, "Flat shipping fee", class: "label" %>
     <%= money_field form, :shipping_dollars,
           step: "0.01",
@@ -129,7 +136,7 @@
           <span class="text-sm text-ink-500" data-pending-photos-target="name">No photos yet</span>
         </div>
       </div>
-      <p class="field-hint">Upload and arrange your photos.</p>
+      <p class="field-hint">You must upload at least 1 photo of the item.</p>
     <% end %>
 
     <% if listing.errors[:photos].any? %>
@@ -149,7 +156,7 @@
             disabled: listing.persisted? %>
       <span>
         <span class="font-medium text-gold-700" aria-hidden="true">*</span>
-        I own this item, am selling it as-is, and accept the
+        I own this item and accept the
         <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
         Peer PayPal payments are between me and the buyer; the platform is not liable.
       </span>

@@ -73,6 +73,35 @@ class ListingTest < ActiveSupport::TestCase
     assert_includes labels, "Poor — obvious wear"
   end
 
+  test "record_view! counts a unique visitor once" do
+    listing = listings(:active_wand)
+    assert_equal 0, listing.views_count
+
+    assert listing.record_view!(viewer: users(:buyer), visitor_key: "u:#{users(:buyer).id}")
+    assert_equal 1, listing.reload.views_count
+    assert_not listing.record_view!(viewer: users(:buyer), visitor_key: "u:#{users(:buyer).id}")
+    assert_equal 1, listing.reload.views_count
+  end
+
+  test "record_view! ignores the owner" do
+    listing = listings(:active_wand)
+    assert_not listing.record_view!(viewer: listing.user, visitor_key: "u:#{listing.user_id}")
+    assert_equal 0, listing.reload.views_count
+  end
+
+  test "instructions default to included" do
+    listing = Listing.new(user: users(:seller), title: "Cue", condition: "good", status: "draft")
+    assert listing.includes_instructions?
+    assert_equal "Comes with instructions", listing.instructions_label
+  end
+
+  test "instructions options are the two buyer-facing labels" do
+    assert_equal [
+      [ "Comes with instructions", true ],
+      [ "No instructions included", false ]
+    ], Listing.instructions_options
+  end
+
   test "conditions only allow like_new good poor" do
     listing = listings(:active_wand)
     listing.condition = "fair"

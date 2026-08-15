@@ -54,6 +54,9 @@
             <% if listing.condition_label.present? %>
               · <%= listing.condition_label %>
             <% end %>
+            <% if listing.instructions_label.present? %>
+              · <%= listing.instructions_label %>
+            <% end %>
             · <%= pretty_time(listing.updated_at) %>
           </p>
           <p class="my-listings-price">
