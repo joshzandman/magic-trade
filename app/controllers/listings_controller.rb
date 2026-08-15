@@ -93,7 +93,7 @@ class ListingsController < ApplicationController
   end
 
   def record_listing_view
-    return unless request.get?
+    return unless request.get? || request.head?
 
     @listing.record_view!(viewer: Current.user, visitor_key: listing_viewer_key)
   end
