@@ -20,23 +20,23 @@
   </button>
 
   <div data-dropdown-target="menu"
-       class="absolute left-0 z-50 mt-2 hidden w-48 origin-top-left overflow-hidden rounded-xl border border-ink-200 bg-white py-1 shadow-lg ring-1 ring-ink-900/5"
+       class="menu-panel absolute left-0 z-50 mt-2 hidden w-48 origin-top-left overflow-hidden rounded-xl py-1"
        role="menu"
        aria-label="Admin">
     <%= link_to "Dashboard", admin_root_path,
-          class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          class: "menu-item",
           role: "menuitem",
           data: { action: "dropdown#hide" } %>
     <%= link_to "Live", admin_live_path,
-          class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          class: "menu-item",
           role: "menuitem",
           data: { action: "dropdown#hide" } %>
     <%= link_to "Users", admin_users_path,
-          class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          class: "menu-item",
           role: "menuitem",
           data: { action: "dropdown#hide" } %>
     <%= link_to admin_support_threads_path,
-          class: "flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          class: "menu-item flex items-center justify-between gap-2",
           role: "menuitem",
           data: { action: "dropdown#hide" } do %>
       <span>Support</span>

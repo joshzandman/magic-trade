@@ -101,37 +101,37 @@
               </button>
 
               <div data-dropdown-target="menu"
-                   class="absolute right-0 z-50 mt-2 hidden w-56 origin-top-right overflow-hidden rounded-xl border border-ink-200 bg-white py-1 shadow-lg ring-1 ring-ink-900/5"
+                   class="menu-panel absolute right-0 z-50 mt-2 hidden w-56 origin-top-right overflow-hidden rounded-xl py-1"
                    role="menu"
                    aria-label="My Account">
-                <div class="border-b border-ink-100 px-4 py-3">
-                  <p class="truncate text-sm font-semibold text-ink-900"><%= Current.user.display_name %></p>
+                <div class="menu-head px-4 py-3">
+                  <p class="truncate text-sm font-semibold text-white"><%= Current.user.display_name %></p>
                   <%= link_to "Edit profile", profile_path,
-                        class: "mt-0.5 inline-block text-xs font-medium text-gold-700 underline decoration-gold-300 underline-offset-2 transition hover:text-gold-800",
+                        class: "mt-0.5 inline-block text-xs font-medium text-gold-300 underline decoration-gold-500/60 underline-offset-2 transition hover:text-gold-200",
                         data: { action: "dropdown#hide" } %>
                 </div>
                 <%= link_to "Listings", my_listings_path,
-                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
                 <%= link_to "Purchases", purchases_path,
-                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
                 <%= link_to "Sold", sold_path,
-                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
                 <%= link_to "Offers", offers_path,
-                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
                 <%= link_to "In search of", saved_searches_path,
-                      class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
                 <%= link_to conversations_path,
-                      class: "flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item flex items-center justify-between gap-2",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } do %>
                   <span>Messages</span>
@@ -139,10 +139,10 @@
                     <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= unread_chats %></span>
                   <% end %>
                 <% end %>
-                <div class="my-1 border-t border-ink-100" role="separator"></div>
+                <div class="menu-sep" role="separator"></div>
                 <%= button_to "Sign out", session_path, method: :delete,
                       form: { class: "w-full", data: { action: "dropdown#hide" } },
-                      class: "block w-full cursor-pointer px-4 py-2.5 text-left text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+                      class: "menu-item w-full cursor-pointer text-left",
                       role: "menuitem" %>
               </div>
             </div>

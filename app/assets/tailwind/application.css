@@ -390,6 +390,37 @@
     @apply rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-600 transition hover:bg-ink-50 hover:text-ink-900;
   }
 
+  .menu-panel {
+    background: var(--color-ink-900);
+    border: 1px solid var(--color-ink-700);
+    color: #fff;
+    box-shadow: 0 14px 32px rgb(0 0 0 / 0.28);
+  }
+
+  .menu-head {
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .menu-item {
+    display: block;
+    padding: 0.65rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.88);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .menu-item:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
+  .menu-sep {
+    margin: 0.25rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
   .field-hint {
     @apply mt-1.5 text-xs text-ink-500;
   }
