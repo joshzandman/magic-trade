@@ -127,6 +127,24 @@ class ListingTest < ActiveSupport::TestCase
     assert listing.valid?
   end
 
+  test "retail price is optional and must beat the asking price" do
+    listing = listings(:active_wand)
+    listing.retail_price_cents = nil
+    assert listing.valid?
+
+    listing.retail_price_dollars = ""
+    assert_nil listing.retail_price_cents
+    assert listing.valid?
+
+    listing.retail_price_cents = listing.price_cents
+    assert_not listing.valid?
+    assert_includes listing.errors[:retail_price_dollars], "must be higher than the asking price"
+
+    listing.retail_price_cents = listing.price_cents + 500
+    assert listing.valid?
+    assert_equal 5.0, listing.savings_dollars
+  end
+
   test "sorted_by latest and price" do
     latest = Listing.active.sorted_by("latest")
     assert_equal Listing.active.newest.pluck(:id), latest.pluck(:id)

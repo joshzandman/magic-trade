@@ -31,6 +31,9 @@
     <p class="mt-2 text-lg font-semibold tracking-tight text-ink-900">
       $<%= number_with_precision(listing.price_dollars, precision: 2) %>
     </p>
+    <% if listing.compares_to_retail? %>
+      <p class="text-xs font-medium text-ink-500">Save $<%= number_with_precision(listing.savings_dollars, precision: 2) %>!</p>
+    <% end %>
     <% if listing.charged_shipping? %>
       <p class="text-xs font-medium text-ink-500"><%= shipping_fee_summary(listing) %></p>
     <% end %>

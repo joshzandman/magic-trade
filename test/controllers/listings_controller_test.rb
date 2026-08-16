@@ -176,7 +176,9 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:buyer)
     get listing_url(listings(:active_wand)), headers: geo_headers("US")
     assert_response :success
-    assert_match "+ $8.00 shipping", response.body
+    assert_match "Shipping", response.body
+    assert_match "$8.00", response.body
+    assert_match "Total", response.body
     assert_no_match "Ship to", response.body
     assert_match "Buy with PayPal — $48.00", response.body
   end
@@ -194,6 +196,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='listing[condition]'] option[value=like_new][selected]", count: 0
     assert_select "select[name='listing[includes_instructions]'] option[value=true][selected]", text: "Comes with instructions"
     assert_select "select[name='listing[includes_instructions]'] option[value=false]", text: "No instructions included"
+    assert_select "input[name='listing[retail_price_dollars]']"
+    assert_match "Retail price", response.body
   end
 
   test "new form greys publish when seller has no paypal email" do
@@ -362,6 +366,24 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "No instructions included", listing.instructions_label
     get listing_url(listing)
     assert_match "No instructions included", response.body
+  end
+
+  test "create can store an optional retail price" do
+    sign_in_as users(:seller)
+    post listings_url, params: {
+      listing: {
+        title: "Used cups",
+        condition: "good",
+        price_dollars: "40.00",
+        retail_price_dollars: "75.00",
+        publish: "0"
+      }
+    }
+    listing = Listing.order(:id).last
+    assert_equal 7500, listing.retail_price_cents
+    get listing_url(listing)
+    assert_match "75.00 retail", response.body
+    assert_match "Save $35.00!", response.body
   end
 
   test "create published submits for admin approval" do

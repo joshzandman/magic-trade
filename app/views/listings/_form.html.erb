@@ -66,6 +66,17 @@
   </div>
 
   <div>
+    <%= form.label :retail_price_dollars, "Retail price", class: "label" %>
+    <%= money_field form, :retail_price_dollars,
+          step: "0.01",
+          min: Listing::MIN_PRICE_CENTS / 100.0,
+          max: Listing::MAX_RETAIL_PRICE_CENTS / 100.0,
+          value: listing.retail_price_cents.present? ? format("%.2f", listing.retail_price_dollars) : nil,
+          placeholder: "0.00" %>
+    <p class="field-hint">Optional. What it costs new, so buyers can see how much they save.</p>
+  </div>
+
+  <div>
     <%= form.label :includes_instructions, class: "label" do %>Instructions <%= req %><% end %>
     <%= form.select :includes_instructions, Listing.instructions_options,
           {},

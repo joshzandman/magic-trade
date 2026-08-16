@@ -32,6 +32,7 @@ class Listing < ApplicationRecord
 
   MIN_PRICE_CENTS = 100
   MAX_PRICE_CENTS = 500_000
+  MAX_RETAIL_PRICE_CENTS = 2_000_000
   MAX_SHIPPING_CENTS = 50_000
   MAX_PHOTOS = 3
   SHIP_TO_COUNTRIES = %w[US CA].freeze
@@ -57,6 +58,12 @@ class Listing < ApplicationRecord
     less_than_or_equal_to: MAX_PRICE_CENTS
   }, allow_nil: true
   validates :price_cents, presence: true, unless: :draft?
+  validates :retail_price_cents, numericality: {
+    only_integer: true,
+    greater_than_or_equal_to: MIN_PRICE_CENTS,
+    less_than_or_equal_to: MAX_RETAIL_PRICE_CENTS
+  }, allow_nil: true
+  validate :retail_price_above_asking
   validates :shipping_cents, :shipping_us_cents, :shipping_ca_cents, numericality: {
     only_integer: true,
     greater_than_or_equal_to: 0,
@@ -139,6 +146,40 @@ class Listing < ApplicationRecord
     self.price_cents = (BigDecimal(value.to_s) * 100).round
   rescue ArgumentError, TypeError
     self.price_cents = nil
+  end
+
+  def retail_price_dollars
+    return if retail_price_cents.nil?
+
+    retail_price_cents / 100.0
+  end
+
+  def retail_price_dollars=(value)
+    if value.blank?
+      self.retail_price_cents = nil
+      return
+    end
+
+    self.retail_price_cents = (BigDecimal(value.to_s) * 100).round
+  rescue ArgumentError, TypeError
+    self.retail_price_cents = nil
+  end
+
+  def savings_cents
+    return if retail_price_cents.blank? || price_cents.blank?
+
+    amount = retail_price_cents - price_cents
+    amount if amount.positive?
+  end
+
+  def savings_dollars
+    return if savings_cents.blank?
+
+    savings_cents / 100.0
+  end
+
+  def compares_to_retail?
+    savings_cents.present?
   end
 
   def self.reserved_slug?(value)
@@ -405,6 +446,13 @@ class Listing < ApplicationRecord
     (BigDecimal(value.to_s) * 100).round
   rescue ArgumentError, TypeError
     0
+  end
+
+  def retail_price_above_asking
+    return if retail_price_cents.blank? || price_cents.blank?
+    return if retail_price_cents > price_cents
+
+    errors.add(:retail_price_dollars, "must be higher than the asking price")
   end
 
   def sync_shipping_columns
