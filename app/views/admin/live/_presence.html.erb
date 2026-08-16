@@ -14,13 +14,25 @@
     </div>
   </div>
   <% if viewers.any? %>
-    <ul class="mt-4 flex flex-wrap gap-2">
+    <ul class="mt-4 divide-y divide-ink-100 border-t border-ink-100">
       <% viewers.each do |presence| %>
-        <li>
-          <%= link_to admin_user_path(presence.user),
-                class: "inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-ink-50 px-2.5 py-1 text-xs font-medium text-ink-800 hover:bg-ink-100" do %>
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            <%= presence.user.display_name %>
+        <% stops = presence.journey_labels %>
+        <li class="py-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p class="text-sm font-semibold text-ink-900">
+              <% if presence.user %>
+                <%= link_to presence.display_name, admin_user_path(presence.user), class: "underline decoration-ink-200 underline-offset-2 hover:text-ink-700" %>
+              <% else %>
+                <%= presence.display_name %>
+              <% end %>
+            </p>
+            <p class="text-xs text-ink-500"><%= presence.location_label %></p>
+          </div>
+          <p class="mt-0.5 text-sm text-ink-700"><%= presence.current_page_label %></p>
+          <% if stops.size > 1 %>
+            <p class="mt-1 text-[11px] leading-relaxed text-ink-400">
+              <%= stops.join(" → ") %>
+            </p>
           <% end %>
         </li>
       <% end %>

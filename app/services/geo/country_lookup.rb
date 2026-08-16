@@ -8,9 +8,18 @@ module Geo
   class CountryLookup
     HEADER_NAMES = %w[
       CF-IPCountry
+      Cf-Ipcountry
       CloudFront-Viewer-Country
       X-Appengine-Country
       X-Country-Code
+      X-Geo-Country
+    ].freeze
+
+    CLIENT_IP_HEADERS = %w[
+      CF-Connecting-IP
+      True-Client-IP
+      X-Real-IP
+      X-Forwarded-For
     ].freeze
 
     UNKNOWN_CODES = %w[XX ZZ T1].freeze
@@ -56,18 +65,43 @@ module Geo
       code
     end
 
+    def self.client_ip_for(request)
+      new(request).client_ip
+    end
+
+    def client_ip
+      CLIENT_IP_HEADERS.each do |name|
+        raw = @request.headers[name].presence || env_header(name)
+        next if raw.blank?
+
+        raw.to_s.split(",").each do |part|
+          ip = part.to_s.strip
+          return ip if ip.present? && !private_ip?(ip)
+        end
+      end
+
+      ip = @request.remote_ip.to_s
+      ip if ip.present? && !private_ip?(ip)
+    end
+
     private
 
     def header_code
       HEADER_NAMES.each do |name|
-        code = normalize(@request.headers[name])
-        return code if code.present?
+        [ @request.headers[name], env_header(name) ].each do |value|
+          code = normalize(value)
+          return code if code.present?
+        end
       end
       nil
     end
 
+    def env_header(name)
+      @request.get_header("HTTP_#{name.to_s.upcase.tr("-", "_")}")
+    end
+
     def lookup_ip_code
-      ip = @request.remote_ip.to_s
+      ip = client_ip
       return if ip.blank? || private_ip?(ip)
 
       Rails.cache.fetch([ "geo", "country", ip ], expires_in: CACHE_TTL) do

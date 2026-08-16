@@ -17,7 +17,55 @@ class PresencesControllerTest < ActionDispatch::IntegrationTest
     post presence_url, params: { path: "/purchases" }
     assert_equal 1, Presence.count
     assert_equal "/purchases", presence.reload.path
+    assert_equal [ "/listings/1", "/purchases" ], presence.journey_paths
     assert_equal 1, Visit.where(kind: "member", visited_on: Date.current).count
+  end
+
+  test "heartbeat records country and does not duplicate the current page" do
+    sign_in_as users(:buyer)
+    post presence_url, params: { path: "/listings" }, headers: geo_headers("CA")
+    post presence_url, params: { path: "/listings" }, headers: geo_headers("CA")
+
+    presence = Presence.find_by!(user: users(:buyer))
+    assert_equal "CA", presence.country_code
+    assert_equal [ "/listings" ], presence.journey_paths
+    assert_equal "Canada", presence.location_label
+    assert_equal "Browse", presence.current_page_label
+  end
+
+  test "US heartbeat with only a country header stays United States" do
+    sign_in_as users(:buyer)
+    post presence_url, params: { path: "/listings" }, headers: { "CF-IPCountry" => "US" }
+
+    presence = Presence.find_by!(user: users(:buyer))
+    assert_equal "US", presence.country_code
+    assert_nil presence.city
+    assert_nil presence.region
+    assert_equal "United States", presence.location_label
+  end
+
+  test "US heartbeat stores city and state from Cloudflare headers" do
+    sign_in_as users(:buyer)
+    post presence_url, params: { path: "/listings" }, headers: {
+      "CF-IPCountry" => "US",
+      "CF-IPCity" => "Austin",
+      "CF-Region-Code" => "TX"
+    }
+
+    presence = Presence.find_by!(user: users(:buyer))
+    assert_equal "US", presence.country_code
+    assert_equal "Austin", presence.city
+    assert_equal "TX", presence.region
+    assert_equal "Austin, TX", presence.location_label
+  end
+
+  test "member heartbeat falls back to profile country" do
+    sign_in_as users(:buyer)
+    post presence_url, params: { path: "/" }
+
+    presence = Presence.find_by!(user: users(:buyer))
+    assert_equal users(:buyer).country_code, presence.country_code
+    assert_not_equal "Unknown", presence.location_label
   end
 
   test "guest heartbeat is counted separately" do

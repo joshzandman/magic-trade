@@ -7,10 +7,26 @@ class PresencesController < ApplicationController
   def create
     return head :no_content if bot?
 
+    place = Geo::PlaceLookup.for(request)
+    country = place[:country_code] || Geo::CountryLookup.code_for(request)
+    country ||= Current.user.country_code if authenticated?
+    region = place[:region_code].presence || place[:region]
     if authenticated?
-      Presence.heartbeat!(user: Current.user, path: params[:path])
+      Presence.heartbeat!(
+        user: Current.user,
+        path: params[:path],
+        country_code: country,
+        city: place[:city],
+        region: region
+      )
     else
-      Presence.heartbeat!(guest_token: guest_token, path: params[:path])
+      Presence.heartbeat!(
+        guest_token: guest_token,
+        path: params[:path],
+        country_code: country,
+        city: place[:city],
+        region: region
+      )
     end
 
     head :no_content

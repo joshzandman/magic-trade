@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_16_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_16_230000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -206,9 +206,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_200000) do
   end
 
   create_table "presences", force: :cascade do |t|
+    t.string "city"
+    t.string "country_code"
     t.datetime "created_at", null: false
     t.string "guest_token"
+    t.json "journey", default: [], null: false
     t.string "path"
+    t.string "region"
     t.datetime "seen_at", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
