@@ -30,4 +30,18 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     assert_match event.title, response.body
     assert_match "Sold", response.body
   end
+
+  test "activity feed shows at most 20 events and is scrollable" do
+    21.times do |i|
+      LiveEvent.record!(kind: "signup", title: "Signup #{i}")
+    end
+
+    sign_in_as users(:admin)
+    get admin_live_url
+    assert_response :success
+    assert_no_match "Signup 0", response.body
+    assert_match "Signup 20", response.body
+    assert_select "#admin_live_events > div", count: 20
+    assert_select "#admin_live_events.admin-live-events"
+  end
 end

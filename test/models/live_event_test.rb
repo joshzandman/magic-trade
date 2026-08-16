@@ -20,4 +20,16 @@ class LiveEventTest < ActiveSupport::TestCase
     assert_nil event.url
     assert_nil event.internal_url
   end
+
+  test "keeps only the latest 20 events" do
+    assert_equal 20, LiveEvent::KEEP
+
+    21.times do |i|
+      LiveEvent.record!(kind: "signup", title: "Event #{i}")
+    end
+
+    assert_equal 20, LiveEvent.count
+    assert_not LiveEvent.exists?(title: "Event 0")
+    assert LiveEvent.exists?(title: "Event 20")
+  end
 end

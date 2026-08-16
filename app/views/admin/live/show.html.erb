@@ -20,7 +20,10 @@
 
 <section class="mt-8">
   <h2 class="section-title mb-4">Activity</h2>
-  <div id="admin_live_events" class="admin-live-events table-shell divide-y divide-ink-100"><%= render partial: "admin/live/event", collection: @events, as: :event %></div>
+  <div id="admin_live_events"
+       class="admin-live-events table-shell divide-y divide-ink-100"
+       data-controller="live-feed"
+       data-live-feed-limit-value="<%= LiveEvent::KEEP %>"><%= render partial: "admin/live/event", collection: @events, as: :event %></div>
   <% if @events.empty? %>
     <div id="admin_live_empty" class="card border-dashed p-8 text-center text-sm text-ink-500">
       Waiting for activity…

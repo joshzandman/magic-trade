@@ -1,6 +1,6 @@
 class LiveEvent < ApplicationRecord
   STREAM = "admin_live"
-  KEEP = 80
+  KEEP = 20
   KINDS = %w[sale listing offer signup flag].freeze
 
   LABELS = {
