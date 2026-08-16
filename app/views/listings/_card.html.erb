@@ -21,6 +21,7 @@
   </div>
 
   <div class="listing-card-body">
+    <h3 class="listing-card-title"><%= listing.title %></h3>
     <div class="listing-card-row">
       <p class="listing-card-price">
         $<%= number_with_precision(listing.price_dollars, precision: 2) %>
@@ -29,7 +30,6 @@
         <p class="listing-card-ship"><%= shipping_fee_summary(listing) %></p>
       <% end %>
     </div>
-    <h3 class="listing-card-title"><%= listing.title %></h3>
     <p class="listing-card-meta">
       <% if listing.condition_label.present? %>
         <span><%= listing.condition_label %></span>

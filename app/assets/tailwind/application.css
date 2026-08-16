@@ -129,20 +129,26 @@ body {
   }
 
   .listing-card-photo {
-    @apply relative overflow-hidden rounded-lg bg-ink-100;
-    aspect-ratio: 4 / 5;
+    @apply relative flex items-center justify-center overflow-hidden rounded-xl bg-ink-50;
+    aspect-ratio: 1;
+    padding: 12%;
   }
 
   .listing-card-photo img {
-    @apply h-full w-full object-cover transition duration-300 ease-out;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.3s ease-out;
   }
 
   .listing-card:hover .listing-card-photo img {
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
 
   .listing-card-empty {
-    @apply flex h-full w-full items-center justify-center bg-gradient-to-br from-ink-100 via-cream-100 to-gold-100 text-lg text-ink-300;
+    @apply flex h-full w-full items-center justify-center text-lg text-ink-300;
   }
 
   .listing-card-flag {
@@ -176,7 +182,7 @@ body {
   }
 
   .listing-card-title {
-    @apply line-clamp-1 text-sm font-medium leading-snug text-ink-800;
+    @apply line-clamp-2 text-sm font-medium leading-snug text-ink-800;
   }
 
   .listing-card:hover .listing-card-title {
