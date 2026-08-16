@@ -614,6 +614,20 @@
     color: var(--color-ink-400);
   }
 
+  .listing-instructions {
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .listing-instructions--yes {
+    color: #047857;
+  }
+
+  .listing-instructions--no {
+    color: #b91c1c;
+  }
+
   .banner-cooldown-count {
     display: inline-block;
     box-sizing: content-box;

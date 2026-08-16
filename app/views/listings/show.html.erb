@@ -110,9 +110,7 @@
       <%= @listing.title %>
     </h1>
     <% if @listing.condition_label.present? %>
-      <p class="mt-1.5 text-base text-ink-500"><%= @listing.condition_label %> · <%= @listing.instructions_label %></p>
-    <% else %>
-      <p class="mt-1.5 text-base text-ink-500"><%= @listing.instructions_label %></p>
+      <p class="mt-1.5 text-base text-ink-500"><%= @listing.condition_label %></p>
     <% end %>
     <div class="listing-price">
       <div class="listing-price-ask">
@@ -180,12 +178,15 @@
       <% end %>
     </div>
 
-    <% if @listing.description.present? %>
-      <div class="mt-6 border-t border-ink-100 pt-6">
-        <h2 class="mb-2 text-sm font-semibold text-ink-800">Description</h2>
+    <div class="mt-6 border-t border-ink-100 pt-6">
+      <h2 class="mb-2 text-sm font-semibold text-ink-800">Description</h2>
+      <p class="listing-instructions <%= @listing.includes_instructions? ? "listing-instructions--yes" : "listing-instructions--no" %>">
+        <%= @listing.instructions_label %>
+      </p>
+      <% if @listing.description.present? %>
         <div class="prose-lite whitespace-pre-wrap"><%= @listing.description %></div>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
 
     <div class="mt-6 flex flex-wrap gap-3">
       <button type="button"
