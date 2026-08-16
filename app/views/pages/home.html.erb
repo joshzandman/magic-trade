@@ -51,17 +51,21 @@
             </div>
             <div class="rounded-xl border border-white/20 bg-white/10 p-4">
               <p class="text-xs font-medium uppercase tracking-wider text-white/60">Community sales</p>
-              <p class="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                $<%= number_with_precision(@total_traded_cents / 100.0, precision: 2, delimiter: ",") %>
-              </p>
-              <p class="mt-1 text-sm text-white/75">
-                Total paid to sellers
-                <% if @paid_orders_count.positive? %>
-                  · <%= pluralize(@paid_orders_count, "sale") %>
-                <% else %>
-                  · first sale coming soon
-                <% end %>
-              </p>
+              <% if @total_traded_cents.to_i >= 10_000 %>
+                <p class="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                  $<%= number_with_precision(@total_traded_cents / 100.0, precision: 2, delimiter: ",") %>
+                </p>
+                <p class="mt-1 text-sm text-white/75">
+                  Total paid to sellers
+                  <% if @paid_orders_count.positive? %>
+                    · <%= pluralize(@paid_orders_count, "sale") %>
+                  <% end %>
+                </p>
+              <% else %>
+                <p class="mt-2 font-display text-2xl font-semibold leading-snug tracking-tight text-white sm:text-3xl">
+                  We're just getting started!
+                </p>
+              <% end %>
             </div>
           </div>
         </div>
