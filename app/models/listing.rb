@@ -89,14 +89,17 @@ class Listing < ApplicationRecord
   scope :price_high_to_low, -> { order(price_cents: :desc, created_at: :desc) }
   scope :price_low_to_high, -> { order(price_cents: :asc, created_at: :desc) }
   scope :most_viewed, -> { order(views_count: :desc, created_at: :desc) }
+  scope :featured_first, -> { order(featured: :desc) }
 
   def self.sorted_by(key)
-    case key.to_s
-    when "price_desc" then price_high_to_low
-    when "price_asc" then price_low_to_high
-    when "views_desc" then most_viewed
-    else newest
-    end
+    featured_first.merge(
+      case key.to_s
+      when "price_desc" then price_high_to_low
+      when "price_asc" then price_low_to_high
+      when "views_desc" then most_viewed
+      else newest
+      end
+    )
   end
 
   # Abandoned "Sell" shells: draft, blank title, no photos, no description.
@@ -346,6 +349,23 @@ class Listing < ApplicationRecord
 
   def removed?
     status == "removed"
+  end
+
+  def feature!
+    raise ActiveRecord::RecordNotSaved, "Listing must be saved before it can be featured" unless persisted?
+
+    now = Time.current
+    transaction do
+      self.class.where(featured: true).update_all(featured: false, updated_at: now)
+      self.class.where(id: id).update_all(featured: true, updated_at: now)
+    end
+    reload
+    self
+  end
+
+  def unfeature!
+    update_columns(featured: false, updated_at: Time.current)
+    self
   end
 
   def approve!

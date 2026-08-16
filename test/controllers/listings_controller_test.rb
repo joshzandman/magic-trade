@@ -31,6 +31,37 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert popular < quiet
   end
 
+  test "index pins featured listings first regardless of sort" do
+    featured = listings(:cheap_silks)
+    featured.update_columns(featured: true)
+
+    get listings_url, params: { sort: "price_desc" }
+    assert_response :success
+    featured_pos = response.body.index(featured.title)
+    expensive_pos = response.body.index(listings(:expensive_deck).title)
+    assert featured_pos < expensive_pos
+    assert_match "Featured", response.body
+  end
+
+  test "show displays featured flag and admin toggle for admin" do
+    listing = listings(:active_wand)
+    listing.update_columns(featured: true)
+
+    sign_in_as users(:admin)
+    get listing_url(listing)
+    assert_response :success
+    assert_match "Featured", response.body
+    assert_match "Remove featured", response.body
+  end
+
+  test "show does not display feature toggle to non-admins" do
+    listing = listings(:active_wand)
+    get listing_url(listing)
+    assert_response :success
+    assert_no_match "Mark as Featured", response.body
+    assert_no_match "Remove featured", response.body
+  end
+
   # --- show ---
   test "show is public" do
     listing = listings(:active_wand)

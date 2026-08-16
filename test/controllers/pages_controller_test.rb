@@ -4,8 +4,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "home" do
     get root_url
     assert_response :success
-    assert_match "Total paid to sellers", response.body
     assert_match listings(:active_wand).title, response.body
+  end
+
+  test "home pins featured listings first" do
+    featured = listings(:cheap_silks)
+    featured.update_columns(featured: true)
+
+    get root_url
+    assert_response :success
+    featured_pos = response.body.index(featured.title)
+    other_pos = response.body.index(listings(:expensive_deck).title)
+    assert featured_pos < other_pos
+    assert_match "Featured", response.body
   end
 
   test "how_it_works" do

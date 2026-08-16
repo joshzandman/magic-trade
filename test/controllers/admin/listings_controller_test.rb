@@ -50,4 +50,39 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match @listing.title, response.body
     assert_match approve_admin_listing_path(@listing), response.body
   end
+
+  test "feature requires admin" do
+    listing = listings(:active_wand)
+    sign_in_as users(:seller)
+    post feature_admin_listing_url(listing)
+    assert_redirected_to root_url
+    assert_not listing.reload.featured?
+  end
+
+  test "admin can feature and unfeature any listing" do
+    listing = listings(:active_wand)
+    sign_in_as users(:admin)
+
+    post feature_admin_listing_url(listing)
+    assert listing.reload.featured?
+    assert_redirected_to listing_url(listing)
+    assert_match(/featured/i, flash[:notice].to_s)
+
+    post unfeature_admin_listing_url(listing)
+    assert_not listing.reload.featured?
+    assert_match(/no longer featured/i, flash[:notice].to_s)
+  end
+
+  test "featuring a listing replaces the previous featured listing" do
+    previous = listings(:active_wand)
+    previous.update!(featured: true)
+    replacement = listings(:cheap_silks)
+    sign_in_as users(:admin)
+
+    post feature_admin_listing_url(replacement)
+
+    assert replacement.reload.featured?
+    assert_not previous.reload.featured?
+    assert_equal 1, Listing.where(featured: true).count
+  end
 end

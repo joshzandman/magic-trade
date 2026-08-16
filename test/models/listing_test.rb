@@ -164,6 +164,52 @@ class ListingTest < ActiveSupport::TestCase
     assert_includes Listing::SORTS.values, "Most viewed"
   end
 
+  test "sorted_by pins featured listings first regardless of sort" do
+    cheap = listings(:cheap_silks)
+    expensive = listings(:expensive_deck)
+    cheap.update_columns(featured: true, views_count: 0)
+    expensive.update_columns(featured: false, views_count: 50)
+
+    assert_equal cheap, Listing.active.sorted_by("price_desc").first
+    assert_equal cheap, Listing.active.sorted_by("views_desc").first
+    assert_equal cheap, Listing.active.sorted_by("latest").first
+    assert_equal cheap, Listing.active.featured_first.newest.first
+  end
+
+  test "featuring a listing replaces the previous featured listing" do
+    first = listings(:active_wand)
+    second = listings(:cheap_silks)
+
+    first.feature!
+    assert first.reload.featured?
+    assert_not second.reload.featured?
+
+    second.feature!
+    assert_not first.reload.featured?
+    assert second.reload.featured?
+    assert_equal 1, Listing.where(featured: true).count
+  end
+
+  test "featuring the same listing again keeps a single featured listing" do
+    listing = listings(:active_wand)
+    listing.feature!
+    listing.feature!
+
+    assert listing.reload.featured?
+    assert_equal 1, Listing.where(featured: true).count
+  end
+
+  test "feature! persists even when the listing is invalid" do
+    listing = listings(:active_wand)
+    listing.title = ""
+    assert_not listing.valid?
+
+    listing.feature!
+
+    assert listing.reload.featured?
+    assert_equal "Used ebony wand", listing.title
+  end
+
   test "price_dollars setter" do
     listing = listings(:active_wand)
     listing.price_dollars = "42.50"

@@ -1,6 +1,6 @@
 module Admin
   class ListingsController < BaseController
-    before_action :set_listing, only: %i[approve reject]
+    before_action :set_listing, only: %i[approve reject feature unfeature]
 
     def approve
       unless @listing.pending?
@@ -24,6 +24,16 @@ module Admin
       redirect_to admin_root_path, notice: "Rejected “#{@listing.title}”. Seller was notified."
     rescue StandardError => e
       redirect_to admin_root_path, alert: e.message
+    end
+
+    def feature
+      @listing.feature!
+      redirect_back_or_to listing_path(@listing), notice: "“#{@listing.title}” is now featured."
+    end
+
+    def unfeature
+      @listing.unfeature!
+      redirect_back_or_to listing_path(@listing), notice: "“#{@listing.title}” is no longer featured."
     end
 
     private

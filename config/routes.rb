@@ -85,6 +85,8 @@ Rails.application.routes.draw do
       member do
         post :approve
         post :reject
+        post :feature
+        post :unfeature
       end
     end
     resources :users, only: %i[index show] do

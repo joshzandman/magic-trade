@@ -105,6 +105,11 @@
         <span class="<%= status_badge_class(@listing.status) %>"><%= @listing.status.humanize %></span>
       </div>
     <% end %>
+    <% if @listing.featured? %>
+      <div class="mb-3">
+        <span class="badge-featured rounded-md">Featured</span>
+      </div>
+    <% end %>
 
     <h1 class="listing-show-title">
       <%= @listing.title %>
@@ -335,5 +340,25 @@
         <% end %>
       <% end %>
     </div>
+
+    <% if Current.user&.admin? && !@public_preview %>
+      <div class="mt-4 rounded-2xl border border-gold-200 bg-gold-50 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-gold-900">Featured listing</p>
+            <p class="mt-0.5 text-xs text-gold-800/80">
+              The featured listing stays first on the home page and browse, replacing any previous one.
+            </p>
+          </div>
+          <% if @listing.featured? %>
+            <%= button_to "Remove featured", unfeature_admin_listing_path(@listing), method: :post,
+                  class: "btn-secondary !px-3.5 !py-2 text-xs cursor-pointer" %>
+          <% else %>
+            <%= button_to "Mark as Featured", feature_admin_listing_path(@listing), method: :post,
+                  class: "btn-primary !px-3.5 !py-2 text-xs cursor-pointer" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
   </div>
 </div>
