@@ -83,7 +83,7 @@
 
 <% unless @user.inactive? %>
 <% if @listings.any? %>
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="listing-grid">
     <%= render partial: "listings/card", collection: @listings, as: :listing %>
   </div>
 <% else %>

@@ -1,55 +1,43 @@
 <% sold = listing.sold? %>
 <% featured = listing.featured? %>
-<% card_classes = "card-hover group relative block overflow-hidden #{sold ? "opacity-95" : ""} #{featured && !sold ? "ring-2 ring-ink-900" : ""}" %>
+<% card_classes = "listing-card group #{sold ? "listing-card--sold" : ""}" %>
 
 <% content = capture do %>
-  <% if listing.cover_photo.present? %>
-    <%= image_tag listing.cover_photo, alt: listing.title, class: "h-48 w-full object-cover bg-ink-100 transition duration-300 #{sold ? "" : "group-hover:scale-[1.02]"}" %>
-  <% else %>
-    <div class="flex h-48 w-full items-center justify-center bg-gradient-to-br from-ink-100 via-cream-100 to-gold-100">
-      <div class="text-center">
-        <div class="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/80 text-lg font-bold text-ink-400 shadow-sm ring-1 ring-ink-200/60">
-          ✦
-        </div>
-        <p class="text-xs font-medium text-ink-400">No photo yet</p>
-      </div>
-    </div>
-  <% end %>
-
-  <% if featured %>
-    <span class="badge-featured pointer-events-none absolute left-0 top-3 z-10 rounded-r-md">Featured</span>
-  <% end %>
-  <% if sold %>
-    <span class="absolute <%= featured ? "right-3" : "left-3" %> top-3 z-10 badge-gold shadow-sm">Sold</span>
-  <% end %>
-
-  <div class="p-4">
-    <% if featured %>
-      <p class="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-700">Featured</p>
-    <% end %>
-    <h3 class="line-clamp-2 font-medium leading-snug text-ink-900 <%= sold ? "" : "group-hover:text-ink-700" %>">
-      <%= listing.title %>
-    </h3>
-    <% if listing.condition_label.present? %>
-      <p class="mt-1 text-sm text-ink-500"><%= listing.condition_label %> · <%= listing.instructions_label %></p>
+  <div class="listing-card-photo">
+    <% if listing.cover_photo.present? %>
+      <%= image_tag listing.cover_photo, alt: listing.title %>
     <% else %>
-      <p class="mt-1 text-sm text-ink-500"><%= listing.instructions_label %></p>
+      <div class="listing-card-empty">
+        <span>✦</span>
+      </div>
     <% end %>
-    <p class="mt-2 text-lg font-semibold tracking-tight text-ink-900">
-      $<%= number_with_precision(listing.price_dollars, precision: 2) %>
-    </p>
-    <% if listing.charged_shipping? %>
-      <p class="text-xs font-medium text-ink-500"><%= shipping_fee_summary(listing) %></p>
+
+    <% if featured %>
+      <span class="badge-featured listing-card-flag">Featured</span>
     <% end %>
-    <p class="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
+    <% if sold %>
+      <span class="listing-card-sold">Sold</span>
+    <% end %>
+  </div>
+
+  <div class="listing-card-body">
+    <div class="listing-card-row">
+      <p class="listing-card-price">
+        $<%= number_with_precision(listing.price_dollars, precision: 2) %>
+      </p>
+      <% if listing.charged_shipping? %>
+        <p class="listing-card-ship"><%= shipping_fee_summary(listing) %></p>
+      <% end %>
+    </div>
+    <h3 class="listing-card-title"><%= listing.title %></h3>
+    <p class="listing-card-meta">
+      <% if listing.condition_label.present? %>
+        <span><%= listing.condition_label %></span>
+        <span aria-hidden="true">·</span>
+      <% end %>
       <span class="truncate"><%= listing.user.display_name %></span>
-      <% seller = listing.user %>
-      <% if seller.ratings_count.positive? %>
-        <%= star_rating(seller.average_rating, size: :xs) %>
-      <% else %>
-        <span class="inline-flex items-center gap-px text-xs leading-none text-ink-200" aria-label="No ratings yet">
-          <% 5.times do %>★<% end %>
-        </span>
+      <% if listing.user.ratings_count.positive? %>
+        <%= star_rating(listing.user.average_rating, size: :xs) %>
       <% end %>
     </p>
   </div>
