@@ -36,7 +36,8 @@ class ListingsController < ApplicationController
     @listing = Current.user.listings.new(
       condition: nil,
       currency: "USD",
-      status: "draft"
+      status: "draft",
+      offers_enabled: false
     )
   end
 

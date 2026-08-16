@@ -155,6 +155,15 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal listings(:cheap_silks), low
   end
 
+  test "sorted_by most viewed" do
+    listings(:cheap_silks).update_columns(views_count: 12)
+    listings(:expensive_deck).update_columns(views_count: 3)
+
+    ordered = Listing.active.sorted_by("views_desc")
+    assert_equal listings(:cheap_silks), ordered.first
+    assert_includes Listing::SORTS.values, "Most viewed"
+  end
+
   test "price_dollars setter" do
     listing = listings(:active_wand)
     listing.price_dollars = "42.50"

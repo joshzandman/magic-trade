@@ -76,6 +76,7 @@ class Listing < ApplicationRecord
 
   SORTS = {
     "latest" => "Latest",
+    "views_desc" => "Most viewed",
     "price_desc" => "Most expensive",
     "price_asc" => "Least expensive"
   }.freeze
@@ -87,11 +88,13 @@ class Listing < ApplicationRecord
   scope :newest, -> { order(created_at: :desc) }
   scope :price_high_to_low, -> { order(price_cents: :desc, created_at: :desc) }
   scope :price_low_to_high, -> { order(price_cents: :asc, created_at: :desc) }
+  scope :most_viewed, -> { order(views_count: :desc, created_at: :desc) }
 
   def self.sorted_by(key)
     case key.to_s
     when "price_desc" then price_high_to_low
     when "price_asc" then price_low_to_high
+    when "views_desc" then most_viewed
     else newest
     end
   end

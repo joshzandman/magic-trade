@@ -19,6 +19,18 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert expensive < cheap
   end
 
+  test "index sorts by most viewed" do
+    listings(:cheap_silks).update_columns(views_count: 20)
+    listings(:expensive_deck).update_columns(views_count: 1)
+
+    get listings_url, params: { sort: "views_desc" }
+    assert_response :success
+    assert_select "option[value=views_desc][selected]", text: "Most viewed"
+    popular = response.body.index(listings(:cheap_silks).title)
+    quiet = response.body.index(listings(:expensive_deck).title)
+    assert popular < quiet
+  end
+
   # --- show ---
   test "show is public" do
     listing = listings(:active_wand)
@@ -201,6 +213,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='listing[condition]'] option[value=like_new][selected]", count: 0
     assert_select "select[name='listing[includes_instructions]'] option[value=true][selected]", text: "Comes with instructions"
     assert_select "select[name='listing[includes_instructions]'] option[value=false]", text: "No instructions included"
+    assert_select "input[name='listing[offers_enabled]'][type=checkbox]:not([checked])"
     assert_select "input[name='listing[price_dollars]'][inputmode=decimal][data-controller='money-field']"
     assert_select "input[name='listing[retail_price_dollars]']", count: 0
     assert_no_match "Retail price", response.body
