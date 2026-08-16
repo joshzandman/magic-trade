@@ -25,6 +25,7 @@ class AdminDashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav [aria-label=Admin]" do
       assert_select "a[href=?]", admin_root_path, text: "Dashboard"
+      assert_select "a[href=?]", admin_root_path(anchor: "pending-approvals"), text: /Pending approvals/
       assert_select "a[href=?]", admin_live_path, text: "Live"
       assert_select "a[href=?]", admin_users_path, text: "Users"
       assert_select "a[href=?]", admin_support_threads_path, text: /Support/

@@ -1,5 +1,5 @@
 class MyListingsController < ApplicationController
-  FILTERS = %w[live drafts sold removed all].freeze
+  FILTERS = %w[live pending drafts sold removed].freeze
 
   def index
     @filter = FILTERS.include?(params[:filter].to_s) ? params[:filter].to_s : "live"
@@ -8,10 +8,11 @@ class MyListingsController < ApplicationController
     scope = Current.user.listings
     scope = case @filter
     when "live" then scope.active
+    when "pending" then scope.pending
     when "drafts" then scope.where(status: "draft")
     when "sold" then scope.sold
     when "removed" then scope.where(status: "removed")
-    else scope
+    else scope.active
     end
 
     if @q.present?
@@ -23,10 +24,10 @@ class MyListingsController < ApplicationController
     counts = Current.user.listings.group(:status).count
     @counts = {
       live: counts["active"].to_i,
+      pending: counts["pending"].to_i,
       drafts: counts["draft"].to_i,
       sold: counts["sold"].to_i,
-      removed: counts["removed"].to_i,
-      all: counts.values.sum
+      removed: counts["removed"].to_i
     }
   end
 end

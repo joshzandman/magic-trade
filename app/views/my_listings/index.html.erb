@@ -9,10 +9,10 @@
   <nav class="my-listings-tabs" aria-label="Listing status">
     <% [
       ["live", "Live"],
+      ["pending", "Pending approval"],
       ["drafts", "Drafts"],
       ["sold", "Sold"],
-      ["removed", "Removed"],
-      ["all", "All"]
+      ["removed", "Removed"]
     ].each do |key, label| %>
       <%= link_to my_listings_path(filter: key, q: @q.presence),
             class: "my-listings-tab#{' is-active' if @filter == key}" do %>

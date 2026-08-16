@@ -80,6 +80,7 @@ module ApplicationHelper
 
     case filter
     when "live" then "No live listings"
+    when "pending" then "No listings pending approval"
     when "drafts" then "No drafts"
     when "sold" then "No sold listings"
     when "removed" then "No removed listings"
@@ -91,6 +92,12 @@ module ApplicationHelper
     return 0 unless Current.user&.admin?
 
     SupportThread.open.with_messages.count
+  end
+
+  def pending_listings_count
+    return 0 unless Current.user&.admin?
+
+    Listing.pending.count
   end
 
   def req

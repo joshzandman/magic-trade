@@ -18,6 +18,18 @@ class MyListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match listings(:draft_item).title, response.body
   end
 
+  test "pending filter shows listings awaiting approval" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending")
+    sign_in_as users(:seller)
+
+    get my_listings_url(filter: "pending")
+    assert_response :success
+    assert_match listing.title, response.body
+    assert_no_match listings(:active_wand).title, response.body
+    assert_select "a.my-listings-tab.is-active", text: /Pending approval/
+  end
+
   test "sold filter shows sold listings" do
     sign_in_as users(:seller)
     get my_listings_url(filter: "sold")
@@ -35,7 +47,7 @@ class MyListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "search filters by title" do
     sign_in_as users(:seller)
-    get my_listings_url(filter: "all", q: "wand")
+    get my_listings_url(filter: "live", q: "wand")
     assert_response :success
     assert_match listings(:active_wand).title, response.body
     assert_no_match listings(:sold_item).title, response.body

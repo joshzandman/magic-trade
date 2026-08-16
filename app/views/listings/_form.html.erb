@@ -22,7 +22,7 @@
         data: {
           controller: "form-dirty",
           form_dirty_track_value: listing.persisted?,
-          form_dirty_gate_value: listing.persisted? && listing.active?,
+          form_dirty_gate_value: listing.persisted? && (listing.active? || listing.pending?),
           action: "photo-manager:updated->form-dirty#photosUpdated photo-manager:order-changed->form-dirty#orderChanged change->form-dirty#sync"
         }
       } do |form| %>
@@ -186,13 +186,15 @@
     <% primary_action_label =
          if live
            "Update listing"
+         elsif pending_review && Current.user&.admin?
+           "Update and approve"
          elsif pending_review
            "Update & resubmit"
          else
            "Publish listing"
          end %>
-    <%# Only grey primary action for dirtiness on already-live listings; drafts/pending can always publish once PayPal is set. %>
-    <% gate_publish_on_dirty = live %>
+    <%# Grey the primary action until the form changes on live and pending listings. Drafts can always publish. %>
+    <% gate_publish_on_dirty = live || pending_review %>
     <% if pending_review %>
       <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
         <p class="font-medium">Awaiting admin approval</p>

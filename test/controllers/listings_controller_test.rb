@@ -686,6 +686,29 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[type=submit][name='listing[publish]'][value='1'][disabled]", text: /Update listing/
   end
 
+  test "edit form greys update and resubmit until a pending listing changes" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending")
+    sign_in_as users(:seller)
+
+    get edit_listing_url(listing)
+    assert_response :success
+    assert_no_match "Save draft", response.body
+    assert_select "form[data-form-dirty-gate-value='true']"
+    assert_select "button[type=submit][name='listing[publish]'][value='1'][disabled]", text: "Update & resubmit"
+  end
+
+  test "admin edit of a pending listing says update and approve" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending")
+    sign_in_as users(:admin)
+
+    get edit_listing_url(listing)
+    assert_response :success
+    assert_select "button[type=submit][name='listing[publish]'][value='1']", text: "Update and approve"
+    assert_no_match "Update & resubmit", response.body
+  end
+
   test "edit form shows publish listing for draft" do
     sign_in_as users(:seller)
     get edit_listing_url(listings(:draft_item))

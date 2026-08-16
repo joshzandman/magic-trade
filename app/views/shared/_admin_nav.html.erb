@@ -1,4 +1,5 @@
 <% support_open = open_support_threads_count %>
+<% pending_count = pending_listings_count %>
 <% nav_class = local_assigns.fetch(:nav_class, "nav-link") %>
 
 <div class="relative"
@@ -11,8 +12,8 @@
           aria-haspopup="menu"
           aria-expanded="false">
     <span>Admin</span>
-    <% if support_open.positive? %>
-      <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= support_open %></span>
+    <% if (support_open + pending_count).positive? %>
+      <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= support_open + pending_count %></span>
     <% end %>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 text-ink-400" aria-hidden="true">
       <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
@@ -27,6 +28,15 @@
           class: "menu-item",
           role: "menuitem",
           data: { action: "dropdown#hide" } %>
+    <%= link_to admin_root_path(anchor: "pending-approvals"),
+          class: "menu-item flex items-center justify-between gap-2",
+          role: "menuitem",
+          data: { action: "dropdown#hide" } do %>
+      <span>Pending approvals</span>
+      <% if pending_count.positive? %>
+        <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= pending_count %></span>
+      <% end %>
+    <% end %>
     <%= link_to "Live", admin_live_path,
           class: "menu-item",
           role: "menuitem",
