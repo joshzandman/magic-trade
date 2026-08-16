@@ -4,6 +4,7 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
   test "index is public" do
     get search_url
     assert_response :success
+    assert_select "meta[name=robots][content=?]", "noindex, nofollow"
   end
 
   test "index finds active listings by title" do

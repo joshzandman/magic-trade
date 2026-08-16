@@ -1,5 +1,15 @@
-<% content_for :title, "#{@listing.title} — MagicShire" %>
+<% seo title: @listing.seo_title,
+      description: @listing.seo_description,
+      canonical: listing_url(@listing),
+      image: (@listing.cover_photo.present? ? url_for(@listing.cover_photo) : nil),
+      type: "product",
+      noindex: !@listing.publicly_visible? || @public_preview %>
 <% owner_view = @listing.owned_by?(Current.user) && !@public_preview %>
+<% if @listing.publicly_visible? && !@public_preview %>
+  <script type="application/ld+json">
+    <%= raw listing_json_ld(@listing).to_json %>
+  </script>
+<% end %>
 
 <div class="mb-6">
   <% if from_my_listings? %>
@@ -29,7 +39,7 @@
                 data-action="lightbox#open"
                 data-lightbox-index="0"
                 aria-label="View larger photo 1">
-          <%= image_tag photos.first, class: "transition duration-200 group-hover:opacity-95" %>
+          <%= image_tag photos.first, alt: @listing.title, class: "transition duration-200 group-hover:opacity-95" %>
           <span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink-900/70 px-2.5 py-1 text-[11px] font-medium text-cream-50 opacity-0 transition group-hover:opacity-100">
             Click to enlarge
           </span>
@@ -43,7 +53,7 @@
                       data-action="lightbox#open"
                       data-lightbox-index="<%= i + 1 %>"
                       aria-label="View larger photo <%= i + 2 %>">
-                <%= image_tag photo, class: "h-full w-full object-cover transition duration-200 group-hover:opacity-95" %>
+                <%= image_tag photo, alt: @listing.title, class: "h-full w-full object-cover transition duration-200 group-hover:opacity-95" %>
               </button>
             <% end %>
           </div>

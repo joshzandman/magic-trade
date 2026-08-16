@@ -183,6 +183,28 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal 5.0, listing.savings_dollars
   end
 
+  test "seo_title and seo_description are unique per listing" do
+    wand = listings(:active_wand)
+    silks = listings(:cheap_silks)
+
+    assert_equal "Used ebony wand — MagicShire", wand.seo_title
+    assert_equal "Jewel-tone silks — MagicShire", silks.seo_title
+    assert_not_equal wand.seo_description, silks.seo_description
+    assert_includes wand.seo_description, "Light stage wear"
+    assert_includes wand.seo_description, "$40.00"
+    assert_includes wand.seo_description, "Good"
+    assert wand.seo_description.length <= 160
+  end
+
+  test "seo_description falls back when the listing has no description" do
+    listing = listings(:active_wand)
+    listing.description = ""
+    text = listing.seo_description
+    assert_includes text, listing.title
+    assert_includes text, "used magic"
+    assert_includes text, "$40.00"
+  end
+
   test "sorted_by latest and price" do
     latest = Listing.active.sorted_by("latest")
     assert_equal Listing.active.newest.pluck(:id), latest.pluck(:id)

@@ -15,4 +15,10 @@ class PagesController < ApplicationController
 
   def how_it_works
   end
+
+  def robots
+    expires_in 1.day, public: true
+    render layout: false, content_type: "text/plain"
+  end
 end
+

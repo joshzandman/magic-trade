@@ -315,6 +315,21 @@ class Listing < ApplicationRecord
     total_cents / 100.0
   end
 
+  def seo_title
+    "#{title} — MagicShire"
+  end
+
+  def seo_description
+    facts = [
+      condition_label.presence,
+      (price_cents ? "$#{format("%.2f", price_dollars)}" : nil),
+      "used magic"
+    ].compact.join(" · ")
+    body = description.to_s.squish
+    text = body.present? ? "#{body} #{facts}" : "#{title} — #{facts}. Buy on MagicShire."
+    text.squish.truncate(160)
+  end
+
   def condition_label
     CONDITIONS[condition] || condition.to_s.humanize
   end

@@ -1,4 +1,6 @@
-<% content_for :title, (@query.present? ? "Search: #{@query}" : "Search") + " — MagicShire" %>
+<% seo title: (@query.present? ? "Search: #{@query}" : "Search") + " — MagicShire",
+      description: @query.present? ? "Search results for “#{@query}” on MagicShire." : "Search used magic effects by title, description, or seller.",
+      noindex: true %>
 
 <div class="mb-8">
   <h1 class="page-title">Search</h1>

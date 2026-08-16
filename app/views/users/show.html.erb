@@ -1,4 +1,7 @@
-<% content_for :title, "#{@user.display_name} — MagicShire" %>
+<% seo title: "#{@user.display_name} — MagicShire",
+      description: "Used magic effects from #{@user.display_name} on MagicShire.",
+      canonical: user_url(@user),
+      noindex: @user.inactive? %>
 
 <% content_for :profile_banner do %>
   <section class="profile-hero" aria-label="<%= @user.display_name %>">

@@ -109,6 +109,8 @@ Rails.application.routes.draw do
   get "terms", to: "pages#terms"
   get "privacy", to: "pages#privacy"
   get "how-it-works", to: "pages#how_it_works", as: :how_it_works
+  get "robots.txt", to: "pages#robots", defaults: { format: :text }, as: :robots
+  get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap
 
   get "search", to: "searches#index", as: :search
   get "search/suggest", to: "searches#suggest", as: :search_suggest

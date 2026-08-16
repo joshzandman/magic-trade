@@ -1,4 +1,20 @@
-<% content_for :title, "MagicShire — Used magic effects marketplace" %>
+<% seo title: SeoHelper::DEFAULT_TITLE,
+      description: SeoHelper::DEFAULT_DESCRIPTION,
+      canonical: root_url %>
+<script type="application/ld+json">
+  <%= raw({
+    "@context" => "https://schema.org",
+    "@type" => "WebSite",
+    "name" => SeoHelper::SITE_NAME,
+    "url" => root_url,
+    "description" => SeoHelper::DEFAULT_DESCRIPTION,
+    "potentialAction" => {
+      "@type" => "SearchAction",
+      "target" => "#{search_url}?q={search_term_string}",
+      "query-input" => "required name=search_term_string"
+    }
+  }.to_json) %>
+</script>
 
 <section class="hero-shire mb-12" aria-label="Welcome">
   <div class="hero-shire-frame">

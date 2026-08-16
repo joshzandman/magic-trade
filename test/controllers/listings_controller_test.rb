@@ -91,6 +91,29 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{/listings/#{listing.slug}\z}, listing_url(listing)
   end
 
+  test "show includes unique SEO meta and product structured data" do
+    listing = listings(:active_wand)
+    get listing_url(listing)
+    assert_response :success
+    assert_select "title", text: listing.seo_title
+    assert_select "meta[name=description][content=?]", listing.seo_description
+    assert_select "link[rel=canonical][href=?]", listing_url(listing)
+    assert_select "meta[property='og:title'][content=?]", listing.seo_title
+    assert_select "meta[property='og:type'][content=?]", "product"
+    assert_select "meta[name='twitter:card'][content=?]", "summary_large_image"
+    assert_select "script[type='application/ld+json']", /"@type":"Product"/
+    assert_select "script[type='application/ld+json']", /#{Regexp.escape(listing.title)}/
+    assert_select "meta[name=robots][content=?]", "index, follow"
+  end
+
+  test "non-public listings are noindexed" do
+    sign_in_as users(:seller)
+    get listing_url(listings(:draft_item))
+    assert_response :success
+    assert_select "meta[name=robots][content=?]", "noindex, nofollow"
+    assert_select "script[type='application/ld+json']", count: 0
+  end
+
   test "numeric listing url redirects to the slug" do
     listing = listings(:active_wand)
     get "/listings/#{listing.id}"
