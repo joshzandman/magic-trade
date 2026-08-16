@@ -21,4 +21,3 @@ class PagesController < ApplicationController
     render layout: false, content_type: "text/plain"
   end
 end
-
