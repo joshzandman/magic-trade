@@ -22,6 +22,7 @@
         data: {
           controller: "form-dirty",
           form_dirty_track_value: listing.persisted?,
+          form_dirty_gate_value: listing.persisted? && listing.active?,
           action: "photo-manager:updated->form-dirty#photosUpdated photo-manager:order-changed->form-dirty#orderChanged change->form-dirty#sync"
         }
       } do |form| %>

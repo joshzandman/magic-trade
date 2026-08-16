@@ -508,6 +508,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Update listing", response.body
     assert_no_match "Publish listing", response.body
     assert_no_match "Save draft", response.body
+    assert_select "form[data-form-dirty-gate-value='true']"
+    assert_select "button[type=submit][name='listing[publish]'][value='1'][disabled]", text: /Update listing/
   end
 
   test "edit form shows publish listing for draft" do

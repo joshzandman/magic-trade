@@ -5,10 +5,14 @@ import { Controller } from "@hotwired/stimulus"
 // Immediate photo upload/delete marks the form dirty so Publish stays usable.
 export default class extends Controller {
   static targets = ["publish", "tosSection", "tosCheckbox"]
-  static values = { track: { type: Boolean, default: false } }
+  static values = {
+    track: { type: Boolean, default: false },
+    gate: { type: Boolean, default: false }
+  }
 
   connect() {
     this.photosDirty = false
+    this.photosReady = false
 
     if (this.trackValue) {
       this.baselineFields = this.fieldSignature()
@@ -30,10 +34,16 @@ export default class extends Controller {
   }
 
   // Fired after turbo replaces the photos panel (immediate upload/delete).
+  // The first event is photo-manager connecting on page load — ignore that.
   photosUpdated() {
     if (!this.trackValue) return
-    this.photosDirty = true
     this.baselineOrder = this.photosOrderSignature()
+    if (!this.photosReady) {
+      this.photosReady = true
+      this.sync()
+      return
+    }
+    this.photosDirty = true
     this.sync()
   }
 
@@ -66,7 +76,7 @@ export default class extends Controller {
   }
 
   syncPublishButton() {
-    if (!this.hasPublishTarget || !this.trackValue) return
+    if (!this.hasPublishTarget || !this.gateValue) return
 
     const dirty =
       this.photosDirty ||
@@ -100,9 +110,12 @@ export default class extends Controller {
       "listing[condition]",
       "listing[includes_instructions]",
       "listing[price_dollars]",
-      "listing[shipping_dollars]"
+      "listing[shipping_dollars]",
+      "listing[offer_min_dollars]"
     ]
-    return keys.map((key) => `${key}=${data.get(key) ?? ""}`).join("&")
+    const offers = this.element.querySelector('[name="listing[offers_enabled]"][type="checkbox"]')
+    const offersValue = offers?.checked ? "1" : "0"
+    return keys.map((key) => `${key}=${data.get(key) ?? ""}`).join("&") + `&offers=${offersValue}`
   }
 
   photosOrderSignature() {
