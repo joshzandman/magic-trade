@@ -188,18 +188,18 @@
     </header>
     </div>
 
-    <% if notice = flash[:notice] %>
-      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6"
-           data-controller="flash"
-           data-flash-timeout-value="4000">
-        <p class="flash-notice transition-opacity duration-300" id="notice" role="status" data-flash-target="message"><%= notice %></p>
-      </div>
-    <% end %>
-    <% if alert = flash[:alert] %>
-      <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6"
-           data-controller="flash"
-           data-flash-timeout-value="5000">
-        <p class="flash-alert transition-opacity duration-300" id="alert" role="alert" data-flash-target="message"><%= alert %></p>
+    <% if flash[:notice].present? || flash[:alert].present? %>
+      <div class="flash-overlay">
+        <% if notice = flash[:notice] %>
+          <div data-controller="flash" data-flash-timeout-value="4000">
+            <p class="flash-notice shadow-md transition-opacity duration-300" id="notice" role="status" data-flash-target="message"><%= notice %></p>
+          </div>
+        <% end %>
+        <% if alert = flash[:alert] %>
+          <div data-controller="flash" data-flash-timeout-value="5000">
+            <p class="flash-alert shadow-md transition-opacity duration-300" id="alert" role="alert" data-flash-target="message"><%= alert %></p>
+          </div>
+        <% end %>
       </div>
     <% end %>
 

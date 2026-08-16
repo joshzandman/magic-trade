@@ -129,12 +129,38 @@
     @apply font-display text-xl font-semibold tracking-tight text-ink-900;
   }
 
+  .flash-overlay {
+    pointer-events: none;
+    position: fixed;
+    inset-inline: 0;
+    top: 5rem;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+
+  .flash-overlay [data-controller="flash"] {
+    pointer-events: auto;
+    width: fit-content;
+    max-width: min(32rem, 100%);
+  }
+
   .flash-notice {
     @apply rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-sm;
   }
 
   .flash-alert {
     @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 shadow-sm;
+  }
+
+  .flash-overlay .flash-notice,
+  .flash-overlay .flash-alert {
+    text-align: center;
+    margin-inline: auto;
   }
 
   .impersonation-banner {

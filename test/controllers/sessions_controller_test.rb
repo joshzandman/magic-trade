@@ -25,6 +25,24 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/Try another/i, flash[:alert])
   end
 
+  test "flash alert is a centered overlay" do
+    post session_url, params: {
+      email_address: users(:buyer).email_address,
+      password: "wrong"
+    }
+    follow_redirect!
+    assert_response :success
+    assert_select ".flash-overlay" do
+      assert_select ".flash-alert", text: /Try another/i
+    end
+    assert_select "main .flash-overlay", count: 0
+
+    css = File.read(Rails.root.join("app/assets/tailwind/application.css"))
+    assert_match(/\.flash-overlay\s*\{[^}]*align-items:\s*center/m, css)
+    assert_match(/\.flash-overlay\s*\{[^}]*justify-content:\s*center/m, css)
+    assert_match(/\.flash-overlay \.flash-alert[^{]*\{[^}]*text-align:\s*center/m, css)
+  end
+
   test "destroy signs out" do
     sign_in_as users(:buyer)
     delete session_url
