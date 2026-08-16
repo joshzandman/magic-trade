@@ -1,0 +1,48 @@
+<% support_open = open_support_threads_count %>
+<% nav_class = local_assigns.fetch(:nav_class, "nav-link") %>
+
+<div class="relative"
+     data-controller="dropdown"
+     data-action="click@window->dropdown#hideOnOutside keydown@window->dropdown#hideOnEscape">
+  <button type="button"
+          data-dropdown-target="button"
+          data-action="dropdown#toggle"
+          class="<%= nav_class %> inline-flex items-center gap-1"
+          aria-haspopup="menu"
+          aria-expanded="false">
+    <span>Admin</span>
+    <% if support_open.positive? %>
+      <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= support_open %></span>
+    <% end %>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 text-ink-400" aria-hidden="true">
+      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+    </svg>
+  </button>
+
+  <div data-dropdown-target="menu"
+       class="absolute left-0 z-50 mt-2 hidden w-48 origin-top-left overflow-hidden rounded-xl border border-ink-200 bg-white py-1 shadow-lg ring-1 ring-ink-900/5"
+       role="menu"
+       aria-label="Admin">
+    <%= link_to "Dashboard", admin_root_path,
+          class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          role: "menuitem",
+          data: { action: "dropdown#hide" } %>
+    <%= link_to "Live", admin_live_path,
+          class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          role: "menuitem",
+          data: { action: "dropdown#hide" } %>
+    <%= link_to "Users", admin_users_path,
+          class: "block px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          role: "menuitem",
+          data: { action: "dropdown#hide" } %>
+    <%= link_to admin_support_threads_path,
+          class: "flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:bg-ink-50 hover:text-ink-950",
+          role: "menuitem",
+          data: { action: "dropdown#hide" } do %>
+      <span>Support</span>
+      <% if support_open.positive? %>
+        <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= support_open %></span>
+      <% end %>
+    <% end %>
+  </div>
+</div>
