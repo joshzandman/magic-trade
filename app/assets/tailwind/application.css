@@ -1,6 +1,17 @@
 /* digest-bust: keep compiled tailwind.css after Render deploys */
 @import "tailwindcss";
 
+/* Unlayered so Safari/Chrome cannot remap whites under dark website appearance. */
+html {
+  color-scheme: light;
+  background-color: #ffffff;
+}
+
+body {
+  color-scheme: light;
+  background-color: #ffffff;
+}
+
 @theme {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
@@ -42,7 +53,7 @@
   }
 
   body {
-    --ms-asset-rev: 25;
+    --ms-asset-rev: 26;
     @apply bg-white text-ink-900 antialiased;
   }
 
