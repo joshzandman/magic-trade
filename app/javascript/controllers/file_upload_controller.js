@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// File picker for listing photos.
-// When formId is set, selecting files submits that (external) multipart form via Turbo
-// so the photos panel replaces without saving listing fields.
+// File picker / dropzone for listing photos on EDIT.
+// When formId is set, selecting or dropping files submits that (external) multipart
+// form via Turbo so the photos panel replaces without saving listing fields.
 export default class extends Controller {
-  static targets = ["input", "name", "button"]
+  static targets = ["input", "name", "button", "dropzone"]
   static values = {
     max: { type: Number, default: 3 },
     existing: { type: Number, default: 0 },
@@ -15,6 +15,60 @@ export default class extends Controller {
     event?.preventDefault()
     if (this.slotsRemaining() <= 0 || this.uploading) return
     this.inputTarget.click()
+  }
+
+  addFiles(picked) {
+    if (this.uploading) return
+
+    const images = picked.filter((file) => file.type.startsWith("image/"))
+    if (!images.length) return
+
+    const slots = this.slotsRemaining()
+    if (slots <= 0) {
+      this.setStatus(this.existingValue > 0 ? `${this.existingValue} on file` : "No file chosen")
+      return
+    }
+
+    const dt = new DataTransfer()
+    images.slice(0, slots).forEach((file) => dt.items.add(file))
+    this.inputTarget.files = dt.files
+    this.changed()
+  }
+
+  isFileDrag(event) {
+    return Array.from(event.dataTransfer?.types || []).includes("Files")
+  }
+
+  fileDragEnter(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    this.fileDragDepth = (this.fileDragDepth || 0) + 1
+    this.setFileDragover(true)
+  }
+
+  fileDragOver(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = this.slotsRemaining() > 0 && !this.uploading ? "copy" : "none"
+  }
+
+  fileDragLeave(event) {
+    if (!this.isFileDrag(event)) return
+    this.fileDragDepth = Math.max((this.fileDragDepth || 1) - 1, 0)
+    if (this.fileDragDepth === 0) this.setFileDragover(false)
+  }
+
+  dropFiles(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    this.fileDragDepth = 0
+    this.setFileDragover(false)
+    this.addFiles(Array.from(event.dataTransfer.files || []))
+  }
+
+  setFileDragover(on) {
+    this.element.classList.toggle("is-file-dragover", on)
+    if (this.hasDropzoneTarget) this.dropzoneTarget.classList.toggle("is-file-dragover", on)
   }
 
   changed() {

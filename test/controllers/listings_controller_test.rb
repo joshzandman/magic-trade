@@ -191,6 +191,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Choose photos", response.body
     assert_match "pending-photos", response.body
+    assert_match "Drag photos here", response.body
+    assert_select "[data-pending-photos-target=dropzone]"
     assert_select "select[name='listing[condition]'] option[value='']", text: /Select condition/
     assert_select "select[name='listing[condition]'] option[value=good][selected]", count: 0
     assert_select "select[name='listing[condition]'] option[value=like_new][selected]", count: 0

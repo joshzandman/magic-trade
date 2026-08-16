@@ -29,7 +29,14 @@ export default class extends Controller {
     }
   }
 
+  isFileDrag(event) {
+    return Array.from(event.dataTransfer?.types || []).includes("Files")
+  }
+
   dragOver(event) {
+    // Let OS file drops bubble to file-upload instead of stealing them as a reorder.
+    if (this.isFileDrag(event)) return
+
     event.preventDefault()
     event.dataTransfer.dropEffect = "move"
 
@@ -48,6 +55,7 @@ export default class extends Controller {
   }
 
   drop(event) {
+    if (this.isFileDrag(event)) return
     event.preventDefault()
   }
 

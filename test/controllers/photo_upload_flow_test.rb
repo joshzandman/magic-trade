@@ -16,6 +16,8 @@ class PhotoUploadFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Choose photos", response.body
     assert_select "[data-controller='pending-photos']"
+    assert_select "[data-pending-photos-target=dropzone]"
+    assert_match "Drag photos here", response.body
     assert_select "input[type=file][name='listing[photos][]']"
   end
 
@@ -74,6 +76,8 @@ class PhotoUploadFlowTest < ActionDispatch::IntegrationTest
 
     assert_select "#listing_photos_panel input[type=file][name='photos[]'][form=?]", upload_form_id, 1
     assert_select "#listing_photos_panel [data-controller='file-upload'][data-file-upload-form-id-value=?]", upload_form_id, 1
+    assert_select "#listing_photos_panel [data-file-upload-target=dropzone]"
+    assert_match "Drag photos here", response.body
   end
 
   test "uploading a photo on edit persists and previews via turbo stream" do
@@ -92,6 +96,7 @@ class PhotoUploadFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'target="listing_photos_panel"'
     assert_includes response.body, "Photo 1"
     assert_includes response.body, "Cover image"
+    assert_includes response.body, "Drag photos here"
     assert_match(/<img[^>]+src=/, response.body)
 
     listing.reload

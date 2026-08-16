@@ -425,6 +425,23 @@
     @apply mt-1.5 text-xs text-ink-500;
   }
 
+  .pending-photos-dropzone {
+    border: 1.5px dashed var(--color-ink-300);
+    border-radius: 0.9rem;
+    background: var(--color-ink-50);
+    padding: 1.15rem 1rem;
+    text-align: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pending-photos-dropzone.is-file-dragover,
+  [data-controller="pending-photos"].is-file-dragover .pending-photos-dropzone,
+  [data-controller="file-upload"].is-file-dragover .pending-photos-dropzone {
+    border-color: var(--color-gold-500);
+    background: var(--color-gold-50);
+    box-shadow: inset 0 0 0 1px var(--color-gold-300);
+  }
+
   .profile-page {
     max-width: 40rem;
     margin-inline: auto;

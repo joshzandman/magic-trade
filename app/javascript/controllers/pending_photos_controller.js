@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Client-side photo pick / preview / reorder for NEW listings (no DB record yet).
 // Keeps the real FileList on the form input so Save draft / Publish uploads them.
 export default class extends Controller {
-  static targets = ["input", "list", "name", "button", "item"]
+  static targets = ["input", "list", "name", "button", "item", "dropzone"]
   static values = {
     max: { type: Number, default: 3 }
   }
@@ -25,18 +25,55 @@ export default class extends Controller {
   }
 
   add() {
-    const picked = Array.from(this.inputTarget.files || [])
-    if (picked.length === 0) return
+    this.addFiles(Array.from(this.inputTarget.files || []))
+    this.inputTarget.value = ""
+  }
+
+  addFiles(picked) {
+    if (!picked.length) return
 
     const slots = this.slotsRemaining()
     picked.slice(0, slots).forEach((file) => {
       if (!file.type.startsWith("image/")) return
       this.files.push(file)
     })
-
-    // Clear the picker so the same file can be re-chosen later if removed.
-    this.inputTarget.value = ""
     this.sync()
+  }
+
+  isFileDrag(event) {
+    return Array.from(event.dataTransfer?.types || []).includes("Files")
+  }
+
+  fileDragEnter(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    this.fileDragDepth = (this.fileDragDepth || 0) + 1
+    this.setFileDragover(true)
+  }
+
+  fileDragOver(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = this.slotsRemaining() > 0 ? "copy" : "none"
+  }
+
+  fileDragLeave(event) {
+    if (!this.isFileDrag(event)) return
+    this.fileDragDepth = Math.max((this.fileDragDepth || 1) - 1, 0)
+    if (this.fileDragDepth === 0) this.setFileDragover(false)
+  }
+
+  dropFiles(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    this.fileDragDepth = 0
+    this.setFileDragover(false)
+    this.addFiles(Array.from(event.dataTransfer.files || []))
+  }
+
+  setFileDragover(on) {
+    this.element.classList.toggle("is-file-dragover", on)
+    if (this.hasDropzoneTarget) this.dropzoneTarget.classList.toggle("is-file-dragover", on)
   }
 
   remove(event) {
@@ -60,6 +97,11 @@ export default class extends Controller {
   }
 
   dragOver(event) {
+    if (this.isFileDrag(event)) {
+      event.preventDefault()
+      event.dataTransfer.dropEffect = this.slotsRemaining() > 0 ? "copy" : "none"
+      return
+    }
     event.preventDefault()
     event.dataTransfer.dropEffect = "move"
     const item = event.currentTarget.closest("[data-pending-photos-target='item']")
@@ -75,6 +117,7 @@ export default class extends Controller {
   }
 
   drop(event) {
+    if (this.isFileDrag(event)) return
     event.preventDefault()
   }
 

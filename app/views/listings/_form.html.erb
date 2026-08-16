@@ -123,6 +123,7 @@
     <% else %>
       <div data-controller="pending-photos"
            data-pending-photos-max-value="<%= Listing::MAX_PHOTOS %>"
+           data-action="dragenter->pending-photos#fileDragEnter dragover->pending-photos#fileDragOver dragleave->pending-photos#fileDragLeave drop->pending-photos#dropFiles"
            class="space-y-3">
         <div class="hidden space-y-3" data-pending-photos-target="list"></div>
 
@@ -137,14 +138,19 @@
               tabindex: -1,
               aria: { hidden: true } %>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button"
-                  class="btn-secondary !py-2 !px-3.5 cursor-pointer"
-                  data-pending-photos-target="button"
-                  data-action="pending-photos#open">
-            Choose photos
-          </button>
-          <span class="text-sm text-ink-500" data-pending-photos-target="name">No photos yet</span>
+        <div class="pending-photos-dropzone"
+             data-pending-photos-target="dropzone">
+          <p class="text-sm font-medium text-ink-700">Drag photos here</p>
+          <p class="mt-1 text-xs text-ink-500">or</p>
+          <div class="mt-2 flex flex-col items-center gap-1.5">
+            <button type="button"
+                    class="btn-secondary !py-2 !px-3.5 cursor-pointer"
+                    data-pending-photos-target="button"
+                    data-action="pending-photos#open">
+              Choose photos
+            </button>
+            <span class="text-sm text-ink-500" data-pending-photos-target="name">No photos yet</span>
+          </div>
         </div>
       </div>
       <p class="field-hint">You must upload at least 1 photo of the item.</p>
