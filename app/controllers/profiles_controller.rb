@@ -1,5 +1,6 @@
 class ProfilesController < ApplicationController
   before_action :set_profile_user, only: %i[show update]
+  helper_method :banner_preview, :banner_preview_src
 
   def show
   end
@@ -12,8 +13,10 @@ class ProfilesController < ApplicationController
     attrs = profile_params
 
     if banner_upload = attrs.delete(:banner).presence
-      if @user.attach_banner!(banner_upload)
-        redirect_to profile_path, notice: "Banner photo updated."
+      blob = @user.build_banner_preview_blob(banner_upload)
+      if blob
+        replace_banner_preview!("upload", signed_id: blob.signed_id)
+        redirect_to profile_path
       else
         flash.now[:alert] = @user.errors.full_messages.to_sentence
         render :show, status: :unprocessable_entity
@@ -22,6 +25,7 @@ class ProfilesController < ApplicationController
     end
 
     if ActiveModel::Type::Boolean.new.cast(attrs.delete(:remove_banner))
+      clear_banner_preview!
       @user.remove_custom_banner!
       redirect_to profile_path, notice: "Custom banner removed. Showing a dark abstract background again."
       return
@@ -34,9 +38,29 @@ class ProfilesController < ApplicationController
         return
       end
 
-      Unsplash::RandomSunset.assign!(@user, force: true)
+      photo = Unsplash::RandomSunset.pick!(@user)
+      replace_banner_preview!("unsplash", photo: photo)
       @user.mark_unsplash_banner_refreshed!
-      redirect_to profile_path, notice: "New dark abstract background applied."
+      redirect_to profile_path
+      return
+    end
+
+    if ActiveModel::Type::Boolean.new.cast(attrs.delete(:confirm_banner))
+      if @user.apply_banner_preview!(banner_preview)
+        kind = banner_preview["kind"]
+        clear_banner_preview!
+        notice = kind == "upload" ? "Banner photo updated." : "New dark abstract background applied."
+        redirect_to profile_path, notice: notice
+      else
+        clear_banner_preview!
+        redirect_to profile_path, alert: "That preview is no longer available. Try again."
+      end
+      return
+    end
+
+    if ActiveModel::Type::Boolean.new.cast(attrs.delete(:cancel_banner))
+      clear_banner_preview!
+      redirect_to profile_path
       return
     end
 
@@ -76,8 +100,47 @@ class ProfilesController < ApplicationController
   def profile_params
     params.require(:user).permit(
       :first_name, :last_name, :public_name, :username, :email_address, :paypal_email,
-      :banner, :remove_banner, :refresh_banner
+      :banner, :remove_banner, :refresh_banner, :confirm_banner, :cancel_banner
     )
+  end
+
+  def banner_preview
+    preview = session[:banner_preview]
+    preview if preview.is_a?(Hash) && preview["kind"].present?
+  end
+
+  def banner_preview_src
+    preview = banner_preview
+    return unless preview
+
+    case preview["kind"]
+    when "upload"
+      blob = ActiveStorage::Blob.find_signed(preview["signed_id"])
+      blob
+    when "unsplash"
+      Unsplash::RandomSunset.resized_url(preview.dig("photo", "image_url"), width: 1600, height: 480)
+    end
+  rescue ActiveSupport::MessageVerifier::InvalidSignature, ActiveRecord::RecordNotFound
+    nil
+  end
+
+  def replace_banner_preview!(kind, **attrs)
+    clear_banner_preview!
+    session[:banner_preview] = { "kind" => kind }.merge(attrs.deep_stringify_keys)
+  end
+
+  def clear_banner_preview!
+    preview = session.delete(:banner_preview)
+    return unless preview.is_a?(Hash) && preview["kind"] == "upload" && preview["signed_id"].present?
+
+    blob = ActiveStorage::Blob.find_signed(preview["signed_id"])
+    blob&.purge unless blob_attached_as_banner?(blob)
+  rescue ActiveSupport::MessageVerifier::InvalidSignature, ActiveRecord::RecordNotFound
+    nil
+  end
+
+  def blob_attached_as_banner?(blob)
+    blob && @user.banner.attached? && @user.banner.blob.id == blob.id
   end
 
   def field_notice(attrs)

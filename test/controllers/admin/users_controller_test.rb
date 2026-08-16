@@ -7,11 +7,27 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "admin users pages show legal name instead of display name" do
+    seller = users(:seller)
+    seller.update!(public_name: "Wand Wizard")
+    sign_in_as users(:admin)
+
+    get admin_users_url
+    assert_response :success
+    assert_match seller.legal_name, response.body
+    assert_match "Wand Wizard", response.body
+
+    get admin_user_url(seller)
+    assert_response :success
+    assert_match seller.legal_name, response.body
+    assert_match "Wand Wizard", response.body
+  end
+
   test "admin can list and open a user" do
     sign_in_as users(:admin)
     get admin_users_url
     assert_response :success
-    assert_match users(:seller).display_name, response.body
+    assert_match users(:seller).legal_name, response.body
     assert_match impersonate_admin_user_path(users(:seller)), response.body
 
     get admin_user_url(users(:seller))
@@ -25,7 +41,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:admin)
     get admin_users_url, params: { q: users(:buyer).email_address }
     assert_response :success
-    assert_match users(:buyer).display_name, response.body
+    assert_match users(:buyer).legal_name, response.body
     assert_no_match users(:seller).email_address, response.body
   end
 

@@ -1,10 +1,10 @@
-<% content_for :title, "#{@user.display_name} — Admin — MagicShire" %>
+<% content_for :title, "#{@user.legal_name} — Admin — MagicShire" %>
 
 <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
   <div>
     <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
     <div class="mt-1 flex flex-wrap items-center gap-2">
-      <h1 class="page-title"><%= @user.display_name %></h1>
+      <h1 class="page-title"><%= @user.legal_name %></h1>
       <% if @user.admin? %>
         <span class="badge-gold">admin</span>
       <% else %>
@@ -16,6 +16,9 @@
         <span class="badge-muted">Removed</span>
       <% end %>
     </div>
+    <% if @user.public_name.present? %>
+      <p class="mt-1 text-sm text-ink-400"><%= @user.public_name %></p>
+    <% end %>
     <p class="mt-2 text-sm text-ink-500">Email · <%= @user.admin_email %></p>
     <% if @user.paypal_email.present? && @user.paypal_email != @user.admin_email %>
       <p class="mt-0.5 font-mono text-xs text-ink-400">PayPal · <%= @user.paypal_email %></p>
@@ -35,7 +38,7 @@
     <% elsif @user.bannable_by?(Current.user) %>
       <%= button_to "Ban user", ban_admin_user_path(@user), method: :post,
             class: "btn-danger cursor-pointer",
-            form: { data: { turbo_confirm: "Ban #{@user.display_name}? Their listings and open offers will be removed, and they won’t be able to sign in." } } %>
+            form: { data: { turbo_confirm: "Ban #{@user.legal_name}? Their listings and open offers will be removed, and they won’t be able to sign in." } } %>
     <% end %>
   </div>
 </div>
@@ -109,7 +112,7 @@
             <% @purchases.each do |order| %>
               <tr>
                 <td class="max-w-[10rem] truncate"><%= link_to order.listing.title, order, class: "underline decoration-ink-200 underline-offset-2" %></td>
-                <td class="text-sm text-ink-600"><%= order.seller.display_name %></td>
+                <td class="text-sm text-ink-600"><%= order.seller.legal_name %></td>
                 <td class="whitespace-nowrap font-semibold"><%= admin_money(order.amount_cents) %></td>
                 <td><span class="<%= status_badge_class(order.status) %>"><%= order.status %></span></td>
               </tr>
@@ -142,7 +145,7 @@
             <% @sales.each do |order| %>
               <tr>
                 <td class="max-w-[10rem] truncate"><%= link_to order.listing.title, order, class: "underline decoration-ink-200 underline-offset-2" %></td>
-                <td class="text-sm text-ink-600"><%= order.buyer.display_name %></td>
+                <td class="text-sm text-ink-600"><%= order.buyer.legal_name %></td>
                 <td class="whitespace-nowrap font-semibold"><%= admin_money(order.amount_cents) %></td>
                 <td><span class="<%= status_badge_class(order.status) %>"><%= order.status %></span></td>
               </tr>

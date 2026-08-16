@@ -34,7 +34,10 @@
         <% @users.each do |user| %>
           <tr>
             <td>
-              <%= link_to user.display_name, admin_user_path(user), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+              <%= link_to user.legal_name, admin_user_path(user), class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+              <% if user.public_name.present? %>
+                <p class="mt-0.5 text-xs text-ink-400"><%= user.public_name %></p>
+              <% end %>
             </td>
             <td class="text-xs text-ink-600"><%= user.admin_email %></td>
             <td>

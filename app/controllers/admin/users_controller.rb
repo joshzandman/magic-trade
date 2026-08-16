@@ -18,14 +18,14 @@ module Admin
 
     def ban
       Users::Ban.call(user: @user, by: Current.user)
-      redirect_to admin_user_path(@user), notice: "#{@user.display_name} is no longer active. Their listings and open offers were removed."
+      redirect_to admin_user_path(@user), notice: "#{@user.legal_name} is no longer active. Their listings and open offers were removed."
     rescue Users::Ban::Error => e
       redirect_to admin_user_path(@user), alert: e.message
     end
 
     def unban
       Users::Unban.call(user: @user, by: Current.user)
-      redirect_to admin_user_path(@user), notice: "#{@user.display_name} can sign in again. Removed listings stay removed."
+      redirect_to admin_user_path(@user), notice: "#{@user.legal_name} can sign in again. Removed listings stay removed."
     rescue Users::Unban::Error => e
       redirect_to admin_user_path(@user), alert: e.message
     end
@@ -49,7 +49,7 @@ module Admin
       end
 
       start_impersonating(@user)
-      redirect_to my_listings_path, notice: "Viewing MagicShire as #{@user.display_name}."
+      redirect_to my_listings_path, notice: "Viewing MagicShire as #{@user.legal_name}."
     end
 
     private

@@ -1,5 +1,5 @@
-<% src = user.profile_banner_src %>
-<div class="profile-banner<%= " profile-banner--empty" unless src %>">
+<% src = local_assigns.key?(:src) ? local_assigns[:src] : user.profile_banner_src %>
+<div class="profile-banner<%= " profile-banner--empty" unless src %><%= " profile-banner--preview" if local_assigns[:preview] %>">
   <% if src %>
     <%= image_tag src, alt: "", class: "profile-banner-image", fetchpriority: local_assigns.fetch(:priority, false) ? "high" : "auto" %>
   <% end %>

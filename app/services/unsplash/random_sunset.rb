@@ -42,14 +42,26 @@ module Unsplash
       new.assign!(user, force: force)
     end
 
+    def self.pick!(user)
+      new.pick!(user)
+    end
+
+    def self.record_download!(location)
+      new.send(:track_download, location)
+    end
+
     def assign!(user, force: false)
       return user.unsplash_banner if user.unsplash_banner.present? && !force
 
-      current_id = user.unsplash_banner.is_a?(Hash) ? user.unsplash_banner["id"] : nil
-      photo = fetch(exclude_id: current_id) || fallback(exclude_id: current_id)
+      photo = pick!(user)
       user.update!(unsplash_banner: photo)
       track_download(photo["download_location"])
       photo
+    end
+
+    def pick!(user)
+      current_id = user.unsplash_banner.is_a?(Hash) ? user.unsplash_banner["id"] : nil
+      fetch(exclude_id: current_id) || fallback(exclude_id: current_id)
     end
 
     def fetch(exclude_id: nil)

@@ -25,14 +25,47 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_match "New background", response.body
   end
 
-  test "upload a custom banner" do
+  test "upload a custom banner stays a preview until confirmed" do
     sign_in_as users(:seller)
     patch profile_url, params: { user: { banner: sample_photo_upload } }
+    assert_redirected_to profile_url
+    assert_not users(:seller).reload.custom_banner?
+    follow_redirect!
+    assert_match "Use image", response.body
+    assert_match "Cancel", response.body
+    assert_match "Preview only", response.body
+    assert_no_match "New background", response.body
+
+    patch profile_url, params: { user: { confirm_banner: "1" } }
     assert_redirected_to profile_url
     assert users(:seller).reload.custom_banner?
     follow_redirect!
     assert_match "Use a background instead", response.body
-    assert_no_match "New background", response.body
+    assert_no_match "Use image", response.body
+  end
+
+  test "cancel discards a banner upload preview" do
+    sign_in_as users(:seller)
+    patch profile_url, params: { user: { banner: sample_photo_upload } }
+    patch profile_url, params: { user: { cancel_banner: "1" } }
+    assert_redirected_to profile_url
+    assert_not users(:seller).reload.custom_banner?
+    follow_redirect!
+    assert_no_match "Use image", response.body
+    assert_match "New background", response.body
+  end
+
+  test "cancel deletes the unused upload from storage" do
+    sign_in_as users(:seller)
+    assert_difference -> { ActiveStorage::Blob.count }, 1 do
+      patch profile_url, params: { user: { banner: sample_photo_upload } }
+    end
+    blob_id = ActiveStorage::Blob.order(:id).last.id
+
+    assert_difference -> { ActiveStorage::Blob.count }, -1 do
+      patch profile_url, params: { user: { cancel_banner: "1" } }
+    end
+    assert_not ActiveStorage::Blob.exists?(blob_id)
   end
 
   test "remove a custom banner" do
@@ -42,19 +75,63 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
       filename: "banner.jpg",
       content_type: "image/jpeg"
     )
+    blob_id = seller.banner.blob.id
     sign_in_as seller
 
     patch profile_url, params: { user: { remove_banner: "1" } }
     assert_redirected_to profile_url
     assert_not seller.reload.custom_banner?
     assert seller.unsplash_banner.present?
+    assert_not ActiveStorage::Blob.exists?(blob_id)
   end
 
-  test "refresh picks a new Unsplash background" do
-    sign_in_as users(:seller)
-    users(:seller).update!(unsplash_banner: Unsplash::RandomSunset::FALLBACKS.first)
+  test "confirming a new upload deletes the previous custom banner from storage" do
+    seller = users(:seller)
+    seller.banner.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "old-banner.jpg",
+      content_type: "image/jpeg"
+    )
+    old_blob_id = seller.banner.blob.id
+    sign_in_as seller
+
+    patch profile_url, params: { user: { banner: sample_photo_upload } }
+    patch profile_url, params: { user: { confirm_banner: "1" } }
+    assert seller.reload.custom_banner?
+    assert_not_equal old_blob_id, seller.banner.blob.id
+    assert_not ActiveStorage::Blob.exists?(old_blob_id)
+  end
+
+  test "confirming an Unsplash preview deletes the previous custom banner" do
+    seller = users(:seller)
+    seller.banner.attach(
+      io: File.open(sample_photo_path, "rb"),
+      filename: "banner.jpg",
+      content_type: "image/jpeg"
+    )
+    blob_id = seller.banner.blob.id
+    sign_in_as seller
 
     patch profile_url, params: { user: { refresh_banner: "1" } }
+    patch profile_url, params: { user: { confirm_banner: "1" } }
+    assert_not seller.reload.custom_banner?
+    assert_not ActiveStorage::Blob.exists?(blob_id)
+  end
+
+  test "refresh previews a new Unsplash background until confirmed" do
+    sign_in_as users(:seller)
+    original = Unsplash::RandomSunset::FALLBACKS.first
+    users(:seller).update!(unsplash_banner: original)
+
+    patch profile_url, params: { user: { refresh_banner: "1" } }
+    assert_redirected_to profile_url
+    assert_equal original["id"], users(:seller).reload.unsplash_banner["id"]
+    follow_redirect!
+    assert_match "Use image", response.body
+    assert_match "Cancel", response.body
+    assert_select "[data-controller=banner-cooldown]", count: 0
+
+    patch profile_url, params: { user: { confirm_banner: "1" } }
     assert_redirected_to profile_url
     assert users(:seller).reload.unsplash_banner.present?
     assert_match(/background/i, flash[:notice].to_s)
@@ -64,6 +141,18 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     seconds = css_select("[data-banner-cooldown-target=count]").text.to_i
     assert_includes 115..120, seconds
     assert_select "[data-controller=banner-cooldown] > form", count: 0
+  end
+
+  test "cancel keeps the current Unsplash banner" do
+    sign_in_as users(:seller)
+    original = Unsplash::RandomSunset::FALLBACKS.first
+    users(:seller).update!(unsplash_banner: original)
+
+    patch profile_url, params: { user: { refresh_banner: "1" } }
+    patch profile_url, params: { user: { cancel_banner: "1" } }
+    assert_equal original["id"], users(:seller).reload.unsplash_banner["id"]
+    follow_redirect!
+    assert_no_match "Use image", response.body
   end
 
   test "refresh is rate limited per user" do

@@ -12,6 +12,12 @@ module User::Banner
     validate :acceptable_banner, if: -> { banner.attached? }
   end
 
+  class_methods do
+    def purge_stale_preview_blobs!(older_than: 1.hour)
+      ActiveStorage::Blob.unattached.where("active_storage_blobs.created_at < ?", older_than.ago).find_each(&:purge)
+    end
+  end
+
   def custom_banner?
     banner.attached?
   end
@@ -70,9 +76,66 @@ module User::Banner
     true
   end
 
+  def build_banner_preview_blob(upload)
+    return if upload.blank?
+    unless upload.content_type.to_s.in?(BANNER_TYPES)
+      errors.add(:banner, "must be a JPEG, PNG, WebP, or GIF")
+      return
+    end
+    if upload.size.to_i > BANNER_MAX_BYTES
+      errors.add(:banner, "must be smaller than 8 MB")
+      return
+    end
+
+    self.class.purge_stale_preview_blobs!
+
+    ActiveStorage::Blob.create_and_upload!(
+      io: upload,
+      filename: upload.original_filename.presence || "banner",
+      content_type: upload.content_type
+    )
+  end
+
+  def replace_banner_blob!(blob)
+    previous = banner.attached? ? banner.blob : nil
+    if previous && previous.id != blob.id
+      purge_custom_banner!
+    end
+    banner.attach(blob)
+  end
+
+  def apply_banner_preview!(preview)
+    return false unless preview.is_a?(Hash)
+
+    case preview["kind"]
+    when "upload"
+      blob = ActiveStorage::Blob.find_signed(preview["signed_id"])
+      return false unless blob
+
+      replace_banner_blob!(blob)
+      true
+    when "unsplash"
+      photo = preview["photo"]
+      return false unless photo.is_a?(Hash) && photo["image_url"].present?
+
+      purge_custom_banner!
+      update!(unsplash_banner: photo)
+      Unsplash::RandomSunset.record_download!(photo["download_location"])
+      true
+    else
+      false
+    end
+  end
+
   def remove_custom_banner!
-    banner.purge if banner.attached?
+    purge_custom_banner!
     ensure_unsplash_banner!
+  end
+
+  def purge_custom_banner!
+    return unless banner.attached?
+
+    banner.purge
   end
 
   private
