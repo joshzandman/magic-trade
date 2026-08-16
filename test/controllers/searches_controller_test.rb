@@ -62,4 +62,19 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
     # sold_item title is unique enough
     assert_no_match "Already sold hat", response.body
   end
+
+  test "index sorts matching listings by most viewed" do
+    listings(:cheap_silks).update_columns(description: "silk magic", views_count: 20)
+    listings(:expensive_deck).update_columns(description: "deck magic", views_count: 2)
+    listings(:active_wand).update_columns(description: "wand magic", views_count: 9)
+
+    get search_url, params: { q: "magic", sort: "views_desc" }
+    assert_response :success
+    assert_select "option[value=views_desc][selected]", text: "Most viewed"
+    popular = response.body.index(listings(:cheap_silks).title)
+    mid = response.body.index(listings(:active_wand).title)
+    quiet = response.body.index(listings(:expensive_deck).title)
+    assert popular < mid
+    assert mid < quiet
+  end
 end

@@ -79,14 +79,52 @@ class ListingTest < ActiveSupport::TestCase
 
     assert listing.record_view!(viewer: users(:buyer), visitor_key: "u:#{users(:buyer).id}")
     assert_equal 1, listing.reload.views_count
+    assert_equal 1, listing.listing_views.count
     assert_not listing.record_view!(viewer: users(:buyer), visitor_key: "u:#{users(:buyer).id}")
     assert_equal 1, listing.reload.views_count
+    assert_equal 1, listing.listing_views.count
+  end
+
+  test "record_view! counts distinct visitors separately" do
+    listing = listings(:active_wand)
+
+    assert listing.record_view!(viewer: users(:buyer), visitor_key: "u:#{users(:buyer).id}")
+    assert listing.record_view!(viewer: nil, visitor_key: "guest-a")
+    assert listing.record_view!(viewer: users(:admin), visitor_key: "u:#{users(:admin).id}")
+
+    assert_equal 3, listing.reload.views_count
+    assert_equal 3, listing.listing_views.count
+  end
+
+  test "record_view! lets the same visitor count on different listings" do
+    key = "u:#{users(:buyer).id}"
+
+    assert listings(:active_wand).record_view!(viewer: users(:buyer), visitor_key: key)
+    assert listings(:cheap_silks).record_view!(viewer: users(:buyer), visitor_key: key)
+
+    assert_equal 1, listings(:active_wand).reload.views_count
+    assert_equal 1, listings(:cheap_silks).reload.views_count
   end
 
   test "record_view! ignores the owner" do
     listing = listings(:active_wand)
     assert_not listing.record_view!(viewer: listing.user, visitor_key: "u:#{listing.user_id}")
     assert_equal 0, listing.reload.views_count
+    assert_equal 0, listing.listing_views.count
+  end
+
+  test "record_view! ignores blank visitor keys and hidden listings" do
+    listing = listings(:active_wand)
+
+    assert_not listing.record_view!(viewer: users(:buyer), visitor_key: "")
+    assert_not listing.record_view!(viewer: users(:buyer), visitor_key: nil)
+    assert_equal 0, listing.reload.views_count
+
+    listings(:draft_item).update_columns(views_count: 0)
+    assert_not listings(:draft_item).record_view!(viewer: users(:buyer), visitor_key: "guest-a")
+    assert_not listings(:sold_item).record_view!(viewer: users(:buyer), visitor_key: "guest-a")
+    assert_equal 0, listings(:draft_item).reload.views_count
+    assert_equal 0, listings(:sold_item).reload.views_count
   end
 
   test "instructions default to included" do
@@ -157,11 +195,27 @@ class ListingTest < ActiveSupport::TestCase
 
   test "sorted_by most viewed" do
     listings(:cheap_silks).update_columns(views_count: 12)
+    listings(:active_wand).update_columns(views_count: 5)
     listings(:expensive_deck).update_columns(views_count: 3)
 
     ordered = Listing.active.sorted_by("views_desc")
-    assert_equal listings(:cheap_silks), ordered.first
-    assert_includes Listing::SORTS.values, "Most viewed"
+    assert_equal [
+      listings(:cheap_silks),
+      listings(:active_wand),
+      listings(:expensive_deck)
+    ], ordered.to_a
+    assert_equal "Most viewed", Listing::SORTS["views_desc"]
+  end
+
+  test "sorted_by most viewed breaks ties with newest first" do
+    older = listings(:cheap_silks)
+    newer = listings(:expensive_deck)
+    older.update_columns(views_count: 7, created_at: 2.days.ago)
+    newer.update_columns(views_count: 7, created_at: 1.day.ago)
+    listings(:active_wand).update_columns(views_count: 1, created_at: Time.current)
+
+    ordered = Listing.active.sorted_by("views_desc")
+    assert_equal [ newer, older, listings(:active_wand) ], ordered.to_a
   end
 
   test "sorted_by pins featured listings first regardless of sort" do

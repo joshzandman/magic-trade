@@ -19,16 +19,36 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert expensive < cheap
   end
 
+  test "index includes most viewed sort option" do
+    get listings_url
+    assert_response :success
+    assert_select "option[value=views_desc]", text: "Most viewed"
+  end
+
   test "index sorts by most viewed" do
     listings(:cheap_silks).update_columns(views_count: 20)
+    listings(:active_wand).update_columns(views_count: 8)
     listings(:expensive_deck).update_columns(views_count: 1)
 
     get listings_url, params: { sort: "views_desc" }
     assert_response :success
     assert_select "option[value=views_desc][selected]", text: "Most viewed"
     popular = response.body.index(listings(:cheap_silks).title)
+    mid = response.body.index(listings(:active_wand).title)
     quiet = response.body.index(listings(:expensive_deck).title)
-    assert popular < quiet
+    assert popular < mid
+    assert mid < quiet
+  end
+
+  test "index pins featured listing first when sorting by most viewed" do
+    listings(:cheap_silks).update_columns(featured: true, views_count: 1)
+    listings(:expensive_deck).update_columns(featured: false, views_count: 50)
+
+    get listings_url, params: { sort: "views_desc" }
+    assert_response :success
+    featured_pos = response.body.index(listings(:cheap_silks).title)
+    popular_pos = response.body.index(listings(:expensive_deck).title)
+    assert featured_pos < popular_pos
   end
 
   test "index pins featured listings first regardless of sort" do
@@ -115,6 +135,66 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
       get listing_url(listing)
     end
     assert_match "0 views", response.body
+  end
+
+  test "signed-in buyer view increments the listing view count" do
+    sign_in_as users(:buyer)
+    listing = listings(:active_wand)
+    assert_difference -> { listing.reload.views_count }, 1 do
+      get listing_url(listing)
+    end
+    assert_response :success
+    assert_match "1 view", response.body
+  end
+
+  test "repeat signed-in buyer view does not increment again" do
+    sign_in_as users(:buyer)
+    listing = listings(:active_wand)
+    get listing_url(listing)
+    assert_no_difference -> { listing.reload.views_count } do
+      get listing_url(listing)
+    end
+  end
+
+  test "distinct guests increment the view count separately" do
+    listing = listings(:active_wand)
+
+    first = open_session
+    first.get listing_url(listing), env: { "REMOTE_ADDR" => "203.0.113.10" }
+    first.assert_response :success
+
+    second = open_session
+    second.get listing_url(listing), env: { "REMOTE_ADDR" => "203.0.113.20" }
+    second.assert_response :success
+
+    assert_equal 2, listing.reload.views_count
+    assert_equal 2, listing.listing_views.count
+  end
+
+  test "owner preview does not increment the listing view count" do
+    sign_in_as users(:seller)
+    listing = listings(:active_wand)
+    assert_no_difference -> { listing.reload.views_count } do
+      get listing_url(listing, preview: 1)
+    end
+  end
+
+  test "viewing a sold listing does not increment the view count" do
+    sign_in_as users(:admin)
+    listing = listings(:sold_item)
+    assert_no_difference -> { listing.reload.views_count } do
+      get listing_url(listing)
+    end
+  end
+
+  test "show displays the stored view count" do
+    listing = listings(:active_wand)
+    listing.update_columns(views_count: 12)
+    sign_in_as users(:seller)
+
+    get listing_url(listing)
+    assert_response :success
+    assert_match "12 views", response.body
   end
 
   test "listing shows public display name when set" do
