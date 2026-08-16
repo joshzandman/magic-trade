@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { createPhotoSortable } from "photo_sortable"
 
 // Client-side photo pick / preview / reorder for NEW listings (no DB record yet).
 // Keeps the real FileList on the form input so Save draft / Publish uploads them.
@@ -10,11 +11,12 @@ export default class extends Controller {
 
   connect() {
     this.files = []
-    this.draggedItem = null
     this.sync()
   }
 
   disconnect() {
+    this.sortable?.destroy()
+    this.sortable = null
     this.revokeObjectUrls()
   }
 
@@ -83,55 +85,34 @@ export default class extends Controller {
     this.sync()
   }
 
-  dragStart(event) {
-    if (this.files.length < 2) {
-      event.preventDefault()
-      return
-    }
-    const item = event.currentTarget.closest("[data-pending-photos-target='item']")
-    this.draggedItem = item
-    this.dragFrom = Number(item?.dataset.index)
-    item?.classList.add("opacity-50")
-    event.dataTransfer.effectAllowed = "move"
-    event.dataTransfer.setData("text/plain", String(this.dragFrom))
-  }
-
-  dragOver(event) {
-    if (this.isFileDrag(event)) {
-      event.preventDefault()
-      event.dataTransfer.dropEffect = this.slotsRemaining() > 0 ? "copy" : "none"
-      return
-    }
-    event.preventDefault()
-    event.dataTransfer.dropEffect = "move"
-    const item = event.currentTarget.closest("[data-pending-photos-target='item']")
-    if (!this.draggedItem || !item || item === this.draggedItem) return
-
-    const rect = item.getBoundingClientRect()
-    const midY = rect.top + rect.height / 2
-    if (event.clientY < midY) {
-      item.before(this.draggedItem)
-    } else {
-      item.after(this.draggedItem)
-    }
-  }
-
-  drop(event) {
-    if (this.isFileDrag(event)) return
-    event.preventDefault()
-  }
-
-  dragEnd() {
-    if (this.draggedItem) {
-      this.draggedItem.classList.remove("opacity-50")
-    }
-    // Rebuild file order from current DOM order
+  applyDomOrder() {
     const ordered = this.itemTargets.map((el) => this.files[Number(el.dataset.index)]).filter(Boolean)
-    if (ordered.length === this.files.length) {
-      this.files = ordered
-    }
-    this.draggedItem = null
-    this.sync()
+    if (ordered.length !== this.files.length) return
+
+    this.files = ordered
+    this.itemTargets.forEach((el, index) => {
+      el.dataset.index = String(index)
+      const button = el.querySelector("[data-action='pending-photos#remove']")
+      if (button) button.dataset.index = String(index)
+      const label = el.querySelector("[data-photo-label]")
+      if (label) label.textContent = `${index === 0 ? "Cover" : "Gallery"} · ${this.files[index].name}`
+    })
+    this.writeInputFiles()
+    this.updateStatus()
+  }
+
+  bindSortable() {
+    this.sortable?.destroy()
+    this.sortable = null
+    if (!this.hasListTarget) return
+
+    const canSort = this.files.length > 1
+    this.listTarget.classList.toggle("is-sortable", canSort)
+    if (!canSort) return
+
+    this.sortable = createPhotoSortable(this.listTarget, {
+      onEnd: () => this.applyDomOrder()
+    })
   }
 
   slotsRemaining() {
@@ -143,6 +124,14 @@ export default class extends Controller {
     this.renderList()
     this.updateStatus()
     this.updateButton()
+    this.updateDropzone()
+  }
+
+  updateDropzone() {
+    if (!this.hasDropzoneTarget) return
+    const empty = this.files.length === 0
+    this.dropzoneTarget.classList.toggle("listing-form-empty", empty)
+    this.dropzoneTarget.classList.toggle("hidden", this.slotsRemaining() <= 0)
   }
 
   writeInputFiles() {
@@ -157,8 +146,11 @@ export default class extends Controller {
     this.objectUrls = []
 
     if (this.files.length === 0) {
+      this.sortable?.destroy()
+      this.sortable = null
       this.listTarget.innerHTML = ""
       this.listTarget.classList.add("hidden")
+      this.listTarget.classList.remove("is-sortable")
       return
     }
 
@@ -166,48 +158,32 @@ export default class extends Controller {
     this.listTarget.innerHTML = this.files
       .map((file, index) => this.itemHtml(file, index))
       .join("")
+    this.bindSortable()
   }
 
   itemHtml(file, index) {
     const url = URL.createObjectURL(file)
     this.objectUrls.push(url)
-    const subtitle = index === 0 ? "Cover image" : "Gallery"
-    const showHandle = this.files.length > 1
+    const subtitle = index === 0 ? "Cover" : "Gallery"
 
     return `
-      <div class="flex items-center gap-3 rounded-xl border border-ink-100 bg-ink-50/40 p-2 transition"
+      <div class="listing-form-photo"
            data-pending-photos-target="item"
-           data-index="${index}"
-           data-action="dragover->pending-photos#dragOver drop->pending-photos#drop">
-        ${
-          showHandle
-            ? `<div role="button" tabindex="0"
-                 class="inline-flex h-9 w-7 shrink-0 cursor-grab items-center justify-center rounded-md border border-ink-200 bg-white text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 active:cursor-grabbing"
-                 draggable="true"
-                 data-action="dragstart->pending-photos#dragStart dragend->pending-photos#dragEnd"
-                 title="Drag to reorder"
-                 aria-label="Drag to reorder photo ${index + 1}">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 pointer-events-none" aria-hidden="true">
-                <path d="M7 4a1 1 0 11-2 0 1 1 0 012 0zM7 10a1 1 0 11-2 0 1 1 0 012 0zM7 16a1 1 0 11-2 0 1 1 0 012 0zM15 4a1 1 0 11-2 0 1 1 0 012 0zM15 10a1 1 0 11-2 0 1 1 0 012 0zM15 16a1 1 0 11-2 0 1 1 0 012 0z" />
-              </svg>
-            </div>`
-            : ""
-        }
-        <img src="${url}" alt="" class="h-16 w-16 shrink-0 rounded-lg object-cover bg-ink-100 pointer-events-none" />
-        <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-medium text-ink-800">Photo ${index + 1}</p>
-          <p class="truncate text-xs text-ink-500">${subtitle} · ${this.escapeHtml(file.name)}</p>
+           data-index="${index}">
+        <img src="${url}" alt="" class="listing-form-photo-img pointer-events-none" />
+        <div class="listing-form-photo-bar">
+          <span class="listing-form-photo-label" data-photo-label>${subtitle} · ${this.escapeHtml(file.name)}</span>
+          <button type="button"
+                  class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-red-200/70 bg-white/90 text-red-600 transition hover:bg-red-50"
+                  data-action="pending-photos#remove"
+                  data-index="${index}"
+                  title="Remove photo"
+                  aria-label="Remove photo ${index + 1}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+              <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193v-.443A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
+            </svg>
+          </button>
         </div>
-        <button type="button"
-                class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:bg-red-50"
-                data-action="pending-photos#remove"
-                data-index="${index}"
-                title="Remove photo"
-                aria-label="Remove photo ${index + 1}">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
-            <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193v-.443A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
-          </svg>
-        </button>
       </div>
     `
   }

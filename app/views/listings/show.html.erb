@@ -16,7 +16,7 @@
   </div>
 <% end %>
 
-<div class="listing-show">
+<div class="listing-show listing-theme">
   <div>
     <% photos = @listing.ordered_photo_attachments %>
     <% if photos.any? %>
@@ -90,7 +90,7 @@
         </div>
       </div>
     <% else %>
-      <div class="flex h-80 items-center justify-center rounded-2xl border border-ink-200/80 bg-gradient-to-br from-ink-100 via-cream-100 to-gold-100">
+      <div class="listing-photo-empty flex h-80 items-center justify-center rounded-2xl border">
         <div class="text-center">
           <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-2xl text-ink-400 shadow-sm">✦</div>
           <p class="text-sm text-ink-500">No photos uploaded</p>
@@ -117,32 +117,15 @@
         <span class="listing-price-amount">$<%= number_with_precision(@listing.price_dollars, precision: 2) %></span>
         <span class="listing-price-currency"><%= @listing.currency %></span>
       </div>
-
-      <% if @listing.compares_to_retail? %>
-        <p class="listing-price-compare">
-          <span class="listing-price-retail">$<%= number_with_precision(@listing.retail_price_dollars, precision: 2) %> retail</span>
-          <span class="listing-price-save">Save $<%= number_with_precision(@listing.savings_dollars, precision: 2) %>!</span>
-        </p>
-      <% end %>
-
       <% if @listing.charged_shipping? %>
-        <dl class="listing-price-breakdown">
-          <div>
-            <dt>Shipping</dt>
-            <dd>$<%= number_with_precision(@listing.shipping_dollars, precision: 2) %></dd>
-          </div>
-          <div class="listing-price-total">
-            <dt>Total</dt>
-            <dd>$<%= number_with_precision(@listing.total_dollars, precision: 2) %></dd>
-          </div>
-        </dl>
+        <p class="listing-price-shipping"><%= shipping_fee_summary(@listing) %></p>
       <% end %>
     </div>
     <p class="listing-views"><%= pluralize(@listing.views_count, "view") %></p>
 
     <div class="listing-show-seller">
       <div class="flex min-w-0 items-center gap-3">
-        <%= link_to user_path(@listing.user), class: "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-gold-300", aria: { label: @listing.user.display_name } do %>
+        <%= link_to user_path(@listing.user), class: "listing-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold", aria: { label: @listing.user.display_name } do %>
           <%= @listing.user.display_name.to_s.split.map { |p| p[0] }.first(2).join.upcase %>
         <% end %>
         <div class="min-w-0">
@@ -294,10 +277,10 @@
                   data: { turbo: false },
                   class: "card space-y-4 p-5" do %>
               <label class="flex items-start gap-3 text-sm text-ink-700">
-                <input type="checkbox" name="tos_accepted" value="1" required class="mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" />
+                <input type="checkbox" name="tos_accepted" value="1" required class="listing-ring mt-1 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2" />
                 <span>
-                  <span class="font-medium text-gold-700" aria-hidden="true">*</span>
-                  I accept the <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
+                  <span class="listing-ink font-medium" aria-hidden="true">*</span>
+                  I accept the <%= link_to "Terms", terms_path, class: "listing-underline font-medium underline underline-offset-2", target: "_blank" %>.
                   I understand that MagicShire is not liable for payment, shipping, or condition.
                 </span>
               </label>
@@ -346,7 +329,7 @@
             <% end %>
             <p class="text-xs text-ink-500">
               Already have an account?
-              <%= link_to "Sign in", new_session_path, class: "font-medium text-ink-700 underline decoration-gold-300 underline-offset-2 hover:text-ink-900" %>
+              <%= link_to "Sign in", new_session_path, class: "listing-underline font-medium text-ink-700 underline underline-offset-2 hover:text-ink-900" %>
             </p>
           </div>
         <% end %>

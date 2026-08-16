@@ -110,16 +110,28 @@ module ApplicationHelper
 
   def money_field(form, method, **options)
     extra_style = options.delete(:style)
+    extra_data = options.delete(:data) || {}
+    extra_controller = extra_data.delete(:controller)
+    options.delete(:step)
+    options.delete(:min)
+    options.delete(:max)
+
     tag.div(style: "position:relative") do
       prefix = tag.span(
         "$",
         "aria-hidden": true,
         style: "position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);pointer-events:none;z-index:1;color:var(--color-ink-500);font-size:0.875rem;"
       )
-      field = form.number_field(
+      field = form.text_field(
         method,
         **options,
-        class: "input",
+        class: "input money-input",
+        inputmode: "decimal",
+        autocomplete: "off",
+        pattern: "[0-9]*[.]?[0-9]{0,2}",
+        data: extra_data.merge(
+          controller: [ extra_controller, "money-field" ].compact.join(" ")
+        ),
         style: [ "padding-left:1.75rem;", extra_style ].compact.join
       )
       prefix + field

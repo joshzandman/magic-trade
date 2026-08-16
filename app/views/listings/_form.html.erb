@@ -15,7 +15,7 @@
 <% end %>
 
 <%= form_with model: listing,
-      class: "card max-w-xl space-y-5 p-6 sm:p-8",
+      class: "listing-show listing-form listing-theme",
       html: {
         id: listing_form_id,
         multipart: true,
@@ -26,106 +26,16 @@
         }
       } do |form| %>
   <%= hidden_field_tag :return_to, params[:return_to].presence || request.referer %>
-  <% if listing.errors.any? %>
-    <div class="flash-alert">
-      <ul class="list-disc space-y-1 pl-4">
-        <% listing.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <div>
-    <%= form.label :title, class: "label" do %>Title <%= req %><% end %>
-    <%= form.text_field :title, required: true, class: "input" %>
-  </div>
-
-  <div>
-    <%= form.label :description, class: "label" %>
-    <%= form.text_area :description, rows: 5, class: "input" %>
-  </div>
-
-  <div class="grid gap-5 sm:grid-cols-2">
-    <div>
-      <%= form.label :condition, class: "label" do %>Condition <%= req %><% end %>
-      <%= form.select :condition, Listing.condition_options,
-            { include_blank: "Select condition" },
-            class: "input", required: true %>
-    </div>
-    <div>
-      <%= form.label :price_dollars, class: "label" do %>Price <%= req %><% end %>
-      <%= money_field form, :price_dollars,
-            step: "0.01",
-            min: Listing::MIN_PRICE_CENTS / 100.0,
-            max: Listing::MAX_PRICE_CENTS / 100.0,
-            required: true,
-            value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
-            placeholder: "0.00" %>
-    </div>
-  </div>
-
-  <div>
-    <%= form.label :retail_price_dollars, "Retail price", class: "label" %>
-    <%= money_field form, :retail_price_dollars,
-          step: "0.01",
-          min: Listing::MIN_PRICE_CENTS / 100.0,
-          max: Listing::MAX_RETAIL_PRICE_CENTS / 100.0,
-          value: listing.retail_price_cents.present? ? format("%.2f", listing.retail_price_dollars) : nil,
-          placeholder: "0.00" %>
-    <p class="field-hint">Optional. What it costs new, so buyers can see how much they save.</p>
-  </div>
-
-  <div>
-    <%= form.label :includes_instructions, class: "label" do %>Instructions <%= req %><% end %>
-    <%= form.select :includes_instructions, Listing.instructions_options,
-          {},
-          class: "input", required: true %>
-  </div>
-
-  <div>
-    <%= form.label :shipping_dollars, "Flat shipping fee", class: "label" %>
-    <%= money_field form, :shipping_dollars,
-          step: "0.01",
-          min: 0,
-          max: Listing::MAX_SHIPPING_CENTS / 100.0,
-          value: listing.shipping_cents.to_i.positive? ? format("%.2f", listing.shipping_dollars) : nil,
-          placeholder: "0.00" %>
-    <p class="field-hint">Optional. Added to the buyer’s total. Leave blank for pickup or to arrange later.</p>
-  </div>
-
-  <div class="rounded-xl border border-ink-100 bg-ink-50/40 p-4 space-y-3">
-    <label class="flex items-start gap-3 text-sm text-ink-700">
-      <%= form.check_box :offers_enabled, class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400" %>
-      <span>
-        <span class="font-medium text-ink-800">Accept offers</span>
-        <span class="mt-0.5 block text-xs text-ink-500">Buyers can propose a price. You accept, decline, or counter.</span>
-      </span>
-    </label>
-    <div>
-      <%= form.label :offer_min_dollars, "Minimum offer", class: "label" %>
-      <%= money_field form, :offer_min_dollars,
-            step: "0.01",
-            min: Listing::MIN_PRICE_CENTS / 100.0,
-            max: Listing::MAX_PRICE_CENTS / 100.0,
-            value: listing.offer_min_cents.present? ? format("%.2f", listing.offer_min_dollars) : nil,
-            placeholder: "Optional" %>
-      <p class="field-hint">Leave blank to allow any offer at or above $<%= number_with_precision(Listing::MIN_PRICE_CENTS / 100.0, precision: 2) %>.</p>
-    </div>
-  </div>
 
   <div class="space-y-3">
-    <p class="label">Photos <%= req %> <span class="font-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %> to publish)</span></p>
-
     <% if listing.persisted? %>
       <%= render "listings/photos_panel", listing: listing %>
-      <p class="field-hint">Upload and arrange your photos.</p>
     <% else %>
       <div data-controller="pending-photos"
            data-pending-photos-max-value="<%= Listing::MAX_PHOTOS %>"
            data-action="dragenter->pending-photos#fileDragEnter dragover->pending-photos#fileDragOver dragleave->pending-photos#fileDragLeave drop->pending-photos#dropFiles"
            class="space-y-3">
-        <div class="hidden space-y-3" data-pending-photos-target="list"></div>
+        <div class="listing-form-gallery hidden" data-pending-photos-target="list"></div>
 
         <%= form.file_field :photos,
               multiple: true,
@@ -138,8 +48,9 @@
               tabindex: -1,
               aria: { hidden: true } %>
 
-        <div class="pending-photos-dropzone"
+        <div class="pending-photos-dropzone listing-form-empty"
              data-pending-photos-target="dropzone">
+          <div class="listing-form-empty-icon mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-2xl text-ink-400 shadow-sm">✦</div>
           <p class="text-sm font-medium text-ink-700">Drag photos here</p>
           <p class="mt-1 text-xs text-ink-500">or</p>
           <div class="mt-2 flex flex-col items-center gap-1.5">
@@ -153,7 +64,13 @@
           </div>
         </div>
       </div>
-      <p class="field-hint">You must upload at least 1 photo of the item.</p>
+    <% end %>
+
+    <p class="listing-form-kicker">Photos <%= req %> <span class="font-normal normal-case tracking-normal text-ink-500">(1–<%= Listing::MAX_PHOTOS %> to publish)</span></p>
+    <% if listing.persisted? %>
+      <p class="field-hint">Upload and arrange your photos. First is the cover.</p>
+    <% else %>
+      <p class="field-hint">You must upload at least 1 photo of the item. Drag a photo to change the cover.</p>
     <% end %>
 
     <% if listing.errors[:photos].any? %>
@@ -161,73 +78,155 @@
     <% end %>
   </div>
 
-  <div class="<%= listing.persisted? ? "hidden" : "" %>"
-       data-form-dirty-target="tosSection">
-    <label class="flex items-start gap-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 text-sm text-ink-700">
-      <%= check_box_tag "listing[tos_accepted]",
-            "1",
-            false,
-            class: "mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-gold-400",
-            data: { form_dirty_target: "tosCheckbox" },
-            required: !listing.persisted?,
-            disabled: listing.persisted? %>
-      <span>
-        <span class="font-medium text-gold-700" aria-hidden="true">*</span>
-        I own this item and accept the
-        <%= link_to "Terms", terms_path, class: "font-medium underline decoration-gold-300 underline-offset-2", target: "_blank" %>.
-        Peer PayPal payments are between me and the buyer; the platform is not liable.
-      </span>
-    </label>
-    <p class="field-hint mt-1.5">Required only when the title or description changes<%= listing.persisted? ? "" : " (and when first publishing)" %>.</p>
-  </div>
+  <div class="listing-show-detail space-y-5">
+    <% if listing.errors.any? %>
+      <div class="flash-alert">
+        <ul class="list-disc space-y-1 pl-4">
+          <% listing.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
 
-  <% can_publish = Current.user&.can_sell? %>
-  <% live = listing.persisted? && listing.active? %>
-  <% pending_review = listing.persisted? && listing.pending? %>
-  <% primary_action_label =
-       if live
-         "Update listing"
-       elsif pending_review
-         "Update & resubmit"
-       else
-         "Publish listing"
-       end %>
-  <%# Only grey primary action for dirtiness on already-live listings; drafts/pending can always publish once PayPal is set. %>
-  <% gate_publish_on_dirty = live %>
-  <% if pending_review %>
-    <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-      <p class="font-medium">Awaiting admin approval</p>
-      <p class="mt-1 text-amber-900/80">This listing is not public yet. An admin must approve it before buyers can see it.</p>
+    <div>
+      <%= form.label :title, class: "sr-only" do %>Title <%= req %><% end %>
+      <%= form.text_field :title,
+            required: true,
+            class: "listing-form-title",
+            placeholder: "Title" %>
     </div>
-  <% end %>
-  <div class="flex flex-wrap items-center gap-3 border-t border-ink-100 pt-5">
-    <% unless live || pending_review %>
-      <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
+
+    <div>
+      <%= form.label :condition, class: "label" do %>Condition <%= req %><% end %>
+      <%= form.select :condition, Listing.condition_options,
+            { include_blank: "Select condition" },
+            class: "input", required: true %>
+    </div>
+
+    <div class="listing-price !mt-0 space-y-4">
+      <div>
+        <%= form.label :price_dollars, class: "label" do %>Price <%= req %><% end %>
+        <%= money_field form, :price_dollars,
+              step: "0.01",
+              min: Listing::MIN_PRICE_CENTS / 100.0,
+              max: Listing::MAX_PRICE_CENTS / 100.0,
+              required: true,
+              value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
+              placeholder: "0.00" %>
+      </div>
+      <div>
+        <%= form.label :shipping_dollars, "Flat shipping fee", class: "label" %>
+        <%= money_field form, :shipping_dollars,
+              step: "0.01",
+              min: 0,
+              max: Listing::MAX_SHIPPING_CENTS / 100.0,
+              value: listing.shipping_cents.to_i.positive? ? format("%.2f", listing.shipping_dollars) : nil,
+              placeholder: "0.00" %>
+        <p class="field-hint">Optional. Added to the buyer’s total. Leave blank for pickup or to arrange later.</p>
+      </div>
+    </div>
+
+    <div class="listing-show-copy !mt-0">
+      <h2>Description</h2>
+      <div class="mb-3">
+        <%= form.label :includes_instructions, class: "label" do %>Instructions <%= req %><% end %>
+        <%= form.select :includes_instructions, Listing.instructions_options,
+              {},
+              class: "input", required: true %>
+      </div>
+      <%= form.label :description, class: "sr-only" %>
+      <%= form.text_area :description, rows: 6, class: "input", placeholder: "Describe the effect, condition, and what’s included." %>
+    </div>
+
+    <div class="rounded-xl border listing-border bg-white p-4 space-y-3">
+      <label class="flex items-start gap-3 text-sm text-ink-700">
+        <%= form.check_box :offers_enabled, class: "listing-ring mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2" %>
+        <span>
+          <span class="font-medium text-ink-800">Accept offers</span>
+          <span class="mt-0.5 block text-xs text-ink-500">Buyers can propose a price. You accept, decline, or counter.</span>
+        </span>
+      </label>
+      <div>
+        <%= form.label :offer_min_dollars, "Minimum offer", class: "label" %>
+        <%= money_field form, :offer_min_dollars,
+              step: "0.01",
+              min: Listing::MIN_PRICE_CENTS / 100.0,
+              max: Listing::MAX_PRICE_CENTS / 100.0,
+              value: listing.offer_min_cents.present? ? format("%.2f", listing.offer_min_dollars) : nil,
+              placeholder: "Optional" %>
+        <p class="field-hint">Leave blank to allow any offer at or above $<%= number_with_precision(Listing::MIN_PRICE_CENTS / 100.0, precision: 2) %>.</p>
+      </div>
+    </div>
+
+    <div class="<%= listing.persisted? ? "hidden" : "" %>"
+         data-form-dirty-target="tosSection">
+      <label class="flex items-start gap-3 rounded-xl border listing-border bg-white p-3 text-sm text-ink-700">
+        <%= check_box_tag "listing[tos_accepted]",
+              "1",
+              false,
+              class: "listing-ring mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2",
+              data: { form_dirty_target: "tosCheckbox" },
+              required: !listing.persisted?,
+              disabled: listing.persisted? %>
+        <span>
+          <span class="listing-ink font-medium" aria-hidden="true">*</span>
+          I own this item and accept the
+          <%= link_to "Terms", terms_path, class: "listing-underline font-medium underline underline-offset-2", target: "_blank" %>.
+          Peer PayPal payments are between me and the buyer; the platform is not liable.
+        </span>
+      </label>
+      <p class="field-hint mt-1.5">Required only when the title or description changes<%= listing.persisted? ? "" : " (and when first publishing)" %>.</p>
+    </div>
+
+    <% can_publish = Current.user&.can_sell? %>
+    <% live = listing.persisted? && listing.active? %>
+    <% pending_review = listing.persisted? && listing.pending? %>
+    <% primary_action_label =
+         if live
+           "Update listing"
+         elsif pending_review
+           "Update & resubmit"
+         else
+           "Publish listing"
+         end %>
+    <%# Only grey primary action for dirtiness on already-live listings; drafts/pending can always publish once PayPal is set. %>
+    <% gate_publish_on_dirty = live %>
+    <% if pending_review %>
+      <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <p class="font-medium">Awaiting admin approval</p>
+        <p class="mt-1 text-amber-900/80">This listing is not public yet. An admin must approve it before buyers can see it.</p>
+      </div>
     <% end %>
-    <% if can_publish %>
-      <%= form.button primary_action_label,
-            name: "listing[publish]",
-            value: "1",
-            class: "btn-primary #{gate_publish_on_dirty ? "opacity-50 pointer-events-none cursor-not-allowed" : ""}",
-            data: { form_dirty_target: "publish" },
-            disabled: gate_publish_on_dirty %>
-    <% else %>
-      <button type="button"
-              class="btn-primary opacity-50 pointer-events-none cursor-not-allowed"
-              disabled
-              aria-disabled="true"
-              title="Add your PayPal email in Profile to publish">
-        <%= primary_action_label %>
-      </button>
+    <div class="flex flex-wrap items-center gap-3 border-t listing-border pt-5">
+      <% unless live || pending_review %>
+        <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
+      <% end %>
+      <% if can_publish %>
+        <%= form.button primary_action_label,
+              name: "listing[publish]",
+              value: "1",
+              class: "btn-primary #{gate_publish_on_dirty ? "opacity-50 pointer-events-none cursor-not-allowed" : ""}",
+              data: { form_dirty_target: "publish" },
+              disabled: gate_publish_on_dirty %>
+      <% else %>
+        <button type="button"
+                class="btn-primary opacity-50 pointer-events-none cursor-not-allowed"
+                disabled
+                aria-disabled="true"
+                title="Add your PayPal email in Profile to publish">
+          <%= primary_action_label %>
+        </button>
+      <% end %>
+      <%= link_to "Cancel",
+            (from_my_listings? ? my_listings_path : (listing.persisted? ? listing_path(listing) : listings_path)),
+            class: "btn-ghost" %>
+    </div>
+    <% unless can_publish %>
+      <p class="text-sm text-amber-800">
+        Add your <%= link_to "PayPal email in Profile", profile_path, class: "font-medium underline" %>
+        before publishing so buyers know where to pay. You can still save a draft.
+      </p>
     <% end %>
-    <%= link_to "Cancel",
-          (from_my_listings? ? my_listings_path : (listing.persisted? ? listing_path(listing) : listings_path)),
-          class: "btn-ghost" %>
   </div>
-  <% unless can_publish %>
-    <p class="mt-3 text-sm text-amber-800">
-      Add your <%= link_to "PayPal email in Profile", profile_path, class: "font-medium underline" %>
-      before publishing so buyers know where to pay. You can still save a draft.
-    </p>
-  <% end %>
 <% end %>

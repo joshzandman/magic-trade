@@ -1,12 +1,17 @@
 <% content_for :title, "New listing — MagicShire" %>
 
-<div class="mb-6 max-w-xl">
-  <h1 class="page-title">New listing</h1>
-  <p class="mt-2 text-sm text-ink-500">List used effects. Buyers pay you on PayPal.</p>
+<div class="mb-6">
+  <% if from_my_listings? %>
+    <%= link_to "← Back to my listings", my_listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% else %>
+    <%= link_to "← Back to browse", listings_path, class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <% end %>
+  <h1 class="mt-3 font-display text-xl font-semibold tracking-tight text-ink-900">New listing</h1>
+  <p class="mt-1 text-sm text-ink-500">List your used item and keep 100% of the sale!</p>
 </div>
 
 <% unless Current.user.can_sell? %>
-  <div class="flash-alert mb-6 max-w-xl">
+  <div class="flash-alert mb-6">
     You can save drafts now. To publish, add your
     <%= link_to "PayPal email in Profile", profile_path, class: "font-semibold underline" %>
     so buyers know where to send payment.

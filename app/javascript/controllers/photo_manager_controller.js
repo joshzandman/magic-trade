@@ -1,76 +1,35 @@
 import { Controller } from "@hotwired/stimulus"
+import { createPhotoSortable } from "photo_sortable"
 
-// Reorder existing photos via drag-and-drop. Immediate delete is handled via Turbo.
+// Reorder existing photos by dragging the whole image. Delete is Turbo.
 export default class extends Controller {
   static targets = ["item", "list"]
 
   connect() {
-    this.draggedItem = null
     this.refreshLabels()
     // After turbo-stream replace (photo delete), re-baseline dirty form photo state.
     this.dispatch("updated", { bubbles: true })
+    this.bindSortable()
   }
 
-  dragStart(event) {
-    const item = event.currentTarget.closest("[data-photo-manager-target='item']")
-    if (!item || this.itemTargets.length < 2) {
-      event.preventDefault()
-      return
-    }
-
-    this.draggedItem = item
-    item.classList.add("opacity-50", "scale-[0.98]")
-    event.dataTransfer.effectAllowed = "move"
-    event.dataTransfer.setData("text/plain", item.id || "photo")
-
-    // Improve drag ghost a bit when dragging from the handle.
-    if (event.dataTransfer.setDragImage) {
-      event.dataTransfer.setDragImage(item, 24, 24)
-    }
+  disconnect() {
+    this.sortable?.destroy()
+    this.sortable = null
   }
 
-  isFileDrag(event) {
-    return Array.from(event.dataTransfer?.types || []).includes("Files")
-  }
+  bindSortable() {
+    this.sortable?.destroy()
+    if (!this.hasListTarget) return
 
-  dragOver(event) {
-    // Let OS file drops bubble to file-upload instead of stealing them as a reorder.
-    if (this.isFileDrag(event)) return
-
-    event.preventDefault()
-    event.dataTransfer.dropEffect = "move"
-
-    const item = event.currentTarget.closest("[data-photo-manager-target='item']")
-    if (!this.draggedItem || !item || item === this.draggedItem) return
-
-    const rect = item.getBoundingClientRect()
-    const midY = rect.top + rect.height / 2
-    if (event.clientY < midY) {
-      item.before(this.draggedItem)
-    } else {
-      item.after(this.draggedItem)
-    }
-
-    this.refreshLabels()
-  }
-
-  drop(event) {
-    if (this.isFileDrag(event)) return
-    event.preventDefault()
-  }
-
-  dragEnd() {
-    if (this.draggedItem) {
-      this.draggedItem.classList.remove("opacity-50", "scale-[0.98]")
-    }
-    this.draggedItem = null
-    this.refreshLabels()
-    this.dispatch("order-changed", { bubbles: true })
-  }
-
-  // Prevent drag from starting on delete / other interactive controls.
-  ignoreDrag(event) {
-    event.preventDefault()
+    const canSort = this.itemTargets.length > 1
+    this.listTarget.classList.toggle("is-sortable", canSort)
+    this.sortable = createPhotoSortable(this.listTarget, {
+      disabled: !canSort,
+      onEnd: () => {
+        this.refreshLabels()
+        this.dispatch("order-changed", { bubbles: true })
+      }
+    })
   }
 
   refreshLabels() {
