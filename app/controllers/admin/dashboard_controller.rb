@@ -10,9 +10,7 @@ module Admin
         active_listings: Listing.active.count,
         pending_listings: Listing.pending.count,
         draft_listings: Listing.where(status: "draft").count,
-        sold_listings: Listing.where(status: "sold").count,
-        wishlists: WishlistItem.count,
-        follows: Follow.count
+        sold_listings: Listing.where(status: "sold").count
       }
 
       @pending_listings = Listing.pending.includes(:user).order(updated_at: :desc)
@@ -32,9 +30,6 @@ module Admin
       @recent_signups = User.where("created_at >= ?", 30.days.ago).count
       @paid_last_30_cents = Order.paid.where("paid_at >= ?", 30.days.ago).sum(:amount_cents)
       @paid_last_30_count = Order.paid.where("paid_at >= ?", 30.days.ago).count
-
-      @listing_status_counts = Listing.group(:status).count
-      @condition_counts = Listing.active.group(:condition).count
     end
   end
 end

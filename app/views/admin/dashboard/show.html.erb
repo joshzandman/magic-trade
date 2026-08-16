@@ -13,7 +13,7 @@
 </div>
 
 <%# Primary metrics %>
-<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
   <%= admin_stat_card(
         label: "Total paid to sellers",
         value: admin_money(@stats[:total_traded_cents]),
@@ -35,26 +35,6 @@
         value: @stats[:users],
         hint: "#{@stats[:sellers_ready]} with PayPal · #{@recent_signups} new (30d)"
       ) %>
-</div>
-
-<%# Secondary metrics %>
-<div class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="card p-4">
-    <p class="text-xs font-medium text-ink-500">Pending approval</p>
-    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:pending_listings] %></p>
-  </div>
-  <div class="card p-4">
-    <p class="text-xs font-medium text-ink-500">Draft listings</p>
-    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:draft_listings] %></p>
-  </div>
-  <div class="card p-4">
-    <p class="text-xs font-medium text-ink-500">Wishlists</p>
-    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:wishlists] %></p>
-  </div>
-  <div class="card p-4">
-    <p class="text-xs font-medium text-ink-500">Follows</p>
-    <p class="mt-1 text-xl font-semibold text-ink-900"><%= @stats[:follows] %></p>
-  </div>
 </div>
 
 <%# Open support chats %>
@@ -151,74 +131,30 @@
   <% end %>
 </section>
 
-<div class="mb-10 grid gap-6 lg:grid-cols-2">
-  <%# Listing status breakdown %>
-  <section class="card p-6">
-    <h2 class="section-title mb-4">Listings by status</h2>
-    <% if @listing_status_counts.any? %>
-      <ul class="space-y-3">
-        <% %w[active pending draft sold removed].each do |status| %>
-          <% count = @listing_status_counts[status].to_i %>
-          <% next if count.zero? && !%w[active sold pending].include?(status) %>
-          <% total = @listing_status_counts.values.sum.to_f %>
-          <% pct = total.positive? ? (count / total * 100).round : 0 %>
-          <li>
-            <div class="mb-1 flex items-center justify-between text-sm">
-              <span class="<%= status_badge_class(status) %>"><%= status.humanize %></span>
-              <span class="font-medium text-ink-800"><%= count %> <span class="text-ink-400 font-normal">(<%= pct %>%)</span></span>
+<section class="card mb-10 p-6">
+  <h2 class="section-title mb-4">Top sellers</h2>
+  <% if @top_sellers.any? %>
+    <ol class="space-y-3">
+      <% @top_sellers.each_with_index do |seller, i| %>
+        <li class="flex items-center justify-between gap-3 rounded-xl border border-ink-100 bg-ink-50/40 px-3 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-xs font-bold text-gold-300"><%= i + 1 %></span>
+            <div class="min-w-0">
+              <%= link_to seller.display_name, admin_user_path(seller), class: "font-medium text-ink-900 hover:underline truncate block" %>
+              <p class="text-xs text-ink-500 truncate"><%= seller.paypal_email.presence || "No PayPal" %></p>
             </div>
-            <div class="h-2 overflow-hidden rounded-full bg-ink-100">
-              <div class="h-full rounded-full bg-ink-800" style="width: <%= pct %>%"></div>
-            </div>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="text-sm text-ink-500">No listings yet.</p>
-    <% end %>
-  </section>
-
-  <%# Top sellers %>
-  <section class="card p-6">
-    <h2 class="section-title mb-4">Top sellers</h2>
-    <% if @top_sellers.any? %>
-      <ol class="space-y-3">
-        <% @top_sellers.each_with_index do |seller, i| %>
-          <li class="flex items-center justify-between gap-3 rounded-xl border border-ink-100 bg-ink-50/40 px-3 py-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-xs font-bold text-gold-300"><%= i + 1 %></span>
-              <div class="min-w-0">
-                <%= link_to seller.display_name, admin_user_path(seller), class: "font-medium text-ink-900 hover:underline truncate block" %>
-                <p class="text-xs text-ink-500 truncate"><%= seller.paypal_email.presence || "No PayPal" %></p>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="font-semibold text-ink-900"><%= admin_money(seller.revenue_cents) %></p>
-              <p class="text-xs text-ink-500"><%= pluralize(seller.sales_count, "sale") %></p>
-            </div>
-          </li>
-        <% end %>
-      </ol>
-    <% else %>
-      <p class="text-sm text-ink-500">No completed sales yet.</p>
-    <% end %>
-  </section>
-</div>
-
-<%# Active conditions %>
-<% if @condition_counts.any? %>
-  <section class="card mb-10 p-6">
-    <h2 class="section-title mb-4">Active inventory by condition</h2>
-    <div class="flex flex-wrap gap-3">
-      <% Listing::CONDITIONS.each do |key, label| %>
-        <div class="rounded-xl border border-ink-100 bg-white px-4 py-3 min-w-[7rem]">
-          <p class="text-xs text-ink-500"><%= label %></p>
-          <p class="mt-1 text-lg font-semibold text-ink-900"><%= @condition_counts[key].to_i %></p>
-        </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="font-semibold text-ink-900"><%= admin_money(seller.revenue_cents) %></p>
+            <p class="text-xs text-ink-500"><%= pluralize(seller.sales_count, "sale") %></p>
+          </div>
+        </li>
       <% end %>
-    </div>
-  </section>
-<% end %>
+    </ol>
+  <% else %>
+    <p class="text-sm text-ink-500">No completed sales yet.</p>
+  <% end %>
+</section>
 
 <%# Recent orders %>
 <section class="mb-10">
