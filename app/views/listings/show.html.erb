@@ -16,7 +16,7 @@
   </div>
 <% end %>
 
-<div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
+<div class="listing-show">
   <div>
     <% photos = @listing.ordered_photo_attachments %>
     <% if photos.any? %>
@@ -25,21 +25,21 @@
            data-controller="lightbox"
            data-lightbox-images="<%= ERB::Util.html_escape(photo_urls.to_json) %>">
         <button type="button"
-                class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-ink-200/80 bg-ink-50 text-left shadow-sm"
+                class="listing-show-photo group relative block w-full cursor-zoom-in text-left"
                 data-action="lightbox#open"
                 data-lightbox-index="0"
                 aria-label="View larger photo 1">
-          <%= image_tag photos.first, class: "w-full object-cover transition duration-200 group-hover:opacity-95" %>
+          <%= image_tag photos.first, class: "transition duration-200 group-hover:opacity-95" %>
           <span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink-900/70 px-2.5 py-1 text-[11px] font-medium text-cream-50 opacity-0 transition group-hover:opacity-100">
             Click to enlarge
           </span>
         </button>
 
         <% if photos.size > 1 %>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="listing-show-thumbs grid grid-cols-2 gap-3">
             <% photos.drop(1).each_with_index do |photo, i| %>
               <button type="button"
-                      class="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-xl border border-ink-200/80 bg-ink-50 text-left shadow-sm"
+                      class="group relative block aspect-[4/3] w-full cursor-zoom-in text-left"
                       data-action="lightbox#open"
                       data-lightbox-index="<%= i + 1 %>"
                       aria-label="View larger photo <%= i + 2 %>">
@@ -99,18 +99,18 @@
     <% end %>
   </div>
 
-  <div>
+  <div class="listing-show-detail">
     <% if @listing.removed? || @listing.sold? %>
       <div class="mb-3">
         <span class="<%= status_badge_class(@listing.status) %>"><%= @listing.status.humanize %></span>
       </div>
     <% end %>
 
-    <h1 class="font-display text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
+    <h1 class="listing-show-title">
       <%= @listing.title %>
     </h1>
     <% if @listing.condition_label.present? %>
-      <p class="mt-1.5 text-base text-ink-500"><%= @listing.condition_label %></p>
+      <p class="listing-show-condition"><%= @listing.condition_label %></p>
     <% end %>
     <div class="listing-price">
       <div class="listing-price-ask">
@@ -140,7 +140,7 @@
     </div>
     <p class="listing-views"><%= pluralize(@listing.views_count, "view") %></p>
 
-    <div class="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-ink-100 bg-ink-50/50 px-3.5 py-3">
+    <div class="listing-show-seller">
       <div class="flex min-w-0 items-center gap-3">
         <%= link_to user_path(@listing.user), class: "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-gold-300", aria: { label: @listing.user.display_name } do %>
           <%= @listing.user.display_name.to_s.split.map { |p| p[0] }.first(2).join.upcase %>
@@ -178,8 +178,8 @@
       <% end %>
     </div>
 
-    <div class="mt-6 border-t border-ink-100 pt-6">
-      <h2 class="mb-2 text-sm font-semibold text-ink-800">Description</h2>
+    <div class="listing-show-copy">
+      <h2>Description</h2>
       <p class="listing-instructions <%= @listing.includes_instructions? ? "listing-instructions--yes" : "listing-instructions--no" %>">
         <%= @listing.instructions_label %>
       </p>
