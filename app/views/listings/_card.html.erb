@@ -12,8 +12,15 @@
       </div>
     <% end %>
 
-    <% if featured %>
-      <span class="badge-featured listing-card-flag">Featured</span>
+    <% if featured || listing.rare? %>
+      <div class="listing-card-flags">
+        <% if featured %>
+          <span class="badge-featured listing-card-flag">Featured</span>
+        <% end %>
+        <% if listing.rare? %>
+          <span class="badge-rare listing-card-flag">Rare</span>
+        <% end %>
+      </div>
     <% end %>
     <% if sold %>
       <span class="listing-card-sold">Sold</span>

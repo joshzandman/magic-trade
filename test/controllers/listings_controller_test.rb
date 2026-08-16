@@ -82,6 +82,33 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Remove featured", response.body
   end
 
+  test "show displays rare flag and admin toggle for admin" do
+    listing = listings(:active_wand)
+    listing.update_columns(rare: true)
+
+    sign_in_as users(:admin)
+    get listing_url(listing)
+    assert_response :success
+    assert_match "Rare", response.body
+    assert_match "Remove rare", response.body
+  end
+
+  test "show does not display rare toggle to non-admins" do
+    listing = listings(:active_wand)
+    get listing_url(listing)
+    assert_response :success
+    assert_no_match "Mark as Rare", response.body
+    assert_no_match "Remove rare", response.body
+  end
+
+  test "index shows rare flag on the card" do
+    listings(:cheap_silks).update_columns(rare: true)
+
+    get listings_url
+    assert_response :success
+    assert_match "Rare", response.body
+  end
+
   # --- show ---
   test "show is public" do
     listing = listings(:active_wand)

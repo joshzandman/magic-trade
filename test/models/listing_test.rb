@@ -286,6 +286,22 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal "Used ebony wand", listing.title
   end
 
+  test "any listing can be marked rare without replacing others" do
+    first = listings(:active_wand)
+    second = listings(:cheap_silks)
+
+    first.mark_rare!
+    second.mark_rare!
+
+    assert first.reload.rare?
+    assert second.reload.rare?
+    assert_equal 2, Listing.where(rare: true).count
+
+    first.unmark_rare!
+    assert_not first.reload.rare?
+    assert second.reload.rare?
+  end
+
   test "price_dollars setter" do
     listing = listings(:active_wand)
     listing.price_dollars = "42.50"

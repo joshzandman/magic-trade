@@ -87,6 +87,8 @@ Rails.application.routes.draw do
         post :reject
         post :feature
         post :unfeature
+        post :rare
+        post :unrare
       end
     end
     resources :users, only: %i[index show] do

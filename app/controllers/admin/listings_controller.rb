@@ -1,6 +1,6 @@
 module Admin
   class ListingsController < BaseController
-    before_action :set_listing, only: %i[approve reject feature unfeature]
+    before_action :set_listing, only: %i[approve reject feature unfeature rare unrare]
 
     def approve
       unless @listing.pending?
@@ -34,6 +34,16 @@ module Admin
     def unfeature
       @listing.unfeature!
       redirect_back_or_to listing_path(@listing), notice: "“#{@listing.title}” is no longer featured."
+    end
+
+    def rare
+      @listing.mark_rare!
+      redirect_back_or_to listing_path(@listing), notice: "“#{@listing.title}” is now marked rare."
+    end
+
+    def unrare
+      @listing.unmark_rare!
+      redirect_back_or_to listing_path(@listing), notice: "“#{@listing.title}” is no longer rare."
     end
 
     private

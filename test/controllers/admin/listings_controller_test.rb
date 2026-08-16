@@ -85,4 +85,28 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_not previous.reload.featured?
     assert_equal 1, Listing.where(featured: true).count
   end
+
+  test "rare requires admin" do
+    listing = listings(:active_wand)
+    sign_in_as users(:seller)
+    post rare_admin_listing_url(listing)
+    assert_redirected_to root_url
+    assert_not listing.reload.rare?
+  end
+
+  test "admin can mark and unmark any listing as rare" do
+    first = listings(:active_wand)
+    second = listings(:cheap_silks)
+    sign_in_as users(:admin)
+
+    post rare_admin_listing_url(first)
+    post rare_admin_listing_url(second)
+    assert first.reload.rare?
+    assert second.reload.rare?
+
+    post unrare_admin_listing_url(first)
+    assert_not first.reload.rare?
+    assert second.reload.rare?
+    assert_match(/no longer rare/i, flash[:notice].to_s)
+  end
 end

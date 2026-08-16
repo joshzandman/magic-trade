@@ -383,6 +383,18 @@ class Listing < ApplicationRecord
     self
   end
 
+  def mark_rare!
+    raise ActiveRecord::RecordNotSaved, "Listing must be saved before it can be marked rare" unless persisted?
+
+    update_columns(rare: true, updated_at: Time.current)
+    self
+  end
+
+  def unmark_rare!
+    update_columns(rare: false, updated_at: Time.current)
+    self
+  end
+
   def approve!
     raise "Only pending listings can be approved" unless pending?
 

@@ -151,12 +151,16 @@ body {
     @apply flex h-full w-full items-center justify-center text-lg text-ink-300;
   }
 
+  .listing-card-flags {
+    @apply pointer-events-none absolute left-0 top-3 z-10 flex flex-col items-start gap-1;
+  }
+
   .listing-card-flag {
-    @apply pointer-events-none absolute left-0 top-3 z-10 rounded-r-md;
+    @apply rounded-r-md;
   }
 
   .listing-card-sold {
-    @apply absolute left-2.5 top-2.5 z-10 rounded-full bg-ink-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white;
+    @apply absolute right-2.5 top-2.5 z-10 rounded-full bg-ink-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white;
   }
 
   .listing-card--sold .listing-card-photo img,
@@ -214,7 +218,12 @@ body {
   }
 
   .badge-featured {
-    @apply inline-flex items-center gap-1 bg-ink-900 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white shadow-md;
+    @apply inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-900 shadow-md;
+    background-color: #F59E0B;
+  }
+
+  .badge-rare {
+    @apply inline-flex items-center gap-1 bg-purple-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white shadow-md;
   }
 
   .badge-danger {
