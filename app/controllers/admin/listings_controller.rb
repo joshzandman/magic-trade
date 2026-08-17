@@ -29,6 +29,8 @@ module Admin
     def feature
       @listing.feature!
       redirect_back_or_to listing_path(@listing), notice: "“#{@listing.title}” is now featured."
+    rescue StandardError => e
+      redirect_back_or_to listing_path(@listing), alert: e.message
     end
 
     def unfeature

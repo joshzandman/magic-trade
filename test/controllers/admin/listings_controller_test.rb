@@ -73,6 +73,16 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/no longer featured/i, flash[:notice].to_s)
   end
 
+  test "admin cannot feature a sold listing" do
+    listing = listings(:sold_item)
+    sign_in_as users(:admin)
+
+    post feature_admin_listing_url(listing)
+    assert_not listing.reload.featured?
+    assert_redirected_to listing_url(listing)
+    assert_match(/sold/i, flash[:alert].to_s)
+  end
+
   test "featuring a listing replaces the previous featured listing" do
     previous = listings(:active_wand)
     previous.update!(featured: true)

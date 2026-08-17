@@ -73,6 +73,7 @@ class Listing < ApplicationRecord
 
   before_validation :assign_slug
   before_validation :sync_shipping_columns
+  before_save :clear_featured_when_sold
 
   SORTS = {
     "latest" => "Latest",
@@ -384,6 +385,7 @@ class Listing < ApplicationRecord
 
   def feature!
     raise ActiveRecord::RecordNotSaved, "Listing must be saved before it can be featured" unless persisted?
+    raise "Sold listings can’t be featured" if sold?
 
     now = Time.current
     transaction do
@@ -496,6 +498,10 @@ class Listing < ApplicationRecord
   end
 
   private
+
+  def clear_featured_when_sold
+    self.featured = false if sold?
+  end
 
   def assign_slug
     return if slug.present?

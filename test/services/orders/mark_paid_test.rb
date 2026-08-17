@@ -23,6 +23,17 @@ class Orders::MarkPaidTest < ActiveSupport::TestCase
     assert LiveEvent.exists?(kind: "sale", actor: order.buyer)
   end
 
+  test "clears featured when the listing is sold" do
+    order = orders(:open_checkout)
+    order.listing.update!(featured: true)
+
+    Orders::MarkPaid.call(order, paypal_capture_id: "CAP-FEATURED")
+
+    listing = order.listing.reload
+    assert_equal "sold", listing.status
+    assert_not listing.featured?
+  end
+
   test "is idempotent when already paid" do
     order = orders(:paid_sale)
     assert_no_difference -> { order.seller.reload.completed_sales_count } do

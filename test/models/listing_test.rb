@@ -272,6 +272,22 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal cheap, Listing.active.featured_first.newest.first
   end
 
+  test "becoming sold clears featured" do
+    listing = listings(:active_wand)
+    listing.update!(featured: true)
+
+    listing.update!(status: "sold")
+    assert_not listing.reload.featured?
+  end
+
+  test "sold listings cannot be featured" do
+    listing = listings(:sold_item)
+
+    error = assert_raises(RuntimeError) { listing.feature! }
+    assert_match(/sold/i, error.message)
+    assert_not listing.reload.featured?
+  end
+
   test "featuring a listing replaces the previous featured listing" do
     first = listings(:active_wand)
     second = listings(:cheap_silks)
