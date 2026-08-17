@@ -274,19 +274,24 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "guest outside the United States cannot buy or sign up from a listing" do
-    get listing_url(listings(:active_wand)), headers: geo_headers("GB")
-    assert_response :success
-    assert_match "Not available in your region", response.body
-    assert_no_match "Buy with PayPal", response.body
-    assert_no_match "Create an Account to purchase", response.body
+    %w[GB CA AU].each do |country|
+      get listing_url(listings(:active_wand)), headers: geo_headers(country)
+      assert_response :success
+      assert_match "Not available in your region", response.body, "expected #{country} guest to be blocked"
+      assert_no_match "Buy with PayPal", response.body
+      assert_no_match "Create an Account to purchase", response.body
+    end
   end
 
   test "buyer outside the United States cannot see checkout" do
     sign_in_as users(:buyer)
-    get listing_url(listings(:active_wand)), headers: geo_headers("FR")
-    assert_response :success
-    assert_match "Buying is only available", response.body
-    assert_no_match "Buy with PayPal", response.body
+
+    %w[GB CA AU].each do |country|
+      get listing_url(listings(:active_wand)), headers: geo_headers(country)
+      assert_response :success
+      assert_match "Buying is only available", response.body, "expected #{country} buyer to hide checkout"
+      assert_no_match "Buy with PayPal", response.body
+    end
   end
 
   test "new listing is blocked outside the United States" do

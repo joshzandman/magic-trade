@@ -37,11 +37,13 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:buyer)
     listing = listings(:cheap_silks)
 
-    assert_no_difference "Offer.count" do
-      post listing_offers_url(listing), params: { offer: { amount_dollars: "8.00" } }, headers: geo_headers("GB")
+    %w[GB CA AU].each do |country|
+      assert_no_difference "Offer.count" do
+        post listing_offers_url(listing), params: { offer: { amount_dollars: "8.00" } }, headers: geo_headers(country)
+      end
+      assert_redirected_to listing_url(listing), "expected #{country} offer to be blocked"
+      assert_match(/United States/, flash[:alert])
     end
-    assert_redirected_to listing_url(listing)
-    assert_match(/United States/, flash[:alert])
   end
 
   test "guest cannot create an offer" do

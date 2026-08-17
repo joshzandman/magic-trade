@@ -82,16 +82,18 @@ class Orders::CreateCheckoutTest < ActiveSupport::TestCase
   end
 
   test "rejects buyers outside the United States" do
-    error = assert_raises Orders::CreateCheckout::Error do
-      Orders::CreateCheckout.call(
-        listing: @listing,
-        buyer: @buyer,
-        tos_accepted: true,
-        country_code: "GB"
-      )
+    %w[GB CA AU].each do |country|
+      error = assert_raises Orders::CreateCheckout::Error, "expected #{country} to be rejected" do
+        Orders::CreateCheckout.call(
+          listing: @listing,
+          buyer: @buyer,
+          tos_accepted: true,
+          country_code: country
+        )
+      end
+      assert_match(/United States/, error.message)
+      assert_no_match(/Canada/, error.message)
     end
-    assert_match(/United States/, error.message)
-    assert_no_match(/Canada/, error.message)
   end
 
   test "allows a US buyer country code" do

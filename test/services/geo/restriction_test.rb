@@ -11,9 +11,10 @@ class Geo::RestrictionTest < ActiveSupport::TestCase
   end
 
   test "rejects other countries" do
-    assert_not Geo::Restriction.allowed?(country_code: "GB")
-    assert_not Geo::Restriction.allowed?(country_code: "DE")
-    assert_not Geo::Restriction.allowed_country?("GB")
+    %w[GB CA AU DE].each do |country|
+      assert_not Geo::Restriction.allowed?(country_code: country), "expected #{country} to be denied"
+      assert_not Geo::Restriction.allowed_country?(country), "expected #{country} to be denied"
+    end
   end
 
   test "blank country is allowed outside production" do

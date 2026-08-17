@@ -122,11 +122,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   test "buyer outside the United States cannot start checkout" do
     sign_in_as users(:buyer)
     listing = listings(:cheap_silks)
-    assert_no_difference "Order.count" do
-      post listing_orders_url(listing), params: { tos_accepted: "1" }, headers: geo_headers("GB")
+
+    %w[GB CA AU].each do |country|
+      assert_no_difference "Order.count" do
+        post listing_orders_url(listing), params: { tos_accepted: "1" }, headers: geo_headers(country)
+      end
+      assert_redirected_to listing_url(listing), "expected #{country} checkout to be blocked"
+      assert_match(/United States/, flash[:alert])
     end
-    assert_redirected_to listing_url(listing)
-    assert_match(/United States/, flash[:alert])
   end
 
   test "show rejects non participants" do
