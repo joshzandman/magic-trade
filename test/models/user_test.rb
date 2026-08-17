@@ -48,6 +48,18 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Demo Seller", seller.display_name
   end
 
+  test "shipping address is optional until any field is filled" do
+    user = users(:seller)
+    assert user.valid?
+
+    user.ship_to_line1 = "10 Main"
+    assert_not user.valid?
+    assert user.errors[:ship_to_city].any?
+
+    user.assign_attributes(valid_ship_to)
+    assert user.valid?
+  end
+
   test "new users are stamped as United States" do
     user = User.new(
       first_name: "New",

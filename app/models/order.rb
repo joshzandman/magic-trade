@@ -1,4 +1,6 @@
 class Order < ApplicationRecord
+  include ShippingAddress
+
   belongs_to :listing
   belongs_to :buyer, class_name: "User"
   belongs_to :seller, class_name: "User"
@@ -15,6 +17,7 @@ class Order < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :currency, presence: true
   validates :tracking_number, length: { maximum: 80 }, allow_blank: true
+  validate :require_shipping_address, on: :create
 
   scope :newest, -> { order(created_at: :desc) }
   scope :paid, -> { where(status: "paid") }
@@ -87,5 +90,11 @@ class Order < ApplicationRecord
     find_signed(token.to_s, purpose: PAYPAL_RETURN_PURPOSE)
   rescue ActiveSupport::MessageVerifier::InvalidSignature
     nil
+  end
+
+  private
+
+  def require_shipping_address
+    validate_shipping_address(required: true)
   end
 end

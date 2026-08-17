@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_17_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_17_150000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -190,7 +190,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_17_050000) do
     t.string "paypal_capture_id"
     t.string "paypal_order_id"
     t.integer "seller_id", null: false
+    t.string "ship_to_city"
     t.string "ship_to_country"
+    t.string "ship_to_email"
+    t.string "ship_to_line1"
+    t.string "ship_to_line2"
+    t.string "ship_to_name"
+    t.string "ship_to_postal_code"
+    t.string "ship_to_state"
     t.datetime "shipped_at"
     t.integer "shipping_cents", default: 0, null: false
     t.text "shipping_notes"
@@ -440,6 +447,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_17_050000) do
     t.string "public_name"
     t.string "removed_email"
     t.string "role", default: "member", null: false
+    t.string "ship_to_city"
+    t.string "ship_to_email"
+    t.string "ship_to_line1"
+    t.string "ship_to_line2"
+    t.string "ship_to_name"
+    t.string "ship_to_postal_code"
+    t.string "ship_to_state"
     t.datetime "tos_accepted_at"
     t.json "unsplash_banner"
     t.datetime "unsplash_banner_refreshed_at"

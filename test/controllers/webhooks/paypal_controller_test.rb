@@ -148,6 +148,36 @@ class Webhooks::PaypalControllerTest < ActionDispatch::IntegrationTest
     assert order.reload.refunded?
   end
 
+  test "capture completed creates a paid order from checkout custom_id" do
+    listing = listings(:cheap_silks)
+    buyer = users(:buyer)
+    paypal_order_id = "PAYPAL-INTENT-#{SecureRandom.hex(4)}"
+
+    payload = {
+      event_type: "PAYMENT.CAPTURE.COMPLETED",
+      resource: {
+        id: "CAPTURE-FROM-INTENT",
+        status: "COMPLETED",
+        custom_id: "#{listing.id}:#{buyer.id}:0",
+        supplementary_data: {
+          related_ids: { order_id: paypal_order_id }
+        }
+      }
+    }
+
+    assert_difference "Order.count", 1 do
+      post webhooks_paypal_url,
+           params: payload.to_json,
+           headers: { "CONTENT_TYPE" => "application/json" }
+    end
+
+    assert_response :ok
+    order = Order.find_by!(paypal_order_id: paypal_order_id)
+    assert order.paid?
+    assert_equal "CAPTURE-FROM-INTENT", order.paypal_capture_id
+    assert_equal "sold", listing.reload.status
+  end
+
   test "denied events return ok without changing order" do
     order = orders(:open_checkout)
     payload = {

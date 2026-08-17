@@ -99,7 +99,8 @@ class OffersController < ApplicationController
       tos_accepted: tos,
       offer: @offer,
       country_code: request_country_code,
-      ship_to: params[:ship_to]
+      address: params,
+      save_address: ActiveModel::Type::Boolean.new.cast(params[:save_address])
     )
     redirect_to result[:approve_url], allow_other_host: true
   rescue Orders::CreateCheckout::Error => e

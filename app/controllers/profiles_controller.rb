@@ -100,6 +100,8 @@ class ProfilesController < ApplicationController
   def profile_params
     params.require(:user).permit(
       :first_name, :last_name, :public_name, :username, :email_address, :paypal_email,
+      :ship_to_name, :ship_to_line1, :ship_to_line2, :ship_to_city, :ship_to_state,
+      :ship_to_postal_code, :ship_to_email,
       :banner, :remove_banner, :refresh_banner, :confirm_banner, :cancel_banner
     )
   end
@@ -162,6 +164,8 @@ class ProfilesController < ApplicationController
       end
     elsif attrs.key?(:first_name) || attrs.key?(:last_name)
       "Name updated."
+    elsif attrs.keys.any? { |key| key.to_s.start_with?("ship_to_") }
+      "Shipping address updated."
     else
       "Profile saved."
     end

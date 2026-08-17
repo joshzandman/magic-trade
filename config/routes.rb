@@ -60,6 +60,10 @@ Rails.application.routes.draw do
   end
   resources :support_messages, only: :create
 
+  get "checkout/complete", to: "checkouts#complete", as: :complete_checkout
+  get "checkout/cancel", to: "checkouts#cancel", as: :cancel_checkout
+  get "checkout/mock", to: "checkouts#mock", as: :mock_checkout
+
   get "purchases", to: "orders#index", as: :purchases
   get "sold", to: "orders#sold", as: :sold
 

@@ -264,13 +264,19 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/disabled/, response.body)
   end
 
-  test "signed-in buyer sees paypal buy and active message seller" do
+  test "signed-in buyer sees paypal buy, ship-to fields, and active message seller" do
     sign_in_as users(:buyer)
     get listing_url(listings(:active_wand))
     assert_response :success
     assert_match "Buy with PayPal", response.body
     assert_no_match "Create an Account to purchase", response.body
     assert_match new_listing_conversation_path(listings(:active_wand)), response.body
+    assert_select "input[name=ship_to_line1][required]"
+    assert_select "select[name=ship_to_state]"
+    assert_select "[data-checkout-address-target=panel].hidden"
+    assert_select "input[name=save_address][checked]"
+    assert_no_match "Don’t save this as my default address", response.body
+    assert_match "Save as my default address", response.body
   end
 
   test "guest outside the United States cannot buy or sign up from a listing" do
@@ -356,7 +362,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "+ $8.00 shipping", response.body
     assert_no_match "Total", response.body
-    assert_no_match "Ship to", response.body
+    assert_select "input[name=ship_to][value=CA]", count: 0
     assert_match "Buy with PayPal — $48.00", response.body
   end
 

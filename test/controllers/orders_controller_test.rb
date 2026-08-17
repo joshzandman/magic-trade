@@ -94,29 +94,43 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to conversation_url(conversation)
   end
 
-  test "buyer creates open order" do
+  test "buyer checkout does not persist an open order" do
     sign_in_as users(:buyer)
-    assert_difference "Order.count", 1 do
+    assert_no_difference "Order.count" do
       post listing_orders_url(listings(:cheap_silks)), params: {
         tos_accepted: "1",
         buyer_notes: "Meetup",
         ship_to: "US"
       }
     end
-    order = Order.order(:id).last
-    assert order.open?
-    assert_equal "US", order.ship_to_country
     assert_response :redirect
+    assert_match %r{/checkout/mock\?paypal_return=}, response.redirect_url
+  end
+
+  test "seller sees the buyer shipping address on the order" do
+    sign_in_as users(:seller)
+    get order_url(orders(:paid_sale))
+    assert_response :success
+    assert_match "Ship to", response.body
+    assert_match "123 Oak St", response.body
+    assert_match "Austin", response.body
   end
 
   test "buyer checkout always uses the flat shipping fee" do
     listing = listings(:cheap_silks)
     listing.update!(shipping_dollars: "5.00")
     sign_in_as users(:buyer)
-    post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "CA" }, headers: geo_headers("US")
-    order = Order.order(:id).last
-    assert_equal 500, order.shipping_cents
-    assert_equal "US", order.ship_to_country
+    assert_no_difference "Order.count" do
+      post listing_orders_url(listing), params: { tos_accepted: "1", ship_to: "CA" }, headers: geo_headers("US")
+    end
+    assert_response :redirect
+    intent = Orders::CreateCheckout.call(
+      listing: listing.reload,
+      buyer: users(:buyer),
+      tos_accepted: true,
+      country_code: "US"
+    )[:intent]
+    assert_equal 500, intent.shipping_cents
   end
 
   test "buyer outside the United States cannot start checkout" do
@@ -138,10 +152,22 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
-  test "buyer can view own order" do
+  test "buyer can view own paid order" do
     sign_in_as users(:buyer)
-    get order_url(orders(:open_checkout))
+    get order_url(orders(:paid_sale))
     assert_response :success
+  end
+
+  test "open order show sends the buyer back to the listing and deletes the row" do
+    sign_in_as users(:buyer)
+    order = orders(:open_checkout)
+    listing = order.listing
+
+    assert_difference "Order.count", -1 do
+      get order_url(order)
+    end
+    assert_redirected_to listing_url(listing)
+    assert_match(/cancelled/i, flash[:alert])
   end
 
   test "seller can view their sale order" do
@@ -291,11 +317,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   test "paypal return token restores buyer session on cancel without cookie" do
     order = orders(:open_checkout)
     token = order.paypal_return_token
+    listing = order.listing
 
     get order_url(order, paypal_return: token)
+    assert_redirected_to listing_url(listing)
+    follow_redirect!
     assert_response :success
     assert_select "button", text: "Sign out"
-    assert_match order.listing.title, response.body
+    assert_match listing.title, response.body
   end
 
   test "invalid paypal return token does not authenticate" do

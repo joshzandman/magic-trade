@@ -33,19 +33,33 @@ module Webhooks
 
     def handle_capture_completed(event)
       resource = event["resource"] || {}
+      related = resource.dig("supplementary_data", "related_ids") || {}
+      paypal_order_id = related["order_id"].presence
       order = find_order_from_resource(resource)
-      unless order
+
+      status = resource["status"].to_s.upcase
+      return unless status.blank? || status == "COMPLETED"
+
+      if order
+        return if order.paid? || order.refunded?
+
+        Orders::MarkPaid.call(order, paypal_capture_id: resource["id"])
+        OrderMailer.order_paid_seller(order).deliver_later
+        return
+      end
+
+      intent = Paypal::CheckoutIntent.find_by_paypal_order_id(paypal_order_id)
+      intent ||= Paypal::CheckoutIntent.from_custom_id(resource["custom_id"], paypal_order_id: paypal_order_id)
+      unless intent
         Rails.logger.warn("[PayPal webhook] no order for capture #{resource["id"]}")
         return
       end
 
-      return if order.paid? || order.refunded?
-
-      # For capture events, ensure status completed
-      status = resource["status"].to_s.upcase
-      return unless status.blank? || status == "COMPLETED"
-
-      Orders::MarkPaid.call(order, paypal_capture_id: resource["id"])
+      order = Orders::RecordPaid.call(
+        intent: intent,
+        paypal_order_id: paypal_order_id,
+        paypal_capture_id: resource["id"]
+      )
       OrderMailer.order_paid_seller(order).deliver_later
     end
 

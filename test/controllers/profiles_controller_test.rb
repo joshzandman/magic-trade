@@ -255,6 +255,19 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Buyer", users(:buyer).last_name
   end
 
+  test "buyer can save a default shipping address" do
+    sign_in_as users(:buyer)
+    patch profile_url, params: { user: valid_ship_to.merge(ship_to_line1: "88 Congress Ave") }
+    assert_redirected_to profile_url
+    assert_equal "88 Congress Ave", users(:buyer).reload.ship_to_line1
+    assert_match(/Shipping address/, flash[:notice].to_s)
+
+    get profile_url
+    assert_response :success
+    assert_match "88 Congress Ave", response.body
+    assert_match "Default ship-to", response.body
+  end
+
   test "profile does not offer a country picker" do
     sign_in_as users(:buyer)
     get profile_url

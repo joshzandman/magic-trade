@@ -8,6 +8,14 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{/seller\z}, user_url(users(:seller))
   end
 
+  test "public profile does not show a shipping address" do
+    users(:seller).update!(valid_ship_to.merge(ship_to_line1: "999 Secret Ln"))
+    get user_url(users(:seller))
+    assert_response :success
+    assert_no_match "999 Secret Ln", response.body
+    assert_no_match "Ship to", response.body
+  end
+
   test "numeric user url redirects to the username" do
     seller = users(:seller)
     get "/users/#{seller.id}"

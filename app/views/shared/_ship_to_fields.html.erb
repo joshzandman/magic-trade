@@ -1,0 +1,83 @@
+<% user = local_assigns[:user]
+   form = local_assigns[:form] %>
+<div class="grid gap-3 sm:grid-cols-2">
+  <div class="sm:col-span-2">
+    <% if form %>
+      <%= form.label :ship_to_name, class: "label" do %>Full name <%= req %><% end %>
+      <%= form.text_field :ship_to_name, required: true, autocomplete: "name", class: "input", maxlength: 80 %>
+    <% else %>
+      <label for="ship_to_name" class="label">Full name <%= req %></label>
+      <input type="text" name="ship_to_name" id="ship_to_name" required maxlength="80" autocomplete="name"
+             class="input" value="<%= user&.ship_to_name %>">
+    <% end %>
+  </div>
+  <div class="sm:col-span-2">
+    <% if form %>
+      <%= form.label :ship_to_line1, class: "label" do %>Address <%= req %><% end %>
+      <%= form.text_field :ship_to_line1, required: true, autocomplete: "address-line1", class: "input", maxlength: 120 %>
+    <% else %>
+      <label for="ship_to_line1" class="label">Address <%= req %></label>
+      <input type="text" name="ship_to_line1" id="ship_to_line1" required maxlength="120" autocomplete="address-line1"
+             class="input" value="<%= user&.ship_to_line1 %>">
+    <% end %>
+  </div>
+  <div class="sm:col-span-2">
+    <% if form %>
+      <%= form.label :ship_to_line2, "Apartment, suite, etc.", class: "label" %>
+      <%= form.text_field :ship_to_line2, autocomplete: "address-line2", class: "input", maxlength: 120 %>
+    <% else %>
+      <label for="ship_to_line2" class="label">Apartment, suite, etc.</label>
+      <input type="text" name="ship_to_line2" id="ship_to_line2" maxlength="120" autocomplete="address-line2"
+             class="input" value="<%= user&.ship_to_line2 %>">
+    <% end %>
+  </div>
+  <div>
+    <% if form %>
+      <%= form.label :ship_to_city, class: "label" do %>City <%= req %><% end %>
+      <%= form.text_field :ship_to_city, required: true, autocomplete: "address-level2", class: "input", maxlength: 80 %>
+    <% else %>
+      <label for="ship_to_city" class="label">City <%= req %></label>
+      <input type="text" name="ship_to_city" id="ship_to_city" required maxlength="80" autocomplete="address-level2"
+             class="input" value="<%= user&.ship_to_city %>">
+    <% end %>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <% if form %>
+        <%= form.label :ship_to_state, class: "label" do %>State <%= req %><% end %>
+        <%= form.select :ship_to_state,
+              options_for_select(ShippingAddress::US_STATES, form.object.ship_to_state),
+              { include_blank: "ST" },
+              { required: true, autocomplete: "address-level1", class: "input" } %>
+      <% else %>
+        <label for="ship_to_state" class="label">State <%= req %></label>
+        <select name="ship_to_state" id="ship_to_state" required autocomplete="address-level1" class="input">
+          <option value="">ST</option>
+          <% ShippingAddress::US_STATES.each do |state| %>
+            <option value="<%= state %>" <%= "selected" if user&.ship_to_state == state %>><%= state %></option>
+          <% end %>
+        </select>
+      <% end %>
+    </div>
+    <div>
+      <% if form %>
+        <%= form.label :ship_to_postal_code, class: "label" do %>ZIP <%= req %><% end %>
+        <%= form.text_field :ship_to_postal_code, required: true, autocomplete: "postal-code", class: "input", maxlength: 10, inputmode: "numeric" %>
+      <% else %>
+        <label for="ship_to_postal_code" class="label">ZIP <%= req %></label>
+        <input type="text" name="ship_to_postal_code" id="ship_to_postal_code" required maxlength="10"
+               inputmode="numeric" autocomplete="postal-code" class="input" value="<%= user&.ship_to_postal_code %>">
+      <% end %>
+    </div>
+  </div>
+  <div class="sm:col-span-2">
+    <% if form %>
+      <%= form.label :ship_to_email, "Email", class: "label" %>
+      <%= form.email_field :ship_to_email, autocomplete: "email", class: "input", maxlength: 120 %>
+    <% else %>
+      <label for="ship_to_email" class="label">Email</label>
+      <input type="email" name="ship_to_email" id="ship_to_email" maxlength="120" autocomplete="email"
+             class="input" value="<%= user&.ship_to_email %>">
+    <% end %>
+  </div>
+</div>

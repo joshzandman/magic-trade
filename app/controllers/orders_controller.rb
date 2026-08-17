@@ -49,7 +49,8 @@ class OrdersController < ApplicationController
       buyer_notes: params[:buyer_notes],
       tos_accepted: tos,
       country_code: request_country_code,
-      ship_to: params[:ship_to]
+      address: params,
+      save_address: ActiveModel::Type::Boolean.new.cast(params[:save_address])
     )
 
     redirect_to result[:approve_url], allow_other_host: true
@@ -58,6 +59,11 @@ class OrdersController < ApplicationController
   end
 
   def show
+    return unless @order.open?
+
+    listing = @order.listing
+    @order.destroy! if @order.buyer_id == Current.user.id
+    redirect_to listing_path(listing), alert: "Payment was cancelled. No order was created."
   end
 
   # Open or create the listing conversation for this order’s buyer/seller pair.

@@ -2,12 +2,13 @@ module Paypal
   class CaptureOrder
     Result = Struct.new(:capture_id, :status, :raw, keyword_init: true)
 
-    def self.call(order)
-      new(order).call
+    def self.call(order = nil, paypal_order_id: nil)
+      new(order: order, paypal_order_id: paypal_order_id).call
     end
 
-    def initialize(order)
+    def initialize(order: nil, paypal_order_id: nil)
       @order = order
+      @paypal_order_id = paypal_order_id.presence || order&.paypal_order_id
     end
 
     def call
@@ -20,20 +21,21 @@ module Paypal
 
     private
 
-    attr_reader :order
+    attr_reader :order, :paypal_order_id
 
     def mock_capture
+      suffix = order&.id || paypal_order_id || SecureRandom.hex(4)
       Result.new(
-        capture_id: "MOCK-CAPTURE-#{order.id}-#{SecureRandom.hex(4)}",
+        capture_id: "MOCK-CAPTURE-#{suffix}-#{SecureRandom.hex(4)}",
         status: "COMPLETED",
         raw: { "mock" => true }
       )
     end
 
     def live_capture
-      raise Paypal::Client::Error, "Missing paypal_order_id" if order.paypal_order_id.blank?
+      raise Paypal::Client::Error, "Missing paypal_order_id" if paypal_order_id.blank?
 
-      data = Paypal::Client.new.post("/v2/checkout/orders/#{order.paypal_order_id}/capture")
+      data = Paypal::Client.new.post("/v2/checkout/orders/#{paypal_order_id}/capture")
       capture = data.dig("purchase_units", 0, "payments", "captures", 0) || {}
 
       Result.new(

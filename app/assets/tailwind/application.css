@@ -1270,12 +1270,42 @@ body {
     75% { opacity: 0.48; }
   }
 
+  .checkout-ship-to {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .checkout-ship-to.hidden {
+    display: none;
+  }
+
+  .checkout-ship-to.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+  }
+
+  .checkout-ship-to__inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .group:hover .brand-lantern .flame,
     .brand-lantern:hover .flame,
     .group:hover .brand-lantern .glow,
     .brand-lantern:hover .glow {
       animation: none;
+    }
+
+    .checkout-ship-to {
+      transition: none;
     }
   }
 }

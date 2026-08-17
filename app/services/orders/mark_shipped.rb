@@ -45,6 +45,7 @@ module Orders
         url: Rails.application.routes.url_helpers.order_path(@order),
         notifiable: @order
       )
+      OrderMailer.order_shipped_buyer(@order).deliver_later
     end
   end
 end

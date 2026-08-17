@@ -1,0 +1,9 @@
+Hi <%= @buyer.display_name %>,
+
+<%= @seller.display_name %> marked "<%= @order.listing.title %>" as shipped.
+<% if @order.tracking_number.present? %>
+Tracking: <%= @order.tracking_number %>
+<% end %>
+<%= order_url(@order) %>
+
+— MagicShire

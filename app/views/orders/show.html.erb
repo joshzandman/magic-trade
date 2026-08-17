@@ -35,12 +35,20 @@
       </tr>
       <% if @order.charged_shipping? || @order.ship_to_country.present? %>
         <tr>
-          <th class="!text-ink-500">Shipping</th>
+          <th class="!text-ink-500">Shipping fee</th>
           <td>
             $<%= number_with_precision(@order.shipping_dollars, precision: 2) %> <%= @order.currency %>
             <% if @order.ship_to_country.present? %>
               <span class="text-ink-500">· <%= @order.ship_to_label %></span>
             <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @order.shipping_address_complete? %>
+        <tr>
+          <th class="!text-ink-500 align-top">Ship to</th>
+          <td class="text-sm leading-relaxed text-ink-800">
+            <%= safe_join(@order.formatted_shipping_address, tag.br) %>
           </td>
         </tr>
       <% end %>
@@ -174,7 +182,7 @@
         <% if @order.shipped? %>
           The seller marked this as shipped<% if @order.tracking_number.present? %>; tracking <span class="font-mono"><%= @order.tracking_number %></span><% end %>. Arrange any leftover details directly.
         <% else %>
-          Arrange shipping directly with the seller. The platform is not part of the peer payment.
+          You’ll be notified when your product has shipped.
         <% end %>
       </p>
     </div>

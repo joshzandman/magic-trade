@@ -9,6 +9,11 @@ paid_sale:
   paypal_capture_id: MOCK-CAPTURE-1
   paid_at: <%= 2.days.ago %>
   tos_accepted_at: <%= 2.days.ago %>
+  ship_to_name: Demo Buyer
+  ship_to_line1: 123 Oak St
+  ship_to_city: Austin
+  ship_to_state: TX
+  ship_to_postal_code: "78701"
 
 open_checkout:
   listing: active_wand

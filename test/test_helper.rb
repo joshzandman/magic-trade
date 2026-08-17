@@ -29,6 +29,16 @@ module ActiveSupport
       { "CF-IPCountry" => country.to_s }
     end
 
+    def valid_ship_to
+      {
+        ship_to_name: "Demo Buyer",
+        ship_to_line1: "123 Oak St",
+        ship_to_city: "Austin",
+        ship_to_state: "TX",
+        ship_to_postal_code: "78701"
+      }
+    end
+
     # Fixtures don't include ActiveStorage blobs; attach a default photo so
     # listings can be updated under the required-photo validation.
     def attach_fixture_listing_photos
@@ -63,5 +73,15 @@ class ActionDispatch::IntegrationTest
 
   def geo_headers(country)
     { "CF-IPCountry" => country.to_s }
+  end
+
+  def valid_ship_to
+    {
+      ship_to_name: "Demo Buyer",
+      ship_to_line1: "123 Oak St",
+      ship_to_city: "Austin",
+      ship_to_state: "TX",
+      ship_to_postal_code: "78701"
+    }
   end
 end

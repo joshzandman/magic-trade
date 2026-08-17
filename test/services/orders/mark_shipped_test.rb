@@ -1,11 +1,15 @@
 require "test_helper"
 
 class Orders::MarkShippedTest < ActiveSupport::TestCase
+  include ActionMailer::TestHelper
+
   test "marks a paid order shipped and notifies the buyer" do
     order = orders(:paid_sale)
 
     assert_difference -> { order.buyer.notifications.where(kind: "order_shipped").count }, 1 do
-      Orders::MarkShipped.call(order, tracking_number: "9400111899223")
+      assert_enqueued_email_with OrderMailer, :order_shipped_buyer, args: [ order ] do
+        Orders::MarkShipped.call(order, tracking_number: "9400111899223")
+      end
     end
 
     order.reload
@@ -20,7 +24,9 @@ class Orders::MarkShippedTest < ActiveSupport::TestCase
     shipped_at = order.reload.shipped_at
 
     assert_no_difference -> { Notification.where(kind: "order_shipped", notifiable: order).count } do
-      Orders::MarkShipped.call(order, tracking_number: "SECOND")
+      assert_no_enqueued_emails do
+        Orders::MarkShipped.call(order, tracking_number: "SECOND")
+      end
     end
 
     order.reload

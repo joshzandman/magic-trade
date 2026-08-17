@@ -54,7 +54,8 @@ class Orders::MarkPaidTest < ActiveSupport::TestCase
       amount_cents: listing.price_cents,
       currency: "USD",
       status: "open",
-      tos_accepted_at: Time.current
+      tos_accepted_at: Time.current,
+      **valid_ship_to
     )
     second = Order.create!(
       listing: listing,
@@ -63,7 +64,8 @@ class Orders::MarkPaidTest < ActiveSupport::TestCase
       amount_cents: listing.price_cents,
       currency: "USD",
       status: "open",
-      tos_accepted_at: Time.current
+      tos_accepted_at: Time.current,
+      **valid_ship_to.merge(ship_to_name: "Admin User")
     )
 
     Orders::MarkPaid.call(first, paypal_capture_id: "CAP-1")

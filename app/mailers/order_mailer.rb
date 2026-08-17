@@ -7,4 +7,14 @@ class OrderMailer < ApplicationMailer
       subject: "Sold on MagicShire — order ##{order.id}"
     )
   end
+
+  def order_shipped_buyer(order)
+    @order = order
+    @buyer = order.buyer
+    @seller = order.seller
+    mail(
+      to: @buyer.email_address,
+      subject: "Your MagicShire order shipped — ##{order.id}"
+    )
+  end
 end

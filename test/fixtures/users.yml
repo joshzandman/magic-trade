@@ -22,6 +22,11 @@ buyer:
   country_code: US
   tos_accepted_at: <%= Time.current %>
   completed_sales_count: 0
+  ship_to_name: Demo Buyer
+  ship_to_line1: 123 Oak St
+  ship_to_city: Austin
+  ship_to_state: TX
+  ship_to_postal_code: "78701"
 
 admin:
   email_address: admin@example.com

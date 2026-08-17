@@ -65,15 +65,15 @@ class OfferTest < ActiveSupport::TestCase
     assert offer.accepted?
     assert @buyer.notifications.where(kind: "offer_accepted").exists?
 
-    order = Orders::CreateCheckout.call(
+    intent = Orders::CreateCheckout.call(
       listing: @listing,
       buyer: @buyer,
       tos_accepted: true,
       offer: offer
-    )[:order]
+    )[:intent]
 
-    assert_equal offer.amount_cents + 500, order.amount_cents
-    assert_equal offer, order.offer
+    assert_equal offer.amount_cents + 500, intent.amount_cents
+    assert_equal offer.id, intent.offer_id
   end
 
   test "counter flips whose turn it is" do

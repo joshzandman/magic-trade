@@ -29,7 +29,7 @@
       </dl>
 
       <%= link_to "Simulate successful payment", capture_order_path(@order), class: "btn-primary mt-6 w-full !bg-[#0070ba] hover:!bg-[#005ea6]" %>
-      <%= link_to "Cancel", order_path(@order), class: "btn-ghost mt-2 w-full" %>
+      <%= link_to "Cancel", listing_path(@order.listing), class: "btn-ghost mt-2 w-full" %>
     </div>
   </div>
 </div>

@@ -17,8 +17,11 @@ class PaypalCheckoutTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     assert_select "form[action=?][data-turbo=false]", listing_orders_path(@listing) do
-      assert_select "button[type=submit]", text: /Buy with PayPal/
+      assert_select "button[type=button]", text: /Buy with PayPal/
+      assert_select "button[type=submit]", text: /Continue to PayPal/
       assert_select "input[name=tos_accepted][required]"
+      assert_select "[data-checkout-address-target=panel].hidden"
+      assert_select "input[name=ship_to_line1][required]"
     end
   end
 
@@ -26,16 +29,11 @@ class PaypalCheckoutTest < ActionDispatch::IntegrationTest
     sign_in_as @buyer
 
     with_stubbed_paypal do
-      assert_difference "Order.count", 1 do
+      assert_no_difference "Order.count" do
         post listing_orders_url(@listing), params: { tos_accepted: "1" }
       end
     end
 
-    order = Order.order(:id).last
-    assert order.open?
-    assert_equal PAYPAL_ORDER_ID, order.paypal_order_id
-    assert_equal @buyer, order.buyer
-    assert_equal @listing.user, order.seller
     assert_redirected_to APPROVE_URL
     assert_match %r{\Ahttps://www\.sandbox\.paypal\.com/}, response.redirect_url
   end
@@ -46,30 +44,30 @@ class PaypalCheckoutTest < ActionDispatch::IntegrationTest
     order = nil
     with_stubbed_paypal do
       post listing_orders_url(@listing), params: { tos_accepted: "1" }
+      return_url = URI.parse(@client.last_body.fetch(:application_context).fetch(:return_url))
+      get "#{return_url.path}?#{return_url.query}&token=#{PAYPAL_ORDER_ID}"
       order = Order.order(:id).last
-      assert_equal PAYPAL_ORDER_ID, order.paypal_order_id
-
-      get capture_order_url(order)
     end
 
     assert_redirected_to order_url(order)
     order.reload
     assert order.paid?
     assert_equal CAPTURE_ID, order.paypal_capture_id
+    assert_equal @buyer, order.buyer
     assert_equal "sold", order.listing.reload.status
   end
 
-  test "paypal api error cancels order and shows alert" do
+  test "paypal api error does not persist an order and shows alert" do
     sign_in_as @buyer
 
-    with_stubbed_paypal(fail: true) do
-      post listing_orders_url(@listing), params: { tos_accepted: "1" }
+    assert_no_difference "Order.count" do
+      with_stubbed_paypal(fail: true) do
+        post listing_orders_url(@listing), params: { tos_accepted: "1" }
+      end
     end
 
     assert_redirected_to listing_url(@listing)
     assert_match(/PayPal/i, flash[:alert].to_s)
-    cancelled = Order.order(:id).last
-    assert_equal "cancelled", cancelled.status
   end
 
   private
@@ -79,6 +77,7 @@ class PaypalCheckoutTest < ActionDispatch::IntegrationTest
     ENV["PAYPAL_MODE"] = "sandbox"
 
     client = StubPaypalClient.new(fail: fail)
+    @client = client
     original_new = Paypal::Client.method(:new)
     Paypal::Client.define_singleton_method(:new) { |*_args, **_kwargs| client }
 
@@ -92,11 +91,14 @@ class PaypalCheckoutTest < ActionDispatch::IntegrationTest
 
   # Minimal stand-in for Paypal::Client — no network.
   class StubPaypalClient
+    attr_reader :last_body
+
     def initialize(fail: false)
       @fail = fail
     end
 
     def post(path, body: nil, headers: {})
+      @last_body = body
       raise Paypal::Client::Error.new("stubbed API failure", status: "500") if @fail
 
       if path.to_s.include?("capture")

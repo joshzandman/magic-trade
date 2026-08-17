@@ -85,7 +85,8 @@ class ListingTest < ActiveSupport::TestCase
       currency: "USD",
       status: "paid",
       paid_at: 1.hour.ago,
-      tos_accepted_at: 1.hour.ago
+      tos_accepted_at: 1.hour.ago,
+      **valid_ship_to
     )
 
     sold = Listing.recently_sold(limit: 8)

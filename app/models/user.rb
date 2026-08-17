@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   include User::Banner
+  include ShippingAddress
 
   has_secure_password
   has_many :sessions, dependent: :destroy
@@ -98,6 +99,7 @@ class User < ApplicationRecord
   validates :country_code, inclusion: { in: COUNTRY_CODES }, allow_blank: true
   validates :country_code, presence: true, on: :create
   validate :usa_residence_confirmed, on: :create, if: :require_usa_confirmation
+  validate { validate_shipping_address(required: false) }
 
   def self.country_options
     COUNTRY_CODES.map { |code| [ Geo::Restriction.country_name(code), code ] }
