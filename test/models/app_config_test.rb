@@ -58,6 +58,27 @@ class AppConfigTest < ActiveSupport::TestCase
     previous.nil? ? ENV.delete("APP_HOST") : ENV["APP_HOST"] = previous
   end
 
+  test "paypal_mode is stripped and downcased" do
+    previous = ENV["PAYPAL_MODE"]
+    ENV["PAYPAL_MODE"] = " LIVE "
+    assert_equal "live", AppConfig.paypal_mode
+    assert_equal "https://api-m.paypal.com", AppConfig.paypal_base_url
+  ensure
+    previous.nil? ? ENV.delete("PAYPAL_MODE") : ENV["PAYPAL_MODE"] = previous
+  end
+
+  test "paypal credentials strip whitespace" do
+    previous_id = ENV["PAYPAL_CLIENT_ID"]
+    previous_secret = ENV["PAYPAL_CLIENT_SECRET"]
+    ENV["PAYPAL_CLIENT_ID"] = "  abc123  "
+    ENV["PAYPAL_CLIENT_SECRET"] = "  secret  \n"
+    assert_equal "abc123", AppConfig.paypal_client_id
+    assert_equal "secret", AppConfig.paypal_client_secret
+  ensure
+    previous_id.nil? ? ENV.delete("PAYPAL_CLIENT_ID") : ENV["PAYPAL_CLIENT_ID"] = previous_id
+    previous_secret.nil? ? ENV.delete("PAYPAL_CLIENT_SECRET") : ENV["PAYPAL_CLIENT_SECRET"] = previous_secret
+  end
+
   test "partial credentials are not configured" do
     ENV["CLOUDFLARE_R2_ACCESS_KEY_ID"] = "key"
 

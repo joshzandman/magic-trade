@@ -14,7 +14,7 @@ module AppConfig
   end
 
   def paypal_mode
-    ENV.fetch("PAYPAL_MODE", "mock")
+    ENV.fetch("PAYPAL_MODE", "mock").to_s.strip.downcase
   end
 
   def paypal_mock?
@@ -26,11 +26,11 @@ module AppConfig
   end
 
   def paypal_client_id
-    ENV["PAYPAL_CLIENT_ID"]
+    ENV["PAYPAL_CLIENT_ID"].to_s.strip.presence
   end
 
   def paypal_client_secret
-    ENV["PAYPAL_CLIENT_SECRET"]
+    ENV["PAYPAL_CLIENT_SECRET"].to_s.strip.presence
   end
 
   def paypal_webhook_id

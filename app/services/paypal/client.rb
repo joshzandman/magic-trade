@@ -42,9 +42,15 @@ module Paypal
 
       res = http.request(req)
       data = parse_json(res.body)
-      raise Error.new("PayPal OAuth failed", status: res.code, body: data) unless res.is_a?(Net::HTTPSuccess)
+      return data.fetch("access_token") if res.is_a?(Net::HTTPSuccess)
 
-      data.fetch("access_token")
+      detail = oauth_error_detail(data)
+      Rails.logger.error("[PayPal] OAuth failed mode=#{AppConfig.paypal_mode} host=#{uri.host} status=#{res.code} #{detail}")
+      raise Error.new(
+        "PayPal OAuth failed (#{AppConfig.paypal_mode} #{uri.host}: #{detail})",
+        status: res.code,
+        body: data
+      )
     end
 
     private
@@ -68,6 +74,15 @@ module Paypal
         raise Error.new(message, status: res.code, body: data)
       end
       data
+    end
+
+    def oauth_error_detail(data)
+      return "empty response" unless data.is_a?(Hash)
+
+      [ data["error"], data["error_description"] ].compact.join(" — ").presence ||
+        data["name"] ||
+        data["message"] ||
+        "unknown error"
     end
 
     def parse_json(raw)
