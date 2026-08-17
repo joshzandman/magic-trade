@@ -1,0 +1,9 @@
+Hi <%= @recipient.display_name %>,
+
+<%= @sender.display_name %> sent you a message about "<%= @listing.title %>":
+
+"<%= @message.preview %>"
+
+<%= conversation_url(@conversation) %>
+
+— MagicShire

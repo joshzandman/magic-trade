@@ -1,0 +1,12 @@
+<p>Hi <%= @recipient.display_name %>,</p>
+
+<p>
+  <strong><%= @sender.display_name %></strong> sent you a message about
+  “<strong><%= @listing.title %></strong>”:
+</p>
+
+<p>“<%= @message.preview %>”</p>
+
+<p><%= link_to "Read the message", conversation_url(@conversation) %></p>
+
+<p>— MagicShire</p>

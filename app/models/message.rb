@@ -1,4 +1,6 @@
 class Message < ApplicationRecord
+  UNREAD_EMAIL_WAIT = 3.minutes
+
   belongs_to :conversation
   belongs_to :user
 
@@ -41,6 +43,24 @@ class Message < ApplicationRecord
       .first
   end
 
+  def recipient
+    conversation&.other_party(user)
+  end
+
+  def notify_unread_by_email!
+    return if email_notified_at.present?
+    return if read_by_recipient?
+
+    to = recipient
+    return if to.blank? || to.inactive?
+
+    latest = unread_for_recipient.order(created_at: :desc, id: :desc).first
+    return if latest.blank?
+
+    MessageMailer.unread(latest).deliver_now
+    unread_for_recipient.update_all(email_notified_at: Time.current, updated_at: Time.current)
+  end
+
   private
 
   def sender_is_participant
@@ -58,6 +78,16 @@ class Message < ApplicationRecord
     # Notify first so a Cable/broadcast glitch never skips the in-app alert.
     notify_recipient
     broadcast_to_thread
+    Messages::NotifyUnreadJob.set(wait: UNREAD_EMAIL_WAIT).perform_later(id)
+  end
+
+  def unread_for_recipient
+    other = recipient
+    scope = conversation.messages.where(email_notified_at: nil)
+    scope = scope.where.not(user_id: other.id) if other
+    cursor = other && conversation.last_read_at_for(other)
+    scope = scope.where("created_at > ?", cursor) if cursor.present?
+    scope
   end
 
   def broadcast_to_thread

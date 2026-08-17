@@ -1,6 +1,7 @@
 require "test_helper"
 
 class MessageTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
   test "requires body" do
     message = Message.new(conversation: conversations(:wand_chat), user: users(:buyer), body: "")
     assert_not message.valid?
@@ -74,6 +75,12 @@ class MessageTest < ActiveSupport::TestCase
     conversation.mark_read_for!(users(:seller))
     assert message.reload.read_by_recipient?
     assert_equal "read", message.receipt_label
+  end
+
+  test "schedules an unread email after create" do
+    assert_enqueued_with(job: Messages::NotifyUnreadJob) do
+      Message.create!(conversation: conversations(:wand_chat), user: users(:buyer), body: "Ping")
+    end
   end
 
   test "only the latest message from a sender shows a receipt" do
