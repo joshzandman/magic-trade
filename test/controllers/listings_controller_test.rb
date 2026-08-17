@@ -424,6 +424,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='listing[price_dollars]'][inputmode=decimal][data-controller='money-field']"
     assert_select "input[name='listing[retail_price_dollars]']", count: 0
     assert_no_match "Retail price", response.body
+    assert_select "input[name='listing[demo_video_url]']"
+    assert_match "Demo video", response.body
   end
 
   test "new form greys publish when seller has no paypal email" do
@@ -807,6 +809,49 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 4500, listing.price_cents
   end
 
+  test "update redirects to the listing even when return_to is my listings" do
+    sign_in_as users(:seller)
+    listing = listings(:active_wand)
+    patch listing_url(listing), params: {
+      return_to: my_listings_path,
+      listing: {
+        title: "Stay on listing after edit",
+        description: listing.description,
+        condition: listing.condition,
+        price_dollars: format("%.2f", listing.price_dollars),
+        publish: "1"
+      }
+    }
+    assert_redirected_to listing_url(listing)
+  end
+
+  test "owner can add a demo video and buyers see only the titled link" do
+    sign_in_as users(:seller)
+    listing = listings(:active_wand)
+    patch listing_url(listing), params: {
+      listing: {
+        title: listing.title,
+        description: listing.description,
+        condition: listing.condition,
+        demo_video_url: "https://www.youtube.com/watch?v=dQw4w9wgGcQ",
+        price_dollars: listing.price_dollars,
+        publish: "1"
+      }
+    }
+    assert_redirected_to listing_url(listing)
+    listing.reload
+    assert_equal "https://www.youtube.com/watch?v=dQw4w9wgGcQ", listing.demo_video_url
+    assert_equal "YouTube video", listing.demo_video_title
+
+    sign_in_as users(:buyer)
+    get listing_url(listing)
+    assert_response :success
+    assert_select "h2", text: "Demo video"
+    assert_select "a[href=?][target=_blank]", listing.demo_video_url, text: "YouTube video"
+    assert_no_match "iframe", response.body
+    assert_no_match "youtube.com/embed", response.body
+  end
+
   test "price-only update does not require tos checkbox" do
     sign_in_as users(:seller)
     listing = listings(:active_wand)
@@ -824,7 +869,32 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 4800, listing.reload.price_cents
   end
 
-  test "title change requires tos checkbox" do
+  test "edit form hides tos when seller already accepted" do
+    sign_in_as users(:seller)
+    get edit_listing_url(listings(:active_wand))
+    assert_response :success
+    assert_select "input[name='listing[tos_accepted]']", count: 0
+  end
+
+  test "title change does not require tos after the first accept" do
+    sign_in_as users(:seller)
+    listing = listings(:active_wand)
+    patch listing_url(listing), params: {
+      listing: {
+        title: "Changed title after tos",
+        description: listing.description,
+        condition: listing.condition,
+        price_dollars: format("%.2f", listing.price_dollars),
+        publish: "1",
+        tos_accepted: "0"
+      }
+    }
+    assert_redirected_to listing_url(listing)
+    assert_equal "Changed title after tos", listing.reload.title
+  end
+
+  test "title change requires tos if seller has not accepted yet" do
+    users(:seller).update_column(:tos_accepted_at, nil)
     sign_in_as users(:seller)
     listing = listings(:active_wand)
     patch listing_url(listing), params: {

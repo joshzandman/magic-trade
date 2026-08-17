@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Greys out Publish when the edit form is unchanged.
-// Shows ToS only when title/description change (or on new listings).
+// Shows ToS on new listings, or on edits only if terms were never accepted
+// and title/description change.
 // Immediate photo upload/delete marks the form dirty so Publish stays usable.
 export default class extends Controller {
   static targets = ["publish", "tosSection", "tosCheckbox"]
@@ -107,6 +108,7 @@ export default class extends Controller {
     const keys = [
       "listing[title]",
       "listing[description]",
+      "listing[demo_video_url]",
       "listing[condition]",
       "listing[includes_instructions]",
       "listing[price_dollars]",

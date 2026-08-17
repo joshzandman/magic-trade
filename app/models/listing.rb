@@ -49,6 +49,9 @@ class Listing < ApplicationRecord
   validates :slug, format: { with: SLUG_FORMAT }, allow_blank: true
   validate :slug_not_reserved
   validates :description, length: { maximum: 5_000 }, allow_blank: true
+  validates :demo_video_url, length: { maximum: Listings::DemoVideo::MAX_URL }, allow_blank: true
+  validates :demo_video_title, length: { maximum: Listings::DemoVideo::MAX_TITLE }, allow_blank: true
+  validate :demo_video_url_must_be_http
   validates :condition, inclusion: { in: CONDITIONS.keys }
   validates :includes_instructions, inclusion: { in: [ true, false ] }
   validates :status, inclusion: { in: STATUSES }
@@ -72,7 +75,9 @@ class Listing < ApplicationRecord
   validates :currency, presence: true
 
   before_validation :assign_slug
+  before_validation :normalize_demo_video_url
   before_validation :sync_shipping_columns
+  before_save :assign_demo_video_title, if: :will_save_change_to_demo_video_url?
   before_save :clear_featured_when_sold
 
   SORTS = {
@@ -467,6 +472,14 @@ class Listing < ApplicationRecord
     sold? || orders.where(status: "paid").exists?
   end
 
+  def demo_video_href
+    Listings::DemoVideo.href(demo_video_url)
+  end
+
+  def demo_video_display_title
+    demo_video_title.presence || Listings::DemoVideo.title_for(demo_video_url) || "Video"
+  end
+
   def relistable?
     sold? && !orders.where(status: "paid").exists? && publishable?
   end
@@ -520,6 +533,21 @@ class Listing < ApplicationRecord
     return if title.blank?
 
     self.slug = self.class.unique_slug_from(title, exclude_id: id)
+  end
+
+  def normalize_demo_video_url
+    self.demo_video_url = Listings::DemoVideo.normalize(demo_video_url)
+  end
+
+  def demo_video_url_must_be_http
+    return if demo_video_url.blank?
+    return if demo_video_href.present?
+
+    errors.add(:demo_video_url, "must be a valid http or https link")
+  end
+
+  def assign_demo_video_title
+    self.demo_video_title = demo_video_url.present? ? Listings::DemoVideo.title_for(demo_video_url) : nil
   end
 
   def slug_not_reserved

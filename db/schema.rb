@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_17_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_17_160000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -90,6 +90,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_17_150000) do
     t.string "condition", default: "good", null: false
     t.datetime "created_at", null: false
     t.string "currency", default: "USD", null: false
+    t.string "demo_video_title"
+    t.string "demo_video_url"
     t.text "description"
     t.boolean "featured", default: false, null: false
     t.boolean "includes_instructions", default: true, null: false

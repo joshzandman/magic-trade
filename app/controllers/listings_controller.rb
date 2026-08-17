@@ -69,7 +69,7 @@ class ListingsController < ApplicationController
       render :edit, status: :unprocessable_entity
     elsif @listing.save
       apply_photo_order!(@listing)
-      redirect_back_to listing_path(@listing), notice: listing_notice(@listing)
+      redirect_to listing_path(@listing), notice: listing_notice(@listing)
     else
       render :edit, status: :unprocessable_entity
     end
@@ -148,7 +148,7 @@ class ListingsController < ApplicationController
 
   def listing_attributes
     params.require(:listing).permit(
-      :title, :description, :condition, :includes_instructions, :price_dollars,
+      :title, :description, :demo_video_url, :condition, :includes_instructions, :price_dollars,
       :shipping_dollars,
       :offers_enabled, :offer_min_dollars
     )
@@ -199,8 +199,9 @@ class ListingsController < ApplicationController
     ActiveModel::Type::Boolean.new.cast(params.dig(:listing, :tos_accepted))
   end
 
-  # ToS checkbox is only required when creating, or when title/description change on edit.
+  # New listings always require the checkbox. Edits skip it after the first accept.
   def requires_tos_acceptance?(listing)
+    return false if listing.persisted? && Current.user&.tos_accepted_at.present?
     return true if listing.new_record?
 
     listing.will_save_change_to_title? || listing.will_save_change_to_description?

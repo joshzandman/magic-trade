@@ -140,6 +140,15 @@
       <%= form.text_area :description, rows: 6, class: "input", placeholder: "Describe the effect, condition, and what’s included." %>
     </div>
 
+    <div>
+      <%= form.label :demo_video_url, "Demo video", class: "label" %>
+      <%= form.url_field :demo_video_url,
+            class: "input",
+            maxlength: Listings::DemoVideo::MAX_URL,
+            placeholder: "https://www.youtube.com/watch?v=…" %>
+      <p class="field-hint">Optional. Buyers see the video title as a link — not an embedded player.</p>
+    </div>
+
     <div class="rounded-xl border listing-border bg-white p-4 space-y-3">
       <label class="flex items-start gap-3 text-sm text-ink-700">
         <%= form.check_box :offers_enabled, class: "listing-ring mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2" %>
@@ -160,25 +169,28 @@
       </div>
     </div>
 
-    <div class="<%= listing.persisted? ? "hidden" : "" %>"
-         data-form-dirty-target="tosSection">
-      <label class="flex items-start gap-3 rounded-xl border listing-border bg-white p-3 text-sm text-ink-700">
-        <%= check_box_tag "listing[tos_accepted]",
-              "1",
-              false,
-              class: "listing-ring mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2",
-              data: { form_dirty_target: "tosCheckbox" },
-              required: !listing.persisted?,
-              disabled: listing.persisted? %>
-        <span>
-          <span class="listing-ink font-medium" aria-hidden="true">*</span>
-          I own this item and accept the
-          <%= link_to "Terms", terms_path, class: "listing-underline font-medium underline underline-offset-2", target: "_blank" %>.
-          Peer PayPal payments are between me and the buyer; the platform is not liable.
-        </span>
-      </label>
-      <p class="field-hint mt-1.5">Required only when the title or description changes<%= listing.persisted? ? "" : " (and when first publishing)" %>.</p>
-    </div>
+    <% skip_tos = listing.persisted? && Current.user&.tos_accepted_at.present? %>
+    <% unless skip_tos %>
+      <div class="<%= listing.persisted? ? "hidden" : "" %>"
+           data-form-dirty-target="tosSection">
+        <label class="flex items-start gap-3 rounded-xl border listing-border bg-white p-3 text-sm text-ink-700">
+          <%= check_box_tag "listing[tos_accepted]",
+                "1",
+                false,
+                class: "listing-ring mt-0.5 h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2",
+                data: { form_dirty_target: "tosCheckbox" },
+                required: !listing.persisted?,
+                disabled: listing.persisted? %>
+          <span>
+            <span class="listing-ink font-medium" aria-hidden="true">*</span>
+            I own this item and accept the
+            <%= link_to "Terms", terms_path, class: "listing-underline font-medium underline underline-offset-2", target: "_blank" %>.
+            Peer PayPal payments are between me and the buyer; the platform is not liable.
+          </span>
+        </label>
+        <p class="field-hint mt-1.5">Required only when the title or description changes<%= listing.persisted? ? "" : " (and when first publishing)" %>.</p>
+      </div>
+    <% end %>
 
     <% can_publish = Current.user&.can_sell? %>
     <% live = listing.persisted? && listing.active? %>

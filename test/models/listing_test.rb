@@ -66,6 +66,30 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal listing, Listing.from_param!(listing.id.to_s)
   end
 
+  test "demo video url is optional and stores a title" do
+    listing = listings(:active_wand)
+    listing.update!(demo_video_url: "youtu.be/dQw4w9wgGcQ?si=referralcode")
+    assert_equal "https://youtu.be/dQw4w9wgGcQ", listing.reload.demo_video_url
+    assert_equal "YouTube video", listing.demo_video_title
+    assert_equal "https://youtu.be/dQw4w9wgGcQ", listing.demo_video_href
+    assert_equal "YouTube video", listing.demo_video_display_title
+  end
+
+  test "demo video url rejects javascript links" do
+    listing = listings(:active_wand)
+    listing.demo_video_url = "javascript:alert(1)"
+    assert_not listing.valid?
+    assert listing.errors[:demo_video_url].any?
+  end
+
+  test "clearing demo video url clears the title" do
+    listing = listings(:active_wand)
+    listing.update_columns(demo_video_url: "https://youtu.be/abc", demo_video_title: "Old title")
+    listing.update!(demo_video_url: "")
+    assert_nil listing.reload.demo_video_url
+    assert_nil listing.demo_video_title
+  end
+
   test "condition dropdown includes short hints" do
     labels = Listing.condition_options.map(&:first)
     assert_includes labels, "Like new — barely used"
