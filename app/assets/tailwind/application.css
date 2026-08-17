@@ -431,6 +431,15 @@ body {
     @apply rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-600 transition hover:bg-ink-50 hover:text-ink-900;
   }
 
+  .site-footer {
+    background: #f6f3ec;
+    border-top: 1px solid #e4ddd0;
+  }
+
+  .site-footer-rule {
+    border-top: 1px solid #e4ddd0;
+  }
+
   .menu-panel {
     background: var(--color-ink-900);
     border: 1px solid var(--color-ink-700);
