@@ -3,17 +3,17 @@ require "test_helper"
 class ApplicationHelperTest < ActionView::TestCase
   test "pretty_time formats like Aug 13th, 10:00pm" do
     time = Time.zone.parse("2026-08-13 22:00:00")
-    assert_equal "Aug 13th, 10:00pm", pretty_time(time)
+    assert_equal "Aug 13th, 10:00pm CDT", pretty_time(time)
   end
 
   test "pretty_time uses am and ordinals" do
     time = Time.zone.parse("2026-08-01 04:14:00")
-    assert_equal "Aug 1st, 4:14am", pretty_time(time)
+    assert_equal "Aug 1st, 4:14am CDT", pretty_time(time)
   end
 
   test "pretty_time long format includes the year" do
     time = Time.zone.parse("2026-08-13 16:14:00")
-    assert_equal "August 13th, 2026, 4:14pm", pretty_time(time, format: :long)
+    assert_equal "August 13th, 2026, 4:14pm CDT", pretty_time(time, format: :long)
   end
 
   test "pretty_time is a dash when blank" do

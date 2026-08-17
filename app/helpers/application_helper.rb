@@ -172,11 +172,13 @@ module ApplicationHelper
     end
   end
 
+  APP_TIME_ZONE = ActiveSupport::TimeZone["Central Time (US & Canada)"]
+
   def pretty_time(time, format: :short)
     return "—" if time.blank?
 
-    time = time.in_time_zone
-    clock = time.strftime("%-l:%M%P")
+    time = time.in_time_zone(APP_TIME_ZONE)
+    clock = "#{time.strftime("%-l:%M%P")} #{time.strftime("%Z")}"
     day = time.day.ordinalize
     label = if format == :long
       "#{time.strftime("%B")} #{day}, #{time.year}, #{clock}"
@@ -190,7 +192,7 @@ module ApplicationHelper
   def pretty_date(time)
     return "—" if time.blank?
 
-    date = time.in_time_zone.to_date
+    date = time.in_time_zone(APP_TIME_ZONE).to_date
     "#{date.strftime("%b")} #{date.day.ordinalize}"
   end
 
