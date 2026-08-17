@@ -19,6 +19,34 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert expensive < cheap
   end
 
+  test "browse remembers the last sort after viewing a listing" do
+    get listings_url, params: { sort: "price_desc" }
+    assert_response :success
+    assert_select "option[value=price_desc][selected]"
+
+    get listing_url(listings(:active_wand))
+    assert_response :success
+    assert_select "a[href=?]", listings_path(sort: "price_desc"), text: "← Back to browse"
+    assert_select "a[href=?]", listings_path(sort: "price_desc"), text: "Browse"
+
+    get listings_url
+    assert_response :success
+    assert_select "option[value=price_desc][selected]"
+    expensive = response.body.index(listings(:expensive_deck).title)
+    cheap = response.body.index(listings(:cheap_silks).title)
+    assert expensive < cheap
+  end
+
+  test "choosing latest replaces the remembered browse sort" do
+    get listings_url, params: { sort: "price_desc" }
+    get listings_url, params: { sort: "latest" }
+    get listings_url
+    assert_response :success
+    assert_select "option[value=latest][selected]"
+    get listing_url(listings(:active_wand))
+    assert_select "a[href=?]", listings_path, text: "← Back to browse"
+  end
+
   test "index includes most viewed sort option" do
     get listings_url
     assert_response :success

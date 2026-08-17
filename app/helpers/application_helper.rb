@@ -40,6 +40,15 @@ module ApplicationHelper
     params[:from].to_s == "mine" || request.referer.to_s.include?("/my_listings")
   end
 
+  def browse_listings_path
+    sort = session[:listings_sort].to_s
+    if Listing::SORTS.key?(sort) && sort != "latest"
+      listings_path(sort: sort)
+    else
+      listings_path
+    end
+  end
+
   def my_listing_state_label(listing)
     case listing.status
     when "active" then "Published"

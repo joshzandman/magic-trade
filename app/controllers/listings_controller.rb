@@ -10,7 +10,7 @@ class ListingsController < ApplicationController
   before_action -> { require_marketplace_region!(:sell) }, only: %i[new create edit update destroy]
 
   def index
-    @sort = Listing::SORTS.key?(params[:sort].to_s) ? params[:sort].to_s : "latest"
+    @sort = remembered_listings_sort
     @listings = Listing.active.sorted_by(@sort)
   end
 
@@ -103,6 +103,17 @@ class ListingsController < ApplicationController
     return "u:#{Current.user.id}" if Current.user
 
     session.id.to_s.presence || request.remote_ip
+  end
+
+  def remembered_listings_sort
+    requested = params[:sort].to_s
+    if Listing::SORTS.key?(requested)
+      session[:listings_sort] = requested
+      return requested
+    end
+
+    remembered = session[:listings_sort].to_s
+    Listing::SORTS.key?(remembered) ? remembered : "latest"
   end
 
   def redirect_legacy_listing_id
