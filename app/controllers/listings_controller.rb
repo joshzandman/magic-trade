@@ -122,11 +122,10 @@ class ListingsController < ApplicationController
     # show allows guests, so load session explicitly before privilege checks
     resume_session
 
-    return if @listing.publicly_visible?
+    return if @listing.publicly_viewable?
     return if Current.user&.admin?
-    return if @listing.owned_by?(Current.user) && !@listing.sold?
+    return if @listing.owned_by?(Current.user)
 
-    # Sold/removed listings are hidden from public marketplace pages
     redirect_to listings_path, alert: "That listing is no longer available."
   end
 

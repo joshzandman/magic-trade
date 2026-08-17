@@ -5,6 +5,7 @@
       type: "product",
       noindex: !@listing.publicly_visible? || @public_preview %>
 <% owner_view = @listing.owned_by?(Current.user) && !@public_preview %>
+<% sold_view = @listing.sold? && !@public_preview %>
 <% if @listing.publicly_visible? && !@public_preview %>
   <script type="application/ld+json">
     <%= raw listing_json_ld(@listing).to_json %>
@@ -192,6 +193,17 @@
     </div>
 
     <div class="mt-6 flex flex-wrap gap-3">
+      <% if sold_view %>
+        <button type="button" class="btn-secondary cursor-not-allowed opacity-50" disabled aria-disabled="true">
+          Share
+        </button>
+        <button type="button" class="btn-secondary cursor-not-allowed opacity-50" disabled aria-disabled="true">
+          ♡ Wishlist
+        </button>
+        <button type="button" class="btn-secondary cursor-not-allowed opacity-50" disabled aria-disabled="true">
+          Message seller
+        </button>
+      <% else %>
       <button type="button"
               class="btn-secondary"
               data-controller="clipboard"
@@ -226,6 +238,7 @@
                 aria-disabled="true">
           Message seller
         </button>
+      <% end %>
       <% end %>
     </div>
 
@@ -366,7 +379,11 @@
                 The featured listing stays first on the home page and browse, replacing any previous one.
               </p>
             </div>
-            <% if @listing.featured? %>
+            <% if sold_view %>
+              <button type="button" class="btn-primary !px-3.5 !py-2 text-xs cursor-not-allowed opacity-50" disabled>
+                <%= @listing.featured? ? "Remove featured" : "Mark as Featured" %>
+              </button>
+            <% elsif @listing.featured? %>
               <%= button_to "Remove featured", unfeature_admin_listing_path(@listing), method: :post,
                     class: "btn-secondary !px-3.5 !py-2 text-xs cursor-pointer" %>
             <% else %>
@@ -384,7 +401,11 @@
                 Adds a purple Rare flag. Any listing can be rare.
               </p>
             </div>
-            <% if @listing.rare? %>
+            <% if sold_view %>
+              <button type="button" class="btn-primary !px-3.5 !py-2 text-xs cursor-not-allowed opacity-50" disabled>
+                <%= @listing.rare? ? "Remove rare" : "Mark as Rare" %>
+              </button>
+            <% elsif @listing.rare? %>
               <%= button_to "Remove rare", unrare_admin_listing_path(@listing), method: :post,
                     class: "btn-secondary !px-3.5 !py-2 text-xs cursor-pointer" %>
             <% else %>

@@ -831,21 +831,53 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "sold", listing.reload.status
   end
 
-  test "sold listing show is hidden from public" do
-    get listing_url(listings(:sold_item))
-    assert_redirected_to listings_url
+  test "sold listing show is public and has no buy actions" do
+    listing = listings(:sold_item)
+    get listing_url(listing)
+    assert_response :success
+    assert_match listing.title, response.body
+    assert_match "Sold", response.body
+    assert_no_match "Buy with PayPal", response.body
+    assert_no_match "Create an Account to purchase", response.body
+    assert_select "button[disabled]", text: /Share/
+    assert_select "button[disabled]", text: /Wishlist/
+    assert_select "button[disabled]", text: /Message seller/
+    assert_select "a[href=?]", new_session_path, text: "Follow"
+    assert_select "button[disabled]", text: /Follow/, count: 0
+    assert_select "a[href=?]", listing_orders_path(listing), count: 0
+    assert_select "a[href=?]", new_listing_conversation_path(listing), count: 0
   end
 
-  test "sold listing show is hidden from seller" do
+  test "sold listing show disables buyer actions when signed in" do
+    sign_in_as users(:buyer)
+    listing = listings(:sold_item)
+    get listing_url(listing)
+    assert_response :success
+    assert_no_match "Buy with PayPal", response.body
+    assert_select "form[action=?]", listing_wishlist_items_path(listing), count: 0
+    assert_select "form[action=?]", listing_orders_path(listing), count: 0
+    assert_select "a[href=?]", new_listing_conversation_path(listing), count: 0
+    assert_select "button[disabled]", text: /Message seller/
+    assert_select "form[action=?]", follow_path(follows(:buyer_follows_seller))
+    assert_select "button[disabled]", text: /Follow/, count: 0
+    assert_select "button[disabled]", text: /Unfollow/, count: 0
+  end
+
+  test "seller can view sold listing without edit actions" do
     sign_in_as users(:seller)
-    get listing_url(listings(:sold_item))
-    assert_redirected_to listings_url
+    listing = listings(:sold_item)
+    get listing_url(listing)
+    assert_response :success
+    assert_no_match "Edit listing", response.body
+    assert_no_match "View as buyer", response.body
   end
 
-  test "admin can view sold listing" do
+  test "admin can view sold listing with admin tools disabled" do
     sign_in_as users(:admin)
     get listing_url(listings(:sold_item))
     assert_response :success
+    assert_select "form[action=?]", feature_admin_listing_path(listings(:sold_item)), count: 0
+    assert_select "button[disabled]", text: /Mark as Featured/
   end
 
   test "removed listing show is hidden from public" do

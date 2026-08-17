@@ -54,12 +54,8 @@
   </div>
 <% end %>
 
-<% if sold %>
-  <div class="<%= card_classes %>" aria-label="<%= listing.title %> (sold)">
-    <%= content %>
-  </div>
-<% else %>
-  <%= link_to listing_path(listing), class: card_classes do %>
-    <%= content %>
-  <% end %>
+<%= link_to listing_path(listing),
+      class: card_classes,
+      aria: { label: sold ? "#{listing.title} (sold)" : listing.title } do %>
+  <%= content %>
 <% end %>
