@@ -53,6 +53,8 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "new_message", response.body
+    assert_match "Can you ship to NYC?", response.body
+    assert_match "messages", response.body
   end
 
   test "posting a message creates an in-app alert for the other party" do

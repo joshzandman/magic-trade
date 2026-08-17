@@ -17,8 +17,20 @@ export default class extends Controller {
     this.detailsElement?.removeEventListener("toggle", this.boundOnDetailsToggle)
   }
 
-  messageTargetConnected() {
+  messageTargetConnected(el) {
+    this.dedupe(el)
     this.scrollToBottom()
+  }
+
+  dedupe(el) {
+    const id = el.dataset.messageId
+    if (!id) return
+
+    const scope = this.hasContainerTarget ? this.containerTarget : this.element
+    const nodes = scope.querySelectorAll(`[data-message-id="${CSS.escape(id)}"]`)
+    nodes.forEach((node, index) => {
+      if (index > 0) node.remove()
+    })
   }
 
   scrollToBottom() {

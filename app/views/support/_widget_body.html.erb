@@ -4,6 +4,7 @@
 <div id="support_widget_body" class="flex min-h-0 flex-1 flex-col">
   <% if thread&.persisted? %>
     <%= turbo_stream_from thread %>
+    <%= turbo_stream_from thread, Current.user %>
   <% end %>
 
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-cream-50/40"

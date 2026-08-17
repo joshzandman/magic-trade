@@ -2,6 +2,7 @@
 <% content_for :hide_support_widget, true %>
 
 <%= turbo_stream_from @thread %>
+<%= turbo_stream_from @thread, :staff %>
 
 <nav class="mb-4 flex flex-wrap items-center gap-2" aria-label="Support navigation">
   <%= link_to admin_support_threads_path,

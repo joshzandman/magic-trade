@@ -184,12 +184,17 @@ class SupportThread < ApplicationRecord
     return if message.blank?
 
     message.association(:support_thread).target = self
-    broadcast_replace_to(
-      self,
-      target: ActionView::RecordIdentifier.dom_id(message, :receipt),
-      partial: "shared/chat_receipt",
-      locals: { message: message }
-    )
+    [
+      [ self, user ],
+      [ self, :staff ]
+    ].each do |stream|
+      broadcast_replace_to(
+        stream,
+        target: ActionView::RecordIdentifier.dom_id(message, :receipt),
+        partial: "shared/chat_receipt",
+        locals: { message: message }
+      )
+    end
   end
 
   def broadcast_user_badge

@@ -33,6 +33,14 @@ class Message < ApplicationRecord
     earliest_id == id
   end
 
+  def previous_from_sender
+    conversation.messages
+      .where(user_id: user_id)
+      .where.not(id: id)
+      .order(created_at: :desc, id: :desc)
+      .first
+  end
+
   private
 
   def sender_is_participant
@@ -53,10 +61,14 @@ class Message < ApplicationRecord
   end
 
   def broadcast_to_thread
-    broadcast_remove_to(conversation, target: "messages_empty")
+    recipient = conversation.other_party(user)
+    return if recipient.blank?
+
+    stream = conversation.stream_for(recipient)
+    broadcast_remove_to(stream, target: "messages_empty")
     if first_on_calendar_day?
       broadcast_append_to(
-        conversation,
+        stream,
         target: "messages",
         partial: "shared/chat_day_divider",
         locals: { time: created_at, prefix: "chat" }
@@ -64,7 +76,7 @@ class Message < ApplicationRecord
     end
     clear_previous_sender_receipt
     broadcast_append_to(
-      conversation,
+      stream,
       target: "messages",
       partial: "messages/message",
       locals: { message: self }
@@ -72,20 +84,18 @@ class Message < ApplicationRecord
   end
 
   def clear_previous_sender_receipt
-    previous = conversation.messages
-      .where(user_id: user_id)
-      .where.not(id: id)
-      .order(created_at: :desc, id: :desc)
-      .first
+    previous = previous_from_sender
     return if previous.blank?
 
     previous.association(:conversation).target = conversation
-    broadcast_replace_to(
-      conversation,
-      target: ActionView::RecordIdentifier.dom_id(previous, :receipt),
-      partial: "shared/chat_receipt",
-      locals: { message: previous }
-    )
+    conversation.participant_streams.each do |stream|
+      broadcast_replace_to(
+        stream,
+        target: ActionView::RecordIdentifier.dom_id(previous, :receipt),
+        partial: "shared/chat_receipt",
+        locals: { message: previous }
+      )
+    end
   end
 
   def notify_recipient

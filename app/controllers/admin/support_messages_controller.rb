@@ -15,7 +15,20 @@ module Admin
         @thread.reload
         respond_to do |format|
           format.turbo_stream do
-            render turbo_stream: [
+            streams = [ turbo_stream.remove("support_messages_empty") ]
+            if @message.first_on_calendar_day?
+              streams << turbo_stream.append(
+                "support_messages",
+                partial: "shared/chat_day_divider",
+                locals: { time: @message.created_at, prefix: "support" }
+              )
+            end
+            streams << turbo_stream.append(
+              "support_messages",
+              partial: "support/message",
+              locals: { message: @message }
+            )
+            render turbo_stream: streams + [
               turbo_stream.replace(
                 "support_thread_header_actions",
                 partial: "admin/support_threads/header_actions",

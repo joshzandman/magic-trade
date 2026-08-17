@@ -64,6 +64,14 @@ class Conversation < ApplicationRecord
     nil
   end
 
+  def stream_for(user)
+    [ self, user ]
+  end
+
+  def participant_streams
+    [ buyer, seller ].compact.map { |user| stream_for(user) }
+  end
+
   def messaging_blocked?
     buyer&.inactive? || seller&.inactive?
   end
@@ -137,12 +145,14 @@ class Conversation < ApplicationRecord
     return if message.blank?
 
     message.association(:conversation).target = self
-    broadcast_replace_to(
-      self,
-      target: ActionView::RecordIdentifier.dom_id(message, :receipt),
-      partial: "shared/chat_receipt",
-      locals: { message: message }
-    )
+    participant_streams.each do |stream|
+      broadcast_replace_to(
+        stream,
+        target: ActionView::RecordIdentifier.dom_id(message, :receipt),
+        partial: "shared/chat_receipt",
+        locals: { message: message }
+      )
+    end
   end
 
   # Mark unread new_message notifications for this conversation as read.

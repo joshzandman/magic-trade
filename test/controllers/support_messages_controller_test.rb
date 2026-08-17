@@ -53,6 +53,21 @@ class SupportMessagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "new_support_message", response.body
   end
 
+  test "turbo stream reply includes the new message" do
+    buyer = users(:buyer)
+    thread = SupportThread.find_or_create_for!(buyer)
+    SupportMessage.create!(support_thread: thread, user: buyer, body: "Need help")
+
+    sign_in_as buyer
+    post support_messages_url,
+         params: { support_message: { body: "Still stuck on this" } },
+         as: :turbo_stream
+
+    assert_response :success
+    assert_match "Still stuck on this", response.body
+    assert_match "support_messages", response.body
+  end
+
   test "replying to a done chat immediately shows Open" do
     buyer = users(:buyer)
     thread = SupportThread.find_or_create_for!(buyer)

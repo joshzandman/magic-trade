@@ -65,10 +65,13 @@ class SupportMessage < ApplicationRecord
   end
 
   def broadcast_to_thread
-    broadcast_remove_to(support_thread, target: "support_messages_empty")
+    stream = live_recipient_stream
+    return if stream.blank?
+
+    broadcast_remove_to(stream, target: "support_messages_empty")
     if first_on_calendar_day?
       broadcast_append_to(
-        support_thread,
+        stream,
         target: "support_messages",
         partial: "shared/chat_day_divider",
         locals: { time: created_at, prefix: "support" }
@@ -76,11 +79,19 @@ class SupportMessage < ApplicationRecord
     end
     clear_previous_customer_receipt
     broadcast_append_to(
-      support_thread,
+      stream,
       target: "support_messages",
       partial: "support/message",
       locals: { message: self }
     )
+  end
+
+  def live_recipient_stream
+    if from_staff?
+      [ support_thread, support_thread.user ]
+    else
+      [ support_thread, :staff ]
+    end
   end
 
   def clear_previous_customer_receipt
@@ -94,12 +105,17 @@ class SupportMessage < ApplicationRecord
     return if previous.blank?
 
     previous.association(:support_thread).target = support_thread
-    broadcast_replace_to(
-      support_thread,
-      target: ActionView::RecordIdentifier.dom_id(previous, :receipt),
-      partial: "shared/chat_receipt",
-      locals: { message: previous }
-    )
+    [
+      [ support_thread, support_thread.user ],
+      [ support_thread, :staff ]
+    ].each do |stream|
+      broadcast_replace_to(
+        stream,
+        target: ActionView::RecordIdentifier.dom_id(previous, :receipt),
+        partial: "shared/chat_receipt",
+        locals: { message: previous }
+      )
+    end
   end
 
   def broadcast_user_badge

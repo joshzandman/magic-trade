@@ -8,7 +8,8 @@
             data: {
               controller: "chat-bubble",
               chat_bubble_sender_id_value: message.user_id,
-              chat_scroll_target: "message"
+              chat_scroll_target: "message",
+              message_id: message.id
             } do %>
   <div class="max-w-[85%] sm:max-w-[75%]">
     <p class="mb-1 px-1 text-[11px] font-medium text-ink-500" data-chat-bubble-name><%= display_name %></p>
