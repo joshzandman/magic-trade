@@ -78,6 +78,22 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", purchases_path, text: "Purchases"
     assert_select "a[href=?]", sold_path, text: "Sold"
+    assert_select "a[href=?]", sold_path(filter: "to_ship"), count: 0
+  end
+
+  test "sold menu item badges unshipped sales and opens the to-ship filter" do
+    sign_in_as users(:seller)
+    get root_url
+    assert_response :success
+    assert_select "a[href=?]", sold_path(filter: "to_ship") do
+      assert_select "span", text: "Sold"
+      assert_select "span", text: "1"
+    end
+
+    Orders::MarkShipped.call(orders(:paid_sale), tracking_number: "9400")
+    get root_url
+    assert_select "a[href=?]", sold_path, text: "Sold"
+    assert_select "a[href=?]", sold_path(filter: "to_ship"), count: 0
   end
 
   test "contact opens conversation for order participants" do

@@ -48,6 +48,14 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Demo Seller", seller.display_name
   end
 
+  test "unshipped_sales_count is paid sales still waiting to ship" do
+    assert_equal 1, users(:seller).unshipped_sales_count
+    assert_equal 0, users(:buyer).unshipped_sales_count
+
+    Orders::MarkShipped.call(orders(:paid_sale))
+    assert_equal 0, users(:seller).unshipped_sales_count
+  end
+
   test "shipping address is optional until any field is filled" do
     user = users(:seller)
     assert user.valid?

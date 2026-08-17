@@ -83,6 +83,7 @@
             </div>
 
             <% unread_chats = Current.user.unread_conversations_count %>
+            <% to_ship = Current.user.unshipped_sales_count %>
             <div class="relative"
                  data-controller="dropdown"
                  data-action="click@window->dropdown#hideOnOutside keydown@window->dropdown#hideOnEscape">
@@ -119,10 +120,15 @@
                       class: "menu-item",
                       role: "menuitem",
                       data: { action: "dropdown#hide" } %>
-                <%= link_to "Sold", sold_path,
-                      class: "menu-item",
+                <%= link_to (to_ship.positive? ? sold_path(filter: "to_ship") : sold_path),
+                      class: "menu-item flex items-center justify-between gap-2",
                       role: "menuitem",
-                      data: { action: "dropdown#hide" } %>
+                      data: { action: "dropdown#hide" } do %>
+                  <span>Sold</span>
+                  <% if to_ship.positive? %>
+                    <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-ink-900"><%= to_ship %></span>
+                  <% end %>
+                <% end %>
                 <%= link_to "Offers", offers_path,
                       class: "menu-item",
                       role: "menuitem",

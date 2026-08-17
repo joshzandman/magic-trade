@@ -255,6 +255,10 @@ class User < ApplicationRecord
     Conversation.active_for(self).count { |c| c.unread_for?(self) }
   end
 
+  def unshipped_sales_count
+    orders_as_seller.paid.where(shipped_at: nil).count
+  end
+
   private
 
   def sync_full_name
