@@ -256,12 +256,18 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "guest sees create account CTA instead of buy button" do
-    get listing_url(listings(:active_wand))
+    listing = listings(:active_wand)
+    get listing_url(listing)
     assert_response :success
     assert_match "Create an Account to purchase", response.body
     assert_no_match "Buy with PayPal", response.body
     assert_match(/Message seller/, response.body)
     assert_match(/disabled/, response.body)
+    return_to = listing_path(listing)
+    assert_select "a[href=?]", new_registration_path(return_to: return_to), text: "Create an Account to purchase"
+    assert_select "a[href=?]", new_session_path(return_to: return_to), text: "Sign in"
+    assert_select "header a[href=?]", new_session_path(return_to: return_to), text: "Sign in"
+    assert_select "header a[href=?]", new_registration_path(return_to: return_to), text: "Sign up"
   end
 
   test "signed-in buyer sees paypal buy, ship-to fields, and active message seller" do
@@ -866,7 +872,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[disabled]", text: /Share/
     assert_select "button[disabled]", text: /Wishlist/
     assert_select "button[disabled]", text: /Message seller/
-    assert_select "a[href=?]", new_session_path, text: "Follow"
+    assert_select "a[href=?]", new_session_path(return_to: listing_path(listing)), text: "Follow"
     assert_select "button[disabled]", text: /Follow/, count: 0
     assert_select "a[href=?]", listing_orders_path(listing), count: 0
     assert_select "a[href=?]", new_listing_conversation_path(listing), count: 0

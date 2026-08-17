@@ -64,4 +64,28 @@ class ApplicationController < ActionController::Base
   def returning_to_offer?(path, offer)
     path_without_query(path) == offer_path(offer)
   end
+
+  def listing_show_return_path?(path)
+    return false if path.blank?
+
+    recognized = Rails.application.routes.recognize_path(path_without_query(path), method: :get)
+    recognized[:controller] == "listings" && recognized[:action] == "show"
+  rescue ActionController::RoutingError
+    false
+  end
+
+  def auth_return_to
+    if controller_name == "listings" && action_name == "show" && @listing.present?
+      listing_path(@listing)
+    else
+      path = sanitize_internal_path(params[:return_to].presence || session[:return_to_after_authenticating])
+      path if listing_show_return_path?(path)
+    end
+  end
+
+  def auth_return_to_params
+    path = auth_return_to
+    path.present? ? { return_to: path } : {}
+  end
+  helper_method :auth_return_to, :auth_return_to_params
 end

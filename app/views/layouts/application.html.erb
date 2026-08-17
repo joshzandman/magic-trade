@@ -154,8 +154,8 @@
               </div>
             </div>
           <% else %>
-            <%= link_to "Sign in", new_session_path, class: "btn-ghost !py-1.5 !px-3" %>
-            <%= link_to "Sign up", new_registration_path, class: "btn-primary !py-1.5 !px-3.5" %>
+            <%= link_to "Sign in", new_session_path(auth_return_to_params), class: "btn-ghost !py-1.5 !px-3" %>
+            <%= link_to "Sign up", new_registration_path(auth_return_to_params), class: "btn-primary !py-1.5 !px-3.5" %>
           <% end %>
         </div>
       </div>

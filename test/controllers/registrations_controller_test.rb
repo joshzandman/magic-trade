@@ -163,6 +163,32 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/United States/, flash[:alert])
   end
 
+  test "sign up from a listing returns to that listing" do
+    listing = listings(:active_wand)
+    assert_difference "User.count", 1 do
+      post registration_url, params: {
+        return_to: listing_path(listing),
+        user: {
+          first_name: "Back",
+          last_name: "ToListing",
+          email_address: "backtolisting@example.com",
+          usa_confirmed: "1",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }
+    end
+    assert_redirected_to listing_path(listing)
+  end
+
+  test "sign up form keeps listing return_to when switching from sign in" do
+    listing = listings(:active_wand)
+    get new_registration_url, params: { return_to: listing_path(listing) }
+    assert_response :success
+    assert_select "input[name=return_to][value=?]", listing_path(listing)
+    assert_select "a[href=?]", new_session_path(return_to: listing_path(listing)), text: "Sign in"
+  end
+
   test "create rejects duplicate email" do
     assert_no_difference "User.count" do
       post registration_url, params: {

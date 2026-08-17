@@ -43,8 +43,20 @@ module Authentication
       redirect_to new_session_path
     end
 
+    def store_listing_return_to
+      path = sanitize_internal_path(params[:return_to].presence)
+      path ||= sanitize_internal_path(request.referer) if session[:return_to_after_authenticating].blank?
+      return unless listing_show_return_path?(path)
+
+      session[:return_to_after_authenticating] = path
+    end
+
     def after_authentication_url
-      session.delete(:return_to_after_authenticating) || root_url
+      listing = sanitize_internal_path(params[:return_to])
+      stored = session.delete(:return_to_after_authenticating)
+      return listing if listing_show_return_path?(listing)
+
+      stored || root_url
     end
 
     def start_new_session_for(user)

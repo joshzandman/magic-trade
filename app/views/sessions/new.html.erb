@@ -11,6 +11,9 @@
 
   <div class="card p-6 sm:p-8">
     <%= form_with url: session_url, class: "space-y-5" do |form| %>
+      <% if auth_return_to.present? %>
+        <%= hidden_field_tag :return_to, auth_return_to %>
+      <% end %>
       <div>
         <%= form.label :email_address, class: "label" do %>Email <%= req %><% end %>
         <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "you@example.com", value: params[:email_address], class: "input" %>
@@ -25,7 +28,7 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-500">
         <%= link_to "Forgot password?", new_password_path, class: "hover:text-ink-800" %>
-        <%= link_to "Create account", new_registration_path, class: "font-medium text-ink-800 hover:text-ink-950" %>
+        <%= link_to "Create account", new_registration_path(auth_return_to_params), class: "font-medium text-ink-800 hover:text-ink-950" %>
       </div>
     <% end %>
   </div>

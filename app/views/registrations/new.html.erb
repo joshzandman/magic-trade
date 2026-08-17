@@ -11,6 +11,9 @@
 
   <div class="card p-6 sm:p-8">
     <%= form_with model: @user, url: registration_path, class: "space-y-5" do |form| %>
+      <% if auth_return_to.present? %>
+        <%= hidden_field_tag :return_to, auth_return_to %>
+      <% end %>
       <% if @user.errors.any? %>
         <div class="flash-alert">
           <ul class="list-disc space-y-1 pl-4">
@@ -72,6 +75,6 @@
 
   <p class="mt-6 text-center text-sm text-ink-500">
     Already have an account?
-    <%= link_to "Sign in", new_session_path, class: "font-medium text-ink-800 hover:text-ink-950" %>
+    <%= link_to "Sign in", new_session_path(auth_return_to_params), class: "font-medium text-ink-800 hover:text-ink-950" %>
   </p>
 </div>
