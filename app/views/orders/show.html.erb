@@ -48,7 +48,24 @@
         <tr>
           <th class="!text-ink-500 align-top">Ship to</th>
           <td class="text-sm leading-relaxed text-ink-800">
-            <%= safe_join(@order.formatted_shipping_address, tag.br) %>
+            <div class="flex items-start gap-2">
+              <div class="min-w-0 flex-1">
+                <%= safe_join(@order.formatted_mailing_address, tag.br) %>
+              </div>
+              <%= render "shared/copy_button",
+                    text: @order.formatted_mailing_address_text,
+                    label: "Copy address",
+                    success: "Address copied" %>
+            </div>
+            <% if @order.ship_to_email.present? %>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="min-w-0 flex-1"><%= @order.ship_to_email %></div>
+                <%= render "shared/copy_button",
+                      text: @order.ship_to_email,
+                      label: "Copy email",
+                      success: "Email copied" %>
+              </div>
+            <% end %>
           </td>
         </tr>
       <% end %>

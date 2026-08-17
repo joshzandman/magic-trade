@@ -6,7 +6,7 @@ export default class extends Controller {
     text: String,
     successLabel: { type: String, default: "Link copied" }
   }
-  static targets = ["label"]
+  static targets = ["label", "idle", "done"]
 
   async copy(event) {
     event.preventDefault()
@@ -42,15 +42,24 @@ export default class extends Controller {
   }
 
   flashSuccess() {
-    if (!this.hasLabelTarget) return
-
-    const original = this.labelTarget.textContent
-    this.labelTarget.textContent = this.successLabelValue
     this.element.setAttribute("aria-live", "polite")
+    const originalAria = this.element.getAttribute("aria-label")
+    if (originalAria) this.element.setAttribute("aria-label", this.successLabelValue)
+    if (this.hasLabelTarget) {
+      this.originalLabel = this.labelTarget.textContent
+      this.labelTarget.textContent = this.successLabelValue
+    }
+    if (this.hasIdleTarget) this.idleTarget.classList.add("hidden")
+    if (this.hasDoneTarget) this.doneTarget.classList.remove("hidden")
 
     clearTimeout(this.resetTimer)
     this.resetTimer = setTimeout(() => {
-      this.labelTarget.textContent = original
+      if (originalAria) this.element.setAttribute("aria-label", originalAria)
+      if (this.hasLabelTarget && this.originalLabel != null) {
+        this.labelTarget.textContent = this.originalLabel
+      }
+      if (this.hasIdleTarget) this.idleTarget.classList.remove("hidden")
+      if (this.hasDoneTarget) this.doneTarget.classList.add("hidden")
     }, 2000)
   }
 

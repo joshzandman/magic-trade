@@ -130,6 +130,25 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match "Ship to", response.body
     assert_match "123 Oak St", response.body
     assert_match "Austin", response.body
+    assert_select "button[aria-label=?]", "Copy address" do |buttons|
+      assert_equal orders(:paid_sale).formatted_mailing_address_text, buttons.first["data-clipboard-text-value"]
+    end
+    assert_select "button[aria-label=?]", "Copy email", count: 0
+  end
+
+  test "order ship to includes copy buttons for address and email" do
+    order = orders(:paid_sale)
+    order.update!(ship_to_email: "ship@example.com")
+    sign_in_as users(:seller)
+    get order_url(order)
+    assert_response :success
+    assert_select "button[aria-label=?]", "Copy address" do |buttons|
+      assert_equal order.formatted_mailing_address_text, buttons.first["data-clipboard-text-value"]
+    end
+    assert_select "button[aria-label=?]", "Copy email" do |buttons|
+      assert_equal "ship@example.com", buttons.first["data-clipboard-text-value"]
+    end
+    assert_match "ship@example.com", response.body
   end
 
   test "buyer checkout always uses the flat shipping fee" do

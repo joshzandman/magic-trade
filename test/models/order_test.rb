@@ -27,4 +27,14 @@ class OrderTest < ActiveSupport::TestCase
     order.status = "pending_payment"
     assert_not order.valid?
   end
+
+  test "mailing address copy text excludes email" do
+    order = orders(:paid_sale)
+    order.ship_to_email = "ship@example.com"
+
+    assert_equal [ "Demo Buyer", "123 Oak St", "Austin, TX 78701" ], order.formatted_mailing_address
+    assert_equal "Demo Buyer\n123 Oak St\nAustin, TX 78701", order.formatted_mailing_address_text
+    assert_includes order.formatted_shipping_address, "ship@example.com"
+    assert_not_includes order.formatted_mailing_address, "ship@example.com"
+  end
 end

@@ -49,11 +49,22 @@ module ShippingAddress
     assign_attributes(self.class.shipping_address_from(attrs))
   end
 
-  def formatted_shipping_address
+  def formatted_mailing_address
     return if ship_to_line1.blank?
 
     city_line = [ ship_to_city, [ ship_to_state, ship_to_postal_code ].compact_blank.join(" ") ].compact_blank.join(", ")
-    [ ship_to_name, ship_to_line1, ship_to_line2, city_line, ship_to_email ].compact_blank
+    [ ship_to_name, ship_to_line1, ship_to_line2, city_line ].compact_blank
+  end
+
+  def formatted_mailing_address_text
+    formatted_mailing_address&.join("\n")
+  end
+
+  def formatted_shipping_address
+    lines = formatted_mailing_address
+    return if lines.blank?
+
+    lines + [ ship_to_email ].compact_blank
   end
 
   def formatted_shipping_address_text
