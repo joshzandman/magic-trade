@@ -77,7 +77,7 @@ class ListingsController < ApplicationController
 
   def destroy
     unless @listing.removable?
-      redirect_back_to edit_listing_path(@listing), alert: "Sold listings can’t be removed. They stay on record for admin."
+      redirect_back_to listing_path(@listing), alert: "Sold listings can’t be removed. They stay on record for admin."
       return
     end
 
@@ -131,9 +131,8 @@ class ListingsController < ApplicationController
 
   def block_edit_if_sold!
     return unless @listing.purchased?
-    return if Current.user&.admin?
 
-    redirect_to listings_path, alert: "Sold listings can’t be edited or removed."
+    redirect_to listing_path(@listing), alert: "Sold listings can’t be edited or removed."
   end
 
   def listing_attributes

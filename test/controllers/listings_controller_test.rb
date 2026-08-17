@@ -729,6 +729,24 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "admin cannot open edit on a sold listing" do
+    sign_in_as users(:admin)
+    listing = listings(:sold_item)
+    get edit_listing_url(listing)
+    assert_redirected_to listing_url(listing)
+    assert_match(/sold/i, flash[:alert].to_s)
+  end
+
+  test "admin cannot update a sold listing" do
+    sign_in_as users(:admin)
+    listing = listings(:sold_item)
+    patch listing_url(listing), params: {
+      listing: { title: "Hacked sold title", condition: "good", price_dollars: "10.00" }
+    }
+    assert_redirected_to listing_url(listing)
+    assert_not_equal "Hacked sold title", listing.reload.title
+  end
+
   # --- update ---
   test "owner can update listing" do
     sign_in_as users(:seller)
@@ -827,7 +845,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:seller)
     listing = listings(:sold_item)
     delete listing_url(listing)
-    assert_redirected_to edit_listing_url(listing)
+    assert_redirected_to listing_url(listing)
     assert_equal "sold", listing.reload.status
   end
 
@@ -878,6 +896,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action=?]", feature_admin_listing_path(listings(:sold_item)), count: 0
     assert_select "button[disabled]", text: /Mark as Featured/
+    assert_select "a[href=?]", edit_listing_path(listings(:sold_item)), count: 0
+    assert_no_match "Edit listing", response.body
   end
 
   test "removed listing show is hidden from public" do

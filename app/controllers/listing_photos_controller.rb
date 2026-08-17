@@ -61,9 +61,8 @@ class ListingPhotosController < ApplicationController
 
   def block_if_sold!
     return unless @listing.purchased?
-    return if Current.user&.admin?
 
-    redirect_to listings_path, alert: "Sold listings can’t be edited or removed."
+    redirect_to listing_path(@listing), alert: "Sold listings can’t be edited or removed."
   end
 
   def respond_photos_panel(error: nil, alert: nil, notice: nil, status: :ok)

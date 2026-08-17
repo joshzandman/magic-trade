@@ -297,7 +297,9 @@
                   form: { data: { turbo_confirm: "Return this listing to draft and notify the seller?" } } %>
           </div>
         <% end %>
-        <%= link_to "Edit listing", edit_listing_path(@listing), class: "btn-secondary mt-3 inline-flex" %>
+        <% unless @listing.sold? %>
+          <%= link_to "Edit listing", edit_listing_path(@listing), class: "btn-secondary mt-3 inline-flex" %>
+        <% end %>
       <% elsif @listing.active? %>
         <% if !marketplace_region_allowed? %>
           <%= render "shared/region_notice", intent: :purchase %>
