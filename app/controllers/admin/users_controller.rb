@@ -5,6 +5,7 @@ module Admin
     def index
       @q = params[:q].to_s.strip
       @users = User.search(@q).order(created_at: :desc)
+      @user_count = User.count
     end
 
     def show

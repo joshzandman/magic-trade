@@ -27,6 +27,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:admin)
     get admin_users_url
     assert_response :success
+    assert_match "#{User.count} users", response.body
     assert_match users(:seller).legal_name, response.body
     assert_match impersonate_admin_user_path(users(:seller)), response.body
 
@@ -43,6 +44,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match users(:buyer).legal_name, response.body
     assert_no_match users(:seller).email_address, response.body
+    assert_match "1 of #{User.count} users", response.body
   end
 
   test "admin can ban a user and their listings leave the market" do

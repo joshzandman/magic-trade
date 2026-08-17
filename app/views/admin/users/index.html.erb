@@ -3,7 +3,16 @@
 <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
   <div>
     <p class="text-xs font-semibold uppercase tracking-wider text-gold-700">Admin</p>
-    <h1 class="page-title mt-1">Users</h1>
+    <div class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <h1 class="page-title">Users</h1>
+      <p class="text-sm text-ink-500">
+        <% if @q.present? %>
+          <%= @users.size %> of <%= pluralize(@user_count, "user") %>
+        <% else %>
+          <%= pluralize(@user_count, "user") %>
+        <% end %>
+      </p>
+    </div>
     <p class="mt-2 text-sm text-ink-500">Open a member to view the app as them, or ban them and remove their listings.</p>
   </div>
   <%= link_to "Dashboard", admin_root_path, class: "btn-secondary" %>
