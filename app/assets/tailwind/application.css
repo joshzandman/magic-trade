@@ -699,9 +699,16 @@ body {
     }
   }
 
+  .listing-show-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    margin-top: 0.7rem;
+  }
+
   .listing-show-condition {
     display: inline-flex;
-    margin-top: 0.7rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
     background: var(--listing-fill-deep);
@@ -774,8 +781,8 @@ body {
   }
 
   .listing-views {
-    margin-top: 0.85rem;
     font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--color-ink-400);
   }
 

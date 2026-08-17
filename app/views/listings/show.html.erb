@@ -130,9 +130,12 @@
     <h1 class="listing-show-title">
       <%= @listing.title %>
     </h1>
-    <% if @listing.condition_label.present? %>
-      <p class="listing-show-condition"><%= @listing.condition_label %></p>
-    <% end %>
+    <div class="listing-show-meta">
+      <% if @listing.condition_label.present? %>
+        <p class="listing-show-condition"><%= @listing.condition_label %></p>
+      <% end %>
+      <p class="listing-views"><%= pluralize(@listing.views_count, "view") %></p>
+    </div>
     <div class="listing-price">
       <div class="listing-price-ask">
         <span class="listing-price-amount">$<%= number_with_precision(@listing.price_dollars, precision: 2) %></span>
@@ -142,7 +145,6 @@
         <p class="listing-price-shipping"><%= shipping_fee_summary(@listing) %></p>
       <% end %>
     </div>
-    <p class="listing-views"><%= pluralize(@listing.views_count, "view") %></p>
 
     <div class="listing-show-seller">
       <div class="flex min-w-0 items-center gap-3">
