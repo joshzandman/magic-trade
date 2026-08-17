@@ -151,6 +151,32 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match "ship@example.com", response.body
   end
 
+  test "buyer does not see ship-to copy buttons" do
+    order = orders(:paid_sale)
+    order.update!(ship_to_email: "ship@example.com")
+    sign_in_as users(:buyer)
+    get order_url(order)
+    assert_response :success
+    assert_match "123 Oak St", response.body
+    assert_match "ship@example.com", response.body
+    assert_select "button[aria-label=?]", "Copy address", count: 0
+    assert_select "button[aria-label=?]", "Copy email", count: 0
+  end
+
+  test "seller and buyer can copy the tracking number" do
+    order = orders(:paid_sale)
+    Orders::MarkShipped.call(order, tracking_number: "9400111899223")
+
+    [ users(:seller), users(:buyer) ].each do |viewer|
+      sign_in_as viewer
+      get order_url(order)
+      assert_response :success, "expected #{viewer.email_address} to see the order"
+      assert_select "button[aria-label=?]", "Copy tracking number" do |buttons|
+        assert_equal "9400111899223", buttons.first["data-clipboard-text-value"]
+      end
+    end
+  end
+
   test "buyer checkout always uses the flat shipping fee" do
     listing = listings(:cheap_silks)
     listing.update!(shipping_dollars: "5.00")

@@ -1,4 +1,5 @@
 <% content_for :title, "Order ##{@order.id} — MagicShire" %>
+<% seller_view = @order.seller_id == Current.user.id %>
 
 <div class="mb-6">
   <% if @order.seller_id == Current.user.id %>
@@ -52,18 +53,22 @@
               <div class="min-w-0 flex-1">
                 <%= safe_join(@order.formatted_mailing_address, tag.br) %>
               </div>
-              <%= render "shared/copy_button",
-                    text: @order.formatted_mailing_address_text,
-                    label: "Copy address",
-                    success: "Address copied" %>
+              <% if seller_view %>
+                <%= render "shared/copy_button",
+                      text: @order.formatted_mailing_address_text,
+                      label: "Copy address",
+                      success: "Address copied" %>
+              <% end %>
             </div>
             <% if @order.ship_to_email.present? %>
               <div class="mt-2 flex items-center gap-2">
                 <div class="min-w-0 flex-1"><%= @order.ship_to_email %></div>
-                <%= render "shared/copy_button",
-                      text: @order.ship_to_email,
-                      label: "Copy email",
-                      success: "Email copied" %>
+                <% if seller_view %>
+                  <%= render "shared/copy_button",
+                        text: @order.ship_to_email,
+                        label: "Copy email",
+                        success: "Email copied" %>
+                <% end %>
               </div>
             <% end %>
           </td>
@@ -106,7 +111,15 @@
         <% if @order.tracking_number.present? %>
           <tr>
             <th class="!text-ink-500">Tracking</th>
-            <td class="font-mono text-sm text-ink-800"><%= @order.tracking_number %></td>
+            <td class="font-mono text-sm text-ink-800">
+              <div class="flex items-center gap-2">
+                <div class="min-w-0 flex-1"><%= @order.tracking_number %></div>
+                <%= render "shared/copy_button",
+                      text: @order.tracking_number,
+                      label: "Copy tracking number",
+                      success: "Tracking copied" %>
+              </div>
+            </td>
           </tr>
         <% end %>
       <% end %>
