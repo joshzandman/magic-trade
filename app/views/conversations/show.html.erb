@@ -19,8 +19,8 @@
   <% end %>
 </nav>
 
-<div class="card mx-auto flex max-w-3xl flex-col overflow-hidden" style="min-height: min(70vh, 720px);">
-  <div class="flex items-center gap-3 border-b border-ink-100 bg-white px-4 py-3">
+<div class="card mx-auto flex max-w-3xl flex-col overflow-hidden" style="height: min(70vh, 720px);">
+  <div class="flex shrink-0 items-center gap-3 border-b border-ink-100 bg-white px-4 py-3">
     <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-ink-200 bg-ink-50">
       <% if listing.cover_photo.present? %>
         <%= image_tag listing.cover_photo, class: "h-full w-full object-cover" %>
@@ -56,7 +56,7 @@
     </div>
   </div>
 
-  <div class="flex flex-1 flex-col overflow-y-auto bg-cream-50/40"
+  <div class="min-h-0 flex-1 overflow-y-auto bg-cream-50/40"
        data-controller="chat-scroll"
        data-chat-scroll-target="container">
     <% if @messages.empty? %>
@@ -73,7 +73,7 @@
     </div>
   </div>
 
-  <div class="border-t border-ink-100 bg-white p-3 sm:p-4">
+  <div class="shrink-0 border-t border-ink-100 bg-white p-3 sm:p-4">
     <% if @conversation.messaging_blocked? %>
       <%= render "shared/banned_messaging_notice", name: other&.display_name %>
     <% else %>

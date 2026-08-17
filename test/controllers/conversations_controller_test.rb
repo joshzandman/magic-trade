@@ -26,6 +26,7 @@ class ConversationsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as seller
     get conversation_url(conversation)
     assert_response :success
+    assert_select "[data-controller=chat-scroll].overflow-y-auto.min-h-0"
 
     assert_not conversation.reload.unread_for?(seller)
     assert_equal 0, seller.notifications.unread.where(kind: "new_message").count
