@@ -19,6 +19,29 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_match sitemap_url, response.body
   end
 
+  test "home shows recently sold listings after latest" do
+    get root_url
+    assert_response :success
+    assert_match "Recently sold", response.body
+    assert_match listings(:sold_item).title, response.body
+    latest_pos = response.body.index("Latest listings")
+    sold_pos = response.body.index("Recently sold")
+    sold_title_pos = response.body.index(listings(:sold_item).title)
+    assert latest_pos < sold_pos
+    assert sold_pos < sold_title_pos
+    assert_select "a[href=?][aria-label=?]", listing_path(listings(:sold_item)), "#{listings(:sold_item).title} (sold)"
+  end
+
+  test "home hides recently sold when there are no paid sales" do
+    orders(:paid_sale).update_columns(status: "cancelled", paid_at: nil)
+    listings(:sold_item).update_columns(status: "removed")
+
+    get root_url
+    assert_response :success
+    assert_no_match "Recently sold", response.body
+    assert_no_match listings(:sold_item).title, response.body
+  end
+
   test "home pins featured listings first" do
     featured = listings(:cheap_silks)
     featured.update_columns(featured: true)

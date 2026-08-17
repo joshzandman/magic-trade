@@ -73,6 +73,26 @@ class ListingTest < ActiveSupport::TestCase
     assert_includes labels, "Poor — obvious wear"
   end
 
+  test "recently_sold returns paid sold listings newest first" do
+    older = listings(:sold_item)
+    newer = listings(:cheap_silks)
+    newer.update!(status: "sold")
+    Order.create!(
+      listing: newer,
+      buyer: users(:buyer),
+      seller: newer.user,
+      amount_cents: newer.price_cents,
+      currency: "USD",
+      status: "paid",
+      paid_at: 1.hour.ago,
+      tos_accepted_at: 1.hour.ago
+    )
+
+    sold = Listing.recently_sold(limit: 8)
+    assert_equal [ newer, older ], sold
+    assert_not_includes sold, listings(:active_wand)
+  end
+
   test "record_view! counts a unique visitor once" do
     listing = listings(:active_wand)
     assert_equal 0, listing.views_count
@@ -334,6 +354,14 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal 800, listing.shipping_us_cents
     assert_equal 800, listing.shipping_ca_cents
     assert_equal listing.price_cents + 800, listing.total_cents
+  end
+
+  test "sold listings are viewable but not listed as for sale" do
+    listing = listings(:sold_item)
+    assert listing.publicly_viewable?
+    assert_not listing.publicly_visible?
+    assert listings(:active_wand).publicly_viewable?
+    assert_not listings(:draft_item).publicly_viewable?
   end
 
   test "relistable after the only paid order is refunded" do

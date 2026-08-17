@@ -86,6 +86,22 @@ class Listing < ApplicationRecord
   scope :sold, -> { where(status: "sold") }
   scope :profile_visible, -> { where(status: %w[active sold]) }
   scope :newest, -> { order(created_at: :desc) }
+
+  # Paid sales, newest first. Sold cards stay non-linkable on public pages.
+  def self.recently_sold(limit: 8)
+    listing_ids = Order.paid
+      .where.not(paid_at: nil)
+      .order(paid_at: :desc)
+      .limit(limit * 3)
+      .pluck(:listing_id)
+      .uniq
+      .first(limit)
+
+    return none if listing_ids.empty?
+
+    records = sold.where(id: listing_ids).includes(:user).index_by(&:id)
+    listing_ids.filter_map { |id| records[id] }
+  end
   scope :price_high_to_low, -> { order(price_cents: :desc, created_at: :desc) }
   scope :price_low_to_high, -> { order(price_cents: :asc, created_at: :desc) }
   scope :most_viewed, -> { order(views_count: :desc, created_at: :desc) }
@@ -451,9 +467,14 @@ class Listing < ApplicationRecord
     !purchased? && !removed?
   end
 
-  # Public browse/show only for active listings; sold/removed stay in DB for admin.
+  # Public browse, search, messaging, and view counts — for-sale listings only.
   def publicly_visible?
     active?
+  end
+
+  # Public product page. Sold listings stay readable; removed stay hidden.
+  def publicly_viewable?
+    active? || sold?
   end
 
   def record_view!(viewer:, visitor_key:)

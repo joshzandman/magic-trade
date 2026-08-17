@@ -114,3 +114,16 @@
     </p>
   </div>
 <% end %>
+
+<% if @sold_listings.any? %>
+  <section class="mt-12">
+    <div class="mb-4">
+      <h2 class="section-title">Recently sold</h2>
+      <p class="mt-1 text-sm text-ink-500">Effects that just found a new home</p>
+    </div>
+
+    <div class="listing-grid">
+      <%= render partial: "listings/card", collection: @sold_listings, as: :listing %>
+    </div>
+  </section>
+<% end %>
