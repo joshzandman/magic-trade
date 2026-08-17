@@ -1,0 +1,37 @@
+<%# locals: listing:, compact: false %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<% if compact %>
+  <%= form_with url: reject_admin_listing_path(listing), method: :post, class: "space-y-2 text-left" do %>
+    <label for="reason_<%= listing.id %>" class="sr-only">Message to seller</label>
+    <%= text_area_tag :reason, nil,
+          id: "reason_#{listing.id}",
+          rows: 2,
+          required: true,
+          maxlength: 1000,
+          placeholder: "Message to seller",
+          class: "input !px-2.5 !py-1.5 text-xs" %>
+    <%= submit_tag "Reject",
+          class: "btn-secondary !px-3 !py-1.5 text-xs cursor-pointer",
+          data: { turbo_confirm: "Return this listing to draft and send your message to the seller?" } %>
+  <% end %>
+<% else %>
+  <%= form_with url: reject_admin_listing_path(listing), method: :post,
+        class: "mt-3 max-w-md space-y-3 rounded-2xl border border-ink-100 bg-ink-50/40 p-4" do %>
+    <div>
+      <p class="text-sm font-semibold text-ink-800">Reject to draft</p>
+      <p class="mt-0.5 text-xs text-ink-500">Your note is emailed to the seller and shown in their alerts.</p>
+    </div>
+    <div>
+      <%= label_tag :reason, class: "label" do %>Message to seller <%= req %><% end %>
+      <%= text_area_tag :reason, nil,
+            rows: 3,
+            required: true,
+            maxlength: 1000,
+            placeholder: "Tell the seller what to change",
+            class: "input text-sm" %>
+    </div>
+    <%= submit_tag "Reject and notify seller",
+          class: "btn-secondary cursor-pointer",
+          data: { turbo_confirm: "Return this listing to draft and send your message to the seller?" } %>
+  <% end %>
+<% end %>

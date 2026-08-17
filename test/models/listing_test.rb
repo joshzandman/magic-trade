@@ -525,13 +525,18 @@ class ListingTest < ActiveSupport::TestCase
     listing.update!(status: "pending")
     seller = listing.user
 
-    assert_difference -> { seller.notifications.where(kind: "system").count }, 1 do
-      listing.reject!(reason: "Needs clearer photos")
+    assert_emails 1 do
+      assert_difference -> { seller.notifications.where(kind: "system").count }, 1 do
+        listing.reject!(reason: "Needs clearer photos")
+      end
     end
     assert listing.reload.draft?
     note = seller.notifications.where(kind: "system").order(:id).last
     assert_match(/Not approved/i, note.title)
     assert_match(/clearer photos/i, note.body)
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ seller.email_address ], email.to
+    assert_match(/clearer photos/i, email.body.encoded)
   end
 
   test "reject clears pending approval alerts for that listing" do

@@ -423,10 +423,11 @@ class Listing < ApplicationRecord
   def reject!(reason: nil)
     raise "Only pending listings can be rejected" unless pending?
 
+    note = reason.to_s.strip.presence
     update!(status: "draft")
     clear_pending_approval_alerts!
     path = Rails.application.routes.url_helpers.edit_listing_path(self)
-    body = reason.presence || "An admin returned this listing to draft. Edit and publish again when ready."
+    body = note || "An admin returned this listing to draft. Edit and publish again when ready."
     Notification.notify!(
       user: user,
       kind: "system",
@@ -435,12 +436,23 @@ class Listing < ApplicationRecord
       url: path,
       notifiable: self
     )
+    email_seller_listing_rejected!(note)
   end
 
   def clear_pending_approval_alerts!
     Notification.where(kind: "listing_pending", notifiable: self).delete_all
   end
   private :clear_pending_approval_alerts!
+
+  def email_seller_listing_rejected!(reason)
+    return if user.blank? || user.deleted?
+    return if user.email_address.blank?
+
+    ListingMailer.rejected(self, reason: reason).deliver_now
+  rescue StandardError => e
+    Rails.logger.error("[mail] listing rejected email failed listing=#{id} to=#{user.email_address}: #{e.class}: #{e.message}")
+  end
+  private :email_seller_listing_rejected!
 
   def owned_by?(user)
     user.present? && user_id == user.id

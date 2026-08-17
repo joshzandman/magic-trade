@@ -15,4 +15,19 @@ class ListingMailerTest < ActionMailer::TestCase
     assert_match listing.user.display_name, email.body.encoded
     assert_match "/listings/#{listing.to_param}", email.body.encoded
   end
+
+  test "rejected includes the admin message" do
+    listing = listings(:draft_item)
+    email = ListingMailer.rejected(listing, reason: "Add a photo of the gimmick.")
+
+    assert_emails 1 do
+      email.deliver_now
+    end
+
+    assert_equal [ listing.user.email_address ], email.to
+    assert_equal "Your listing needs changes: “#{listing.title}”", email.subject
+    assert_match listing.title, email.body.encoded
+    assert_match "Add a photo of the gimmick.", email.body.encoded
+    assert_match "/listings/#{listing.to_param}/edit", email.body.encoded
+  end
 end

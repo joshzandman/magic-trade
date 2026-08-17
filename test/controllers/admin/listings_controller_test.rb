@@ -42,6 +42,39 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/Rejected/i, flash[:notice].to_s)
   end
 
+  test "admin reject form includes a message field" do
+    sign_in_as users(:admin)
+    get admin_root_url
+    assert_response :success
+    assert_select "form[action=?]", reject_admin_listing_path(@listing) do
+      assert_select "textarea[name=reason][required]"
+    end
+
+    get listing_url(@listing)
+    assert_response :success
+    assert_select "form[action=?]", reject_admin_listing_path(@listing) do
+      assert_select "textarea[name=reason][required]"
+    end
+  end
+
+  test "admin reject sends the message to the seller" do
+    sign_in_as users(:admin)
+    assert_emails 1 do
+      post reject_admin_listing_url(@listing), params: { reason: "Please add closer photos of the wear." }
+    end
+    assert_redirected_to admin_root_url
+    assert @listing.reload.draft?
+
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ @listing.user.email_address ], email.to
+    assert_match(/needs changes/i, email.subject)
+    assert_match "Please add closer photos of the wear.", email.body.encoded
+
+    note = @listing.user.notifications.where(kind: "system").order(:id).last
+    assert_match(/Not approved/i, note.title)
+    assert_match(/closer photos/i, note.body)
+  end
+
   test "dashboard shows pending queue" do
     sign_in_as users(:admin)
     get admin_root_url

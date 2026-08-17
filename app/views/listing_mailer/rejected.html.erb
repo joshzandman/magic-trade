@@ -1,0 +1,17 @@
+<p>Hi <%= @seller.display_name %>,</p>
+
+<p>
+  Your listing <strong><%= @listing.title %></strong> was not approved and has been
+  returned to draft.
+</p>
+
+<% if @reason.present? %>
+  <p>A note from MagicShire:</p>
+  <%= simple_format(@reason) %>
+<% else %>
+  <p>Edit the listing and publish again when it’s ready for another review.</p>
+<% end %>
+
+<p><%= link_to "Edit your listing", edit_listing_url(@listing) %></p>
+
+<p>— MagicShire</p>

@@ -111,12 +111,10 @@
                 <%= pretty_time(listing.updated_at) %>
               </td>
               <td class="!text-right">
-                <div class="flex flex-wrap items-center justify-end gap-2">
+                <div class="flex min-w-[13rem] flex-col items-stretch gap-2">
                   <%= button_to "Approve", approve_admin_listing_path(listing), method: :post,
                         class: "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" %>
-                  <%= button_to "Reject", reject_admin_listing_path(listing), method: :post,
-                        class: "btn-secondary !px-3 !py-1.5 text-xs cursor-pointer",
-                        form: { data: { turbo_confirm: "Return this listing to draft and notify the seller?" } } %>
+                  <%= render "admin/listings/reject_form", listing: listing, compact: true %>
                 </div>
               </td>
             </tr>

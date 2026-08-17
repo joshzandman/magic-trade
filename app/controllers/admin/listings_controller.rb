@@ -20,7 +20,7 @@ module Admin
         return
       end
 
-      @listing.reject!(reason: params[:reason].presence)
+      @listing.reject!(reason: params[:reason].to_s.strip.presence)
       redirect_to admin_root_path, notice: "Rejected “#{@listing.title}”. Seller was notified."
     rescue StandardError => e
       redirect_to admin_root_path, alert: e.message
