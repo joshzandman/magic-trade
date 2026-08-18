@@ -8,19 +8,15 @@ class ListingsTest < ActionDispatch::IntegrationTest
     assert_no_match "Draft only listing", response.body
   end
 
-  test "sort by price" do
-    get listings_url, params: { sort: "price_desc" }
-    assert_response :success
-    body = response.body
-    expensive_pos = body.index("Marked deck worker")
-    cheap_pos = body.index("Jewel-tone silks")
-    assert expensive_pos < cheap_pos
+  test "browse category filters" do
+    listings(:active_wand).update_columns(category: "cards")
+    listings(:cheap_silks).update_columns(category: "coins")
 
-    get listings_url, params: { sort: "price_asc" }
-    body = response.body
-    expensive_pos = body.index("Marked deck worker")
-    cheap_pos = body.index("Jewel-tone silks")
-    assert cheap_pos < expensive_pos
+    get listings_url, params: { category: "cards" }
+    assert_response :success
+    assert_match "Used ebony wand", response.body
+    assert_no_match "Jewel-tone silks", response.body
+    assert_no_match "Most expensive", response.body
   end
 
   test "create draft listing when signed in" do

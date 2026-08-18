@@ -1,6 +1,6 @@
 module Admin
   class ListingsController < BaseController
-    before_action :set_listing, only: %i[approve reject feature unfeature rare unrare]
+    before_action :set_listing, only: %i[approve reject categorize feature unfeature rare unrare]
 
     def approve
       unless @listing.pending?
@@ -8,7 +8,7 @@ module Admin
         return
       end
 
-      @listing.approve!
+      @listing.approve!(category: params[:category])
       redirect_to admin_root_path, notice: "Approved “#{@listing.title}”. It’s live in the marketplace."
     rescue StandardError => e
       redirect_to admin_root_path, alert: e.message
@@ -24,6 +24,16 @@ module Admin
       redirect_to admin_root_path, notice: "Rejected “#{@listing.title}”. Seller was notified."
     rescue StandardError => e
       redirect_to admin_root_path, alert: e.message
+    end
+
+    def categorize
+      unless Listing::CATEGORIES.key?(params[:category].to_s)
+        redirect_back_or_to listing_path(@listing), alert: "Pick a category."
+        return
+      end
+
+      @listing.update!(category: params[:category])
+      redirect_back_or_to listing_path(@listing), notice: "Category set to #{@listing.category_label}."
     end
 
     def feature

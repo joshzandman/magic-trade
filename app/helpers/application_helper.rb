@@ -40,13 +40,16 @@ module ApplicationHelper
     params[:from].to_s == "mine" || request.referer.to_s.include?("/my_listings")
   end
 
-  def browse_listings_path
+  def browse_sort_params
     sort = session[:listings_sort].to_s
-    if Listing::SORTS.key?(sort) && sort != "latest"
-      listings_path(sort: sort)
-    else
-      listings_path
-    end
+    Listing::SORTS.key?(sort) && sort != "latest" ? { sort: sort } : {}
+  end
+
+  def browse_listings_path
+    opts = browse_sort_params
+    category = session[:listings_category].to_s
+    opts[:category] = category if Listing::CATEGORIES.key?(category)
+    listings_path(opts)
   end
 
   def my_listing_state_label(listing)

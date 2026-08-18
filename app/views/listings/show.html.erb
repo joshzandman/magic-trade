@@ -131,6 +131,10 @@
       <%= @listing.title %>
     </h1>
     <div class="listing-show-meta">
+      <% if @listing.category_label.present? %>
+        <%= link_to @listing.category_label, listings_path(category: @listing.category),
+              class: "listing-show-condition" %>
+      <% end %>
       <% if @listing.condition_label.present? %>
         <p class="listing-show-condition"><%= @listing.condition_label %></p>
       <% end %>
@@ -303,7 +307,7 @@
         <p class="badge-muted">Admin view · <%= @listing.status.humanize %></p>
         <% if @listing.pending? %>
           <div class="mt-3">
-            <%= button_to "Approve listing", approve_admin_listing_path(@listing), method: :post, class: "btn-primary cursor-pointer" %>
+            <%= render "admin/listings/approve_form", listing: @listing %>
             <%= render "admin/listings/reject_form", listing: @listing %>
           </div>
         <% end %>
@@ -404,6 +408,9 @@
 
     <% if Current.user&.admin? && !@public_preview %>
       <div class="mt-4 space-y-3">
+        <div class="rounded-2xl border border-ink-100 bg-ink-50/40 p-4">
+          <%= render "admin/listings/category_form", listing: @listing %>
+        </div>
         <div class="rounded-2xl border border-[#d97706] bg-[#F59E0B] p-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>

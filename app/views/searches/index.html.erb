@@ -23,6 +23,12 @@
            autocomplete="off" />
   </div>
   <% if @query.present? %>
+    <select name="category" class="input !w-auto !py-2.5" onchange="this.form.requestSubmit()">
+      <option value="">All categories</option>
+      <% Listing::CATEGORIES.each do |value, label| %>
+        <option value="<%= value %>" <%= "selected" if @category == value %>><%= label %></option>
+      <% end %>
+    </select>
     <select name="sort" class="input !w-auto !py-2.5" onchange="this.form.requestSubmit()">
       <% Listing::SORTS.each do |value, label| %>
         <option value="<%= value %>" <%= "selected" if @sort == value %>><%= label %></option>

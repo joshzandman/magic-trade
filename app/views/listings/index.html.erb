@@ -1,5 +1,5 @@
 <% seo title: "Browse used magic effects — MagicShire",
-      description: "Browse pre-owned magic effects from the community. Sort by latest, price, or most viewed.",
+      description: "Browse pre-owned magic effects from the community. Sort by latest or most viewed.",
       canonical: listings_url %>
 
 <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -7,8 +7,25 @@
     <h1 class="page-title">Browse listings</h1>
     <p class="mt-2 text-sm text-ink-500">Browse pre-owned magic effects.</p>
   </div>
-  <div class="flex flex-wrap items-center gap-3">
+  <% if authenticated? %>
+    <%= link_to "New listing", new_listing_path, class: "btn-primary", data: { turbo_frame: "_top" } %>
+  <% end %>
+</div>
+
+<%= turbo_frame_tag "browse_listings", data: { turbo_action: "advance" } do %>
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <nav class="flex flex-wrap gap-2" aria-label="Categories">
+      <%= link_to "All", listings_path(sort: @sort, category: "all"),
+            class: @category.blank? ? "btn-primary !py-1.5 !px-3.5 text-xs" : "btn-secondary !py-1.5 !px-3.5 text-xs",
+            data: { turbo_prefetch: true } %>
+      <% Listing::CATEGORIES.each do |value, label| %>
+        <%= link_to label, listings_path(sort: @sort, category: value),
+              class: @category == value ? "btn-primary !py-1.5 !px-3.5 text-xs" : "btn-secondary !py-1.5 !px-3.5 text-xs",
+              data: { turbo_prefetch: true } %>
+      <% end %>
+    </nav>
     <%= form_with url: listings_path, method: :get, class: "flex items-center gap-2" do %>
+      <%= hidden_field_tag :category, @category if @category.present? %>
       <label for="sort" class="text-sm font-medium text-ink-600 whitespace-nowrap">Sort by</label>
       <select name="sort" id="sort" class="input !w-auto !py-2 min-w-[11rem]" onchange="this.form.requestSubmit()">
         <% Listing::SORTS.each do |value, label| %>
@@ -16,22 +33,25 @@
         <% end %>
       </select>
     <% end %>
-    <% if authenticated? %>
-      <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
-    <% end %>
   </div>
-</div>
 
-<% if @listings.any? %>
-  <div class="listing-grid">
-    <%= render partial: "listings/card", collection: @listings, as: :listing %>
-  </div>
-<% else %>
-  <div class="card border-dashed p-12 text-center">
-    <p class="font-display text-xl text-ink-800">Nothing listed right now</p>
-    <p class="mt-2 text-sm text-ink-500">Check back soon, or list something you no longer use.</p>
-    <% if authenticated? %>
-      <%= link_to "Create a listing", new_listing_path, class: "btn-primary mt-6" %>
-    <% end %>
-  </div>
+  <% if @listings.any? %>
+    <div class="listing-grid">
+      <%= render partial: "listings/card", collection: @listings, as: :listing %>
+    </div>
+  <% else %>
+    <div class="card border-dashed p-12 text-center">
+      <% if @category.present? %>
+        <p class="font-display text-xl text-ink-800">No <%= Listing::CATEGORIES[@category] %> listings</p>
+        <p class="mt-2 text-sm text-ink-500">Nothing in this category yet.</p>
+        <%= link_to "See all listings", listings_path(sort: @sort, category: "all"), class: "btn-secondary mt-6" %>
+      <% else %>
+        <p class="font-display text-xl text-ink-800">Nothing listed right now</p>
+        <p class="mt-2 text-sm text-ink-500">Check back soon, or list something you no longer use.</p>
+        <% if authenticated? %>
+          <%= link_to "Create a listing", new_listing_path, class: "btn-primary mt-6", data: { turbo_frame: "_top" } %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>

@@ -11,40 +11,54 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match listings(:draft_item).title, response.body
   end
 
-  test "index sorts by price" do
-    get listings_url, params: { sort: "price_desc" }
-    assert_response :success
-    expensive = response.body.index(listings(:expensive_deck).title)
-    cheap = response.body.index(listings(:cheap_silks).title)
-    assert expensive < cheap
-  end
-
   test "browse remembers the last sort after viewing a listing" do
-    get listings_url, params: { sort: "price_desc" }
+    get listings_url, params: { sort: "views_desc" }
     assert_response :success
-    assert_select "option[value=price_desc][selected]"
+    assert_select "option[value=views_desc][selected]"
 
     get listing_url(listings(:active_wand))
     assert_response :success
-    assert_select "a[href=?]", listings_path(sort: "price_desc"), text: "← Back to browse"
-    assert_select "a[href=?]", listings_path(sort: "price_desc"), text: "Browse"
+    assert_select "a[href=?]", listings_path(sort: "views_desc"), text: "← Back to browse"
+    assert_select "a[href=?]", listings_path(sort: "views_desc"), text: "Browse"
 
     get listings_url
     assert_response :success
-    assert_select "option[value=price_desc][selected]"
-    expensive = response.body.index(listings(:expensive_deck).title)
-    cheap = response.body.index(listings(:cheap_silks).title)
-    assert expensive < cheap
+    assert_select "option[value=views_desc][selected]"
   end
 
   test "choosing latest replaces the remembered browse sort" do
-    get listings_url, params: { sort: "price_desc" }
+    get listings_url, params: { sort: "views_desc" }
     get listings_url, params: { sort: "latest" }
     get listings_url
     assert_response :success
     assert_select "option[value=latest][selected]"
     get listing_url(listings(:active_wand))
     assert_select "a[href=?]", listings_path, text: "← Back to browse"
+  end
+
+  test "browse filters by category and remembers it" do
+    listings(:active_wand).update_columns(category: "cards")
+    listings(:cheap_silks).update_columns(category: "mentalism")
+    listings(:expensive_deck).update_columns(category: "books")
+
+    get listings_url
+    assert_response :success
+    assert_select "turbo-frame#browse_listings"
+    assert_select "a[href=?]", listings_path(sort: "latest", category: "cards"), text: "Cards"
+    assert_no_match "Most expensive", response.body
+    assert_no_match "Least expensive", response.body
+
+    get listings_url, params: { category: "cards" }
+    assert_response :success
+    assert_match listings(:active_wand).title, response.body
+    assert_no_match listings(:cheap_silks).title, response.body
+
+    get listing_url(listings(:active_wand))
+    assert_select "a[href=?]", listings_path(category: "cards"), text: "← Back to browse"
+
+    get listings_url
+    assert_match listings(:active_wand).title, response.body
+    assert_match listings(:cheap_silks).title, response.body
   end
 
   test "index includes most viewed sort option" do
@@ -83,7 +97,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     featured = listings(:cheap_silks)
     featured.update_columns(featured: true)
 
-    get listings_url, params: { sort: "price_desc" }
+    get listings_url, params: { sort: "latest" }
     assert_response :success
     featured_pos = response.body.index(featured.title)
     expensive_pos = response.body.index(listings(:expensive_deck).title)

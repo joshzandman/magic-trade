@@ -1,0 +1,11 @@
+<%# locals: listing: %>
+<%= form_with url: categorize_admin_listing_path(listing), method: :post, class: "max-w-xs" do %>
+  <label for="listing_category_<%= listing.id %>" class="label">Category</label>
+  <%= select_tag :category,
+        options_for_select(Listing.category_options, listing.category),
+        id: "listing_category_#{listing.id}",
+        include_blank: listing.category.present? ? false : "Category",
+        required: true,
+        class: "input",
+        onchange: "this.form.requestSubmit()" %>
+<% end %>

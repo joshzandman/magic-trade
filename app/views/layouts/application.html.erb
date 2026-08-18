@@ -55,7 +55,7 @@
           <% end %>
 
           <nav class="hidden items-center gap-1 sm:flex">
-            <%= link_to "Browse", browse_listings_path, class: "nav-link" %>
+            <%= link_to "Browse", listings_path(browse_sort_params), class: "nav-link" %>
             <% if authenticated? %>
               <%= link_to "Sell", new_listing_path, class: "nav-link" %>
               <%= link_to "Wishlist", wishlist_items_path, class: "nav-link" %>
@@ -161,7 +161,7 @@
       </div>
 
       <nav class="flex gap-1 overflow-x-auto border-t border-ink-100 px-4 py-2 sm:hidden">
-        <%= link_to "Browse", browse_listings_path, class: "nav-link whitespace-nowrap" %>
+        <%= link_to "Browse", listings_path(browse_sort_params), class: "nav-link whitespace-nowrap" %>
         <% if authenticated? %>
           <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
           <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>

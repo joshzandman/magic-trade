@@ -17,7 +17,7 @@ class SavedSearchTest < ActiveSupport::TestCase
 
     assert_difference -> { users(:buyer).notifications.where(kind: "saved_search").count }, 1 do
       assert_enqueued_email_with SavedSearchMailer, :match_found, args: [ search, listing ] do
-        listing.approve!
+        listing.approve!(category: "other")
       end
     end
 
@@ -35,7 +35,7 @@ class SavedSearchTest < ActiveSupport::TestCase
 
     assert_no_difference -> { buyer.notifications.where(kind: "saved_search").count } do
       assert_enqueued_email_with SavedSearchMailer, :match_found, args: [ search, listing ] do
-        listing.approve!
+        listing.approve!(category: "other")
       end
     end
     assert buyer.notifications.where(kind: "new_listing").exists?

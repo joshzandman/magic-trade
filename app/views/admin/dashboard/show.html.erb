@@ -112,8 +112,7 @@
               </td>
               <td class="!text-right">
                 <div class="flex min-w-[13rem] flex-col items-stretch gap-2">
-                  <%= button_to "Approve", approve_admin_listing_path(listing), method: :post,
-                        class: "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" %>
+                  <%= render "admin/listings/approve_form", listing: listing, compact: true %>
                   <%= render "admin/listings/reject_form", listing: listing, compact: true %>
                 </div>
               </td>

@@ -29,6 +29,13 @@ class Listing < ApplicationRecord
   }.freeze
 
   STATUSES = %w[draft pending active sold removed].freeze
+  CATEGORIES = {
+    "cards" => "Cards",
+    "coins" => "Coins",
+    "books" => "Books",
+    "mentalism" => "Mentalism",
+    "other" => "Other"
+  }.freeze
 
   MIN_PRICE_CENTS = 100
   MAX_PRICE_CENTS = 500_000
@@ -55,6 +62,7 @@ class Listing < ApplicationRecord
   validates :condition, inclusion: { in: CONDITIONS.keys }
   validates :includes_instructions, inclusion: { in: [ true, false ] }
   validates :status, inclusion: { in: STATUSES }
+  validates :category, inclusion: { in: CATEGORIES.keys }, allow_blank: true
   validates :price_cents, numericality: {
     only_integer: true,
     greater_than_or_equal_to: MIN_PRICE_CENTS,
@@ -82,9 +90,7 @@ class Listing < ApplicationRecord
 
   SORTS = {
     "latest" => "Latest",
-    "views_desc" => "Most viewed",
-    "price_desc" => "Most expensive",
-    "price_asc" => "Least expensive"
+    "views_desc" => "Most viewed"
   }.freeze
 
   scope :active, -> { where(status: "active") }
@@ -116,12 +122,20 @@ class Listing < ApplicationRecord
   def self.sorted_by(key)
     featured_first.merge(
       case key.to_s
-      when "price_desc" then price_high_to_low
-      when "price_asc" then price_low_to_high
       when "views_desc" then most_viewed
       else newest
       end
     )
+  end
+
+  def self.in_category(key)
+    return all unless CATEGORIES.key?(key.to_s)
+
+    where(category: key)
+  end
+
+  def self.category_options
+    CATEGORIES.map { |value, label| [ label, value ] }
   end
 
   # Abandoned "Sell" shells: draft, blank title, no photos, no description.
@@ -418,11 +432,18 @@ class Listing < ApplicationRecord
     self
   end
 
-  def approve!
+  def approve!(category: nil)
     raise "Only pending listings can be approved" unless pending?
 
-    update!(status: "active")
+    assigned = category.to_s.presence || self.category
+    raise "Pick a category before approving" unless CATEGORIES.key?(assigned.to_s)
+
+    update!(status: "active", category: assigned)
     clear_pending_approval_alerts!
+  end
+
+  def category_label
+    CATEGORIES[category]
   end
 
   def reject!(reason: nil)

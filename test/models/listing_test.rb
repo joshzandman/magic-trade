@@ -250,14 +250,10 @@ class ListingTest < ActiveSupport::TestCase
     assert_includes text, "$40.00"
   end
 
-  test "sorted_by latest and price" do
+  test "sorted_by latest" do
     latest = Listing.active.sorted_by("latest")
     assert_equal Listing.active.newest.pluck(:id), latest.pluck(:id)
-
-    high = Listing.active.sorted_by("price_desc").first
-    low = Listing.active.sorted_by("price_asc").first
-    assert_equal listings(:expensive_deck), high
-    assert_equal listings(:cheap_silks), low
+    assert_equal %w[latest views_desc], Listing::SORTS.keys
   end
 
   test "sorted_by most viewed" do
@@ -291,7 +287,6 @@ class ListingTest < ActiveSupport::TestCase
     cheap.update_columns(featured: true, views_count: 0)
     expensive.update_columns(featured: false, views_count: 50)
 
-    assert_equal cheap, Listing.active.sorted_by("price_desc").first
     assert_equal cheap, Listing.active.sorted_by("views_desc").first
     assert_equal cheap, Listing.active.sorted_by("latest").first
     assert_equal cheap, Listing.active.featured_first.newest.first
@@ -496,9 +491,10 @@ class ListingTest < ActiveSupport::TestCase
     listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg") unless listing.photos.attached?
 
     assert_difference -> { users(:buyer).notifications.where(kind: "new_listing").count }, 1 do
-      listing.approve!
+      listing.approve!(category: "cards")
     end
     assert listing.reload.active?
+    assert_equal "cards", listing.category
   end
 
   test "emails the seller when a pending listing is approved" do
@@ -506,7 +502,7 @@ class ListingTest < ActiveSupport::TestCase
     listing.update!(status: "pending", title: "Ready for the floor")
 
     assert_emails 1 do
-      listing.approve!
+      listing.approve!(category: "other")
     end
     email = ActionMailer::Base.deliveries.last
     assert_equal [ listing.user.email_address ], email.to
@@ -539,9 +535,17 @@ class ListingTest < ActiveSupport::TestCase
     listing.photos.attach(io: File.open(sample_photo_path, "rb"), filename: "sample.jpg", content_type: "image/jpeg") unless listing.photos.attached?
 
     assert Notification.exists?(kind: "listing_pending", notifiable: listing)
-    listing.approve!
+    listing.approve!(category: "books")
     assert_not Notification.exists?(kind: "listing_pending", notifiable: listing)
     assert listing.reload.active?
+  end
+
+  test "approve requires a category" do
+    listing = listings(:draft_item)
+    listing.update!(status: "pending")
+    error = assert_raises(RuntimeError) { listing.approve! }
+    assert_match(/category/i, error.message)
+    assert listing.reload.pending?
   end
 
   test "reject returns pending listing to draft and notifies seller" do

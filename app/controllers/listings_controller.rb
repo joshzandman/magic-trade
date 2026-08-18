@@ -11,7 +11,8 @@ class ListingsController < ApplicationController
 
   def index
     @sort = remembered_listings_sort
-    @listings = Listing.active.sorted_by(@sort)
+    @category = remembered_listings_category
+    @listings = Listing.active.in_category(@category).sorted_by(@sort)
   end
 
   def show
@@ -114,6 +115,18 @@ class ListingsController < ApplicationController
 
     remembered = session[:listings_sort].to_s
     Listing::SORTS.key?(remembered) ? remembered : "latest"
+  end
+
+  def remembered_listings_category
+    requested = params[:category].to_s
+    if requested.blank? || requested == "all"
+      session.delete(:listings_category)
+      return
+    end
+    return unless Listing::CATEGORIES.key?(requested)
+
+    session[:listings_category] = requested
+    requested
   end
 
   def redirect_legacy_listing_id

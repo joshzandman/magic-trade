@@ -15,7 +15,7 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "approve requires admin" do
     sign_in_as users(:seller)
-    post approve_admin_listing_url(@listing)
+    post approve_admin_listing_url(@listing), params: { category: "cards" }
     assert_redirected_to root_url
     assert @listing.reload.pending?
   end
@@ -23,15 +23,43 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
   test "admin can approve pending listing" do
     sign_in_as users(:admin)
     assert_emails 1 do
-      post approve_admin_listing_url(@listing)
+      post approve_admin_listing_url(@listing), params: { category: "cards" }
     end
     email = ActionMailer::Base.deliveries.last
     assert_equal [ @listing.user.email_address ], email.to
     assert_match(/live/i, email.subject)
     assert_redirected_to admin_root_url
     assert @listing.reload.active?
+    assert_equal "cards", @listing.category
     assert_match(/Approved/i, flash[:notice].to_s)
     assert LiveEvent.exists?(kind: "listing", actor: @listing.user)
+  end
+
+  test "admin approve requires a category" do
+    sign_in_as users(:admin)
+    post approve_admin_listing_url(@listing)
+    assert_redirected_to admin_root_url
+    assert @listing.reload.pending?
+    assert_match(/category/i, flash[:alert].to_s)
+  end
+
+  test "dashboard approve form includes a category picker" do
+    sign_in_as users(:admin)
+    get admin_root_url
+    assert_response :success
+    assert_select "form[action=?]", approve_admin_listing_path(@listing) do
+      assert_select "select[name=category][required]"
+      assert_select "option[value=cards]", text: "Cards"
+      assert_select "option[value=other]", text: "Other"
+    end
+  end
+
+  test "admin can set a category on a live listing" do
+    listing = listings(:active_wand)
+    sign_in_as users(:admin)
+    post categorize_admin_listing_url(listing), params: { category: "mentalism" }
+    assert_redirected_to listing_url(listing)
+    assert_equal "mentalism", listing.reload.category
   end
 
   test "admin can reject pending listing" do

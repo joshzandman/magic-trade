@@ -56,6 +56,7 @@
 
 <%= link_to listing_path(listing),
       class: card_classes,
+      data: { turbo_frame: "_top" },
       aria: { label: sold ? "#{listing.title} (sold)" : listing.title } do %>
   <%= content %>
 <% end %>

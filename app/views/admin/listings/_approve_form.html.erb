@@ -1,0 +1,18 @@
+<%# locals: listing:, compact: false %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<%= form_with url: approve_admin_listing_path(listing), method: :post,
+      class: compact ? "space-y-2 text-left" : "mt-3 max-w-md space-y-3" do %>
+  <div>
+    <label for="category_<%= listing.id %>" class="<%= compact ? "sr-only" : "label" %>">
+      Category<% unless compact %> <%= req %><% end %>
+    </label>
+    <%= select_tag :category,
+          options_for_select(Listing.category_options, listing.category),
+          id: "category_#{listing.id}",
+          include_blank: "Category",
+          required: true,
+          class: compact ? "input !px-2.5 !py-1.5 text-xs" : "input" %>
+  </div>
+  <%= submit_tag compact ? "Approve" : "Approve listing",
+        class: compact ? "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" : "btn-primary cursor-pointer" %>
+<% end %>
