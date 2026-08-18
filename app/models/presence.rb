@@ -157,13 +157,6 @@ class Presence < ApplicationRecord
     journey_paths.map { |stop| self.class.page_label(stop) }
   end
 
-  def journey_endpoint_labels
-    labels = journey_labels
-    return labels if labels.size <= 2
-
-    [ labels.first, labels.last ]
-  end
-
   def append_journey(path)
     trail = journey_paths
     return if trail.last == path

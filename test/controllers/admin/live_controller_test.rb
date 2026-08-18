@@ -28,8 +28,7 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     assert_match users(:buyer).display_name, response.body
     assert_match "United States", response.body
     assert_match "How it works", response.body
-    assert_match "Home → How it works", response.body
-    assert_no_match "Home → Browse → How it works", response.body
+    assert_no_match "Home →", response.body
     assert_match "Guest", response.body
     assert_match "Canada", response.body
     assert_match "How it works", response.body
