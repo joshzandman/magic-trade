@@ -36,6 +36,23 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Total visits", response.body
     assert_match event.title, response.body
     assert_match "Sold", response.body
+    assert_select "a[href=?]", user_path(users(:buyer)), text: users(:buyer).display_name
+  end
+
+  test "activity names link to the member profile" do
+    seller = users(:seller)
+    LiveEvent.record!(
+      kind: "listing",
+      title: "#{seller.display_name} listed “Used ebony wand”",
+      url: listing_path(listings(:active_wand)),
+      actor: seller
+    )
+
+    sign_in_as users(:admin)
+    get admin_live_url
+    assert_response :success
+    assert_select "a[href=?]", user_path(seller), text: seller.display_name
+    assert_select "a[href=?]", listing_path(listings(:active_wand)), text: "listed “Used ebony wand”"
   end
 
   test "activity feed shows at most 20 events and is scrollable" do

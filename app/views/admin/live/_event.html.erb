@@ -2,11 +2,18 @@
   <div class="min-w-0">
     <div class="flex flex-wrap items-center gap-2">
       <span class="<%= event.kind_badge_class %>"><%= event.kind_label %></span>
+      <% if event.actor %>
+        <%= link_to event.actor.display_name, user_path(event.actor),
+              class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2 hover:text-ink-700" %>
+      <% end %>
       <% href = live_event_href(event) %>
-      <% if href %>
-        <%= link_to event.title, href, class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
-      <% else %>
-        <span class="font-medium text-ink-900"><%= event.title %></span>
+      <% title = live_event_activity_title(event) %>
+      <% if title.present? %>
+        <% if href %>
+          <%= link_to title, href, class: "font-medium text-ink-900 underline decoration-ink-200 underline-offset-2" %>
+        <% else %>
+          <span class="font-medium text-ink-900"><%= title %></span>
+        <% end %>
       <% end %>
     </div>
     <% if event.body.present? %>

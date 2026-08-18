@@ -157,6 +157,16 @@ module ApplicationHelper
   # Compact local time, e.g. "Aug 13th, 10:00pm"
   # Rebuilds a Live event link from an allowlisted path so the href is a
   # route helper, not a stored model attribute (Brakeman LinkToHref).
+  def live_event_activity_title(event)
+    title = event.title.to_s
+    name = event.actor&.display_name.to_s
+    return title if name.blank?
+    return if event.kind == "signup"
+
+    rest = title.delete_prefix(name).strip
+    rest.present? && rest != title ? rest : title
+  end
+
   def live_event_href(event)
     path = event.url.to_s
     case path

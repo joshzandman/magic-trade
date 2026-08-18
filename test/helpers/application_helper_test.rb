@@ -41,6 +41,18 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_includes html, "req"
   end
 
+  test "live_event_activity_title drops a leading actor name" do
+    seller = users(:seller)
+    event = LiveEvent.new(
+      kind: "listing",
+      title: "#{seller.display_name} listed “Used ebony wand”",
+      actor: seller
+    )
+    assert_equal "listed “Used ebony wand”", live_event_activity_title(event)
+    assert_nil live_event_activity_title(LiveEvent.new(kind: "signup", title: "#{seller.display_name} joined", actor: seller))
+    assert_equal "Used ebony wand sold", live_event_activity_title(LiveEvent.new(kind: "sale", title: "Used ebony wand sold", actor: users(:buyer)))
+  end
+
   test "live_event_href rebuilds allowlisted paths" do
     event = LiveEvent.new(url: "/orders/12")
     assert_equal order_path(12), live_event_href(event)
