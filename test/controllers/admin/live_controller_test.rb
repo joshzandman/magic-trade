@@ -17,6 +17,7 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     )
     Presence.heartbeat!(user: users(:buyer), path: "/", country_code: "US")
     Presence.heartbeat!(user: users(:buyer), path: "/listings", country_code: "US")
+    Presence.heartbeat!(user: users(:buyer), path: "/how-it-works", country_code: "US")
     Presence.heartbeat!(guest_token: "guest-1", path: "/how-it-works", country_code: "CA")
     Presence.heartbeat!(guest_token: "guest-2", path: "/")
 
@@ -26,8 +27,9 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     assert_match "On site now", response.body
     assert_match users(:buyer).display_name, response.body
     assert_match "United States", response.body
-    assert_match "Browse", response.body
-    assert_match "Home → Browse", response.body
+    assert_match "How it works", response.body
+    assert_match "Home → How it works", response.body
+    assert_no_match "Home → Browse → How it works", response.body
     assert_match "Guest", response.body
     assert_match "Canada", response.body
     assert_match "How it works", response.body

@@ -16,6 +16,16 @@ class PresenceTest < ActiveSupport::TestCase
 
     assert_equal [ "/listings", "/how-it-works" ], presence.reload.journey_paths
     assert_equal [ "Browse", "How it works" ], presence.journey_labels
+    assert_equal [ "Browse", "How it works" ], presence.journey_endpoint_labels
+  end
+
+  test "journey breadcrumb keeps only the entry and current page" do
+    Presence.heartbeat!(user: users(:buyer), path: "/")
+    Presence.heartbeat!(user: users(:buyer), path: "/listings")
+    presence = Presence.heartbeat!(user: users(:buyer), path: "/how-it-works")
+
+    assert_equal [ "/", "/listings", "/how-it-works" ], presence.journey_paths
+    assert_equal [ "Home", "How it works" ], presence.journey_endpoint_labels
   end
 
   test "US location shows city and state instead of country" do

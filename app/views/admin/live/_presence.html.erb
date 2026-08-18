@@ -16,7 +16,7 @@
   <% if viewers.any? %>
     <ul class="mt-4 divide-y divide-ink-100 border-t border-ink-100">
       <% viewers.each do |presence| %>
-        <% stops = presence.journey_labels %>
+        <% stops = presence.journey_endpoint_labels %>
         <li class="py-3">
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p class="text-sm font-semibold text-ink-900">
