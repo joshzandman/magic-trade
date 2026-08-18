@@ -2,9 +2,12 @@ module Admin
   class UsersController < BaseController
     before_action :set_user, only: %i[show ban unban impersonate]
 
+    SORTS = %w[name_asc name_desc joined_asc joined_desc].freeze
+
     def index
       @q = params[:q].to_s.strip
-      @users = User.search(@q).order(created_at: :desc)
+      @sort = SORTS.include?(params[:sort].to_s) ? params[:sort].to_s : "joined_desc"
+      @users = sorted_users(User.search(@q), @sort)
       @user_count = User.count
     end
 
@@ -57,6 +60,28 @@ module Admin
 
     def set_user
       @user = User.from_param!(params[:id])
+    end
+
+    def sorted_users(scope, sort)
+      case sort
+      when "name_asc"
+        scope.order(Arel.sql(name_order_sql("ASC")))
+      when "name_desc"
+        scope.order(Arel.sql(name_order_sql("DESC")))
+      when "joined_asc"
+        scope.order(created_at: :asc, id: :asc)
+      else
+        scope.order(created_at: :desc, id: :desc)
+      end
+    end
+
+    def name_order_sql(direction)
+      dir = direction == "DESC" ? "DESC" : "ASC"
+      <<~SQL.squish
+        LOWER(COALESCE(users.first_name, '')) #{dir},
+        LOWER(COALESCE(users.last_name, '')) #{dir},
+        users.id #{dir}
+      SQL
     end
   end
 end

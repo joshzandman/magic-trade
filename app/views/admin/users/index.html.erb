@@ -19,6 +19,7 @@
 </div>
 
 <%= form_with url: admin_users_path, method: :get, class: "mb-6 flex flex-wrap items-end gap-2" do %>
+  <%= hidden_field_tag :sort, @sort %>
   <div class="min-w-[16rem] flex-1">
     <label for="q" class="label">Search</label>
     <%= text_field_tag :q, @q, id: "q", class: "input", placeholder: "Name or email" %>
@@ -26,15 +27,15 @@
   <%= submit_tag "Search", class: "btn-secondary cursor-pointer" %>
 <% end %>
 
-<div class="table-shell overflow-x-auto">
+<div class="table-shell admin-users-scroll">
   <table class="data-table">
     <thead>
       <tr>
-        <th>Name</th>
+        <th><%= admin_users_sort_link("name", "Name") %></th>
         <th>Email</th>
         <th>Role</th>
         <th>Status</th>
-        <th>Joined</th>
+        <th><%= admin_users_sort_link("joined", "Joined") %></th>
         <th class="!text-right">Actions</th>
       </tr>
     </thead>

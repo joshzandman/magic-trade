@@ -215,6 +215,18 @@ body {
     @apply overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm;
   }
 
+  .admin-users-scroll {
+    max-height: calc(2.75rem + 10 * 3.5rem);
+    overflow: auto;
+  }
+
+  .admin-users-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-ink-50);
+  }
+
   .data-table {
     @apply w-full text-left text-sm;
   }

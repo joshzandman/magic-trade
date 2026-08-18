@@ -47,6 +47,39 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_match "1 of #{User.count} users", response.body
   end
 
+  test "admin users table scrolls after ten rows and sorts by name or joined" do
+    sign_in_as users(:admin)
+    get admin_users_url
+    assert_response :success
+    assert_select ".admin-users-scroll"
+    assert_select "a[href=?]", admin_users_path(sort: "name_asc"), text: /Name/
+    assert_select "a[href=?]", admin_users_path(sort: "joined_asc"), text: /Joined/
+
+    users(:admin).update_columns(first_name: "Zed", last_name: "Admin", created_at: 4.days.ago)
+    users(:seller).update_columns(first_name: "Amy", last_name: "Seller", created_at: 3.days.ago)
+    users(:buyer).update_columns(first_name: "Mia", last_name: "Buyer", created_at: 2.days.ago)
+    users(:other_seller).update_columns(first_name: "Pat", last_name: "Other", created_at: 1.day.ago)
+
+    get admin_users_url, params: { sort: "name_asc" }
+    assert_response :success
+    body = response.body
+    assert body.index("Amy Seller") < body.index("Mia Buyer")
+    assert body.index("Mia Buyer") < body.index("Pat Other")
+    assert_select "a[href=?]", admin_users_path(sort: "name_desc"), text: /Name/
+
+    get admin_users_url, params: { sort: "joined_asc" }
+    assert_response :success
+    body = response.body
+    assert body.index("Zed Admin") < body.index("Amy Seller")
+    assert body.index("Amy Seller") < body.index("Mia Buyer")
+  end
+
+  test "admin user search keeps the current sort" do
+    sign_in_as users(:admin)
+    get admin_users_url, params: { sort: "name_asc" }
+    assert_select "input[name=sort][value=name_asc]"
+  end
+
   test "admin can ban a user and their listings leave the market" do
     seller = users(:seller)
     sign_in_as users(:admin)
