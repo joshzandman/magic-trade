@@ -40,16 +40,35 @@ module ApplicationHelper
     params[:from].to_s == "mine" || request.referer.to_s.include?("/my_listings")
   end
 
-  def browse_sort_params
-    sort = session[:listings_sort].to_s
-    Listing::SORTS.key?(sort) && sort != "latest" ? { sort: sort } : {}
+  def browse_listings_path
+    listings_path(browse_return_params)
   end
 
-  def browse_listings_path
-    opts = browse_sort_params
+  def browse_return_params
+    from_referer = browse_params_from_referer
+    return from_referer unless from_referer.nil?
+
     category = session[:listings_category].to_s
+    Listing::CATEGORIES.key?(category) ? { category: category } : {}
+  end
+
+  def browse_params_from_referer
+    raw = request.referer
+    return if raw.blank?
+
+    uri = URI.parse(raw.to_s)
+    return if uri.host.present? && uri.host != request.host
+    return unless uri.path == listings_path
+
+    query = Rack::Utils.parse_nested_query(uri.query.to_s)
+    opts = {}
+    sort = query["sort"].to_s
+    opts[:sort] = sort if Listing::SORTS.key?(sort) && sort != "latest"
+    category = query["category"].to_s
     opts[:category] = category if Listing::CATEGORIES.key?(category)
-    listings_path(opts)
+    opts
+  rescue URI::InvalidURIError
+    nil
   end
 
   def my_listing_state_label(listing)

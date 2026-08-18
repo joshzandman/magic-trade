@@ -11,19 +11,31 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match listings(:draft_item).title, response.body
   end
 
-  test "browse remembers the last sort after viewing a listing" do
-    get listings_url, params: { sort: "views_desc" }
+  test "browse keeps sort when returning from a listing via back to browse" do
+    browse = listings_url(sort: "views_desc")
+    get browse
     assert_response :success
     assert_select "option[value=views_desc][selected]"
 
-    get listing_url(listings(:active_wand))
+    get listing_url(listings(:active_wand)), headers: { "HTTP_REFERER" => browse }
     assert_response :success
     assert_select "a[href=?]", listings_path(sort: "views_desc"), text: "← Back to browse"
-    assert_select "a[href=?]", listings_path(sort: "views_desc"), text: "Browse"
+    assert_select "a[href=?]", listings_path, text: "Browse"
 
-    get listings_url
+    get listings_url(sort: "views_desc")
     assert_response :success
     assert_select "option[value=views_desc][selected]"
+  end
+
+  test "browse sort resets after leaving browse" do
+    get listings_url, params: { sort: "views_desc" }
+    assert_select "option[value=views_desc][selected]"
+
+    get root_url
+    get listings_url
+    assert_response :success
+    assert_select "option[value=latest][selected]"
+    assert_select "a[href=?]", listings_path, text: "Browse"
   end
 
   test "choosing latest replaces the remembered browse sort" do
@@ -32,7 +44,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listings_url
     assert_response :success
     assert_select "option[value=latest][selected]"
-    get listing_url(listings(:active_wand))
+    get listing_url(listings(:active_wand)), headers: { "HTTP_REFERER" => listings_url(sort: "latest") }
     assert_select "a[href=?]", listings_path, text: "← Back to browse"
   end
 

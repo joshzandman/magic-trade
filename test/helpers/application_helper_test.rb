@@ -53,6 +53,18 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "Used ebony wand sold", live_event_activity_title(LiveEvent.new(kind: "sale", title: "Used ebony wand sold", actor: users(:buyer)))
   end
 
+  test "browse_listings_path keeps sort from the browse referer" do
+    @request.host = "www.example.com"
+    @request.env["HTTP_REFERER"] = "http://www.example.com/listings?sort=views_desc"
+    assert_equal listings_path(sort: "views_desc"), browse_listings_path
+  end
+
+  test "browse_listings_path ignores a non-browse referer" do
+    @request.host = "www.example.com"
+    @request.env["HTTP_REFERER"] = "http://www.example.com/how-it-works"
+    assert_equal listings_path, browse_listings_path
+  end
+
   test "live_event_href rebuilds allowlisted paths" do
     event = LiveEvent.new(url: "/orders/12")
     assert_equal order_path(12), live_event_href(event)

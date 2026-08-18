@@ -113,8 +113,8 @@ class ListingsController < ApplicationController
       return requested
     end
 
-    remembered = session[:listings_sort].to_s
-    Listing::SORTS.key?(remembered) ? remembered : "latest"
+    session.delete(:listings_sort)
+    "latest"
   end
 
   def remembered_listings_category
