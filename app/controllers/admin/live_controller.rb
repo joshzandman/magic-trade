@@ -6,6 +6,7 @@ module Admin
       @viewers = locals[:viewers]
       @member_count = locals[:member_count]
       @guest_count = locals[:guest_count]
+      @today_visits = locals[:today_visits]
     end
   end
 end

@@ -34,7 +34,10 @@ class Admin::LiveControllerTest < ActionDispatch::IntegrationTest
     assert_match "How it works", response.body
     assert_match "Member", response.body
     assert_match "Guests", response.body
-    assert_no_match "Total visits", response.body
+    assert_select "#admin_live_presence" do
+      assert_select "p", text: "3"
+      assert_select "p", text: "Visits today"
+    end
     assert_match event.title, response.body
     assert_match "Sold", response.body
     assert_select "a[href=?]", user_path(users(:buyer)), text: users(:buyer).display_name

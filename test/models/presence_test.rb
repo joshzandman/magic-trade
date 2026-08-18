@@ -32,6 +32,17 @@ class PresenceTest < ActiveSupport::TestCase
     assert_equal "Austin, TX", presence.reload.location_label
   end
 
+  test "presence locals include today's unique visit total" do
+    Presence.heartbeat!(user: users(:buyer), path: "/")
+    Presence.heartbeat!(user: users(:buyer), path: "/listings")
+    Presence.heartbeat!(guest_token: "guest-today", path: "/")
+
+    locals = Presence.presence_locals
+    assert_equal 1, locals[:member_count]
+    assert_equal 1, locals[:guest_count]
+    assert_equal 2, locals[:today_visits]
+  end
+
   test "non-US location stays the country name" do
     presence = Presence.heartbeat!(
       user: users(:buyer),

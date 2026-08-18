@@ -77,7 +77,8 @@ class Presence < ApplicationRecord
     {
       viewers: online.includes(:user).limit(40),
       member_count: online.members.count,
-      guest_count: online.guests.count
+      guest_count: online.guests.count,
+      today_visits: Visit.today_total
     }
   end
 

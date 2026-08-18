@@ -1,5 +1,6 @@
 <% member_count = local_assigns.fetch(:member_count, 0)
    guest_count = local_assigns.fetch(:guest_count, 0)
+   today_visits = local_assigns.fetch(:today_visits, 0)
    viewers = local_assigns[:viewers] || [] %>
 <div id="admin_live_presence" class="card p-5">
   <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">On site now</p>
@@ -12,6 +13,10 @@
       <p class="font-display text-3xl font-semibold tracking-tight text-ink-900"><%= guest_count %></p>
       <p class="mt-0.5 text-xs text-ink-500"><%= guest_count == 1 ? "Guest" : "Guests" %></p>
     </div>
+  </div>
+  <div class="mt-4 flex items-baseline justify-between gap-3 border-t border-ink-100 pt-3">
+    <p class="text-xs text-ink-500"><%= today_visits == 1 ? "Visit today" : "Visits today" %></p>
+    <p class="font-display text-xl font-semibold tracking-tight text-ink-900"><%= today_visits %></p>
   </div>
   <% if viewers.any? %>
     <ul class="mt-4 divide-y divide-ink-100 border-t border-ink-100">
