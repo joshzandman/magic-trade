@@ -288,6 +288,10 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".listing-show-meta .listing-views", text: "12 views"
     assert_select ".listing-show-meta .listing-show-condition", text: listing.condition_label
+    listing.update_columns(category: "cards")
+    get listing_url(listing)
+    assert_select ".listing-show-meta a.listing-show-category", text: "Cards"
+    assert_select ".listing-show-meta .listing-show-condition", text: listing.condition_label
   end
 
   test "listing shows public display name when set" do

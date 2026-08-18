@@ -133,7 +133,7 @@
     <div class="listing-show-meta">
       <% if @listing.category_label.present? %>
         <%= link_to @listing.category_label, listings_path(category: @listing.category),
-              class: "listing-show-condition" %>
+              class: "listing-show-category" %>
       <% end %>
       <% if @listing.condition_label.present? %>
         <p class="listing-show-condition"><%= @listing.condition_label %></p>

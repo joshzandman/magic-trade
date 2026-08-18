@@ -719,6 +719,19 @@ body {
     margin-top: 0.7rem;
   }
 
+  .listing-show-category {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--listing-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--listing-accent);
+    text-underline-offset: 0.15em;
+  }
+
+  .listing-show-category:hover {
+    color: var(--listing-ink-deep);
+  }
+
   .listing-show-condition {
     display: inline-flex;
     padding: 0.2rem 0.6rem;
