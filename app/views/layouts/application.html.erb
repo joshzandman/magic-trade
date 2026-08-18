@@ -4,7 +4,7 @@
     <%= render "shared/seo" %>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#111111">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
@@ -44,14 +44,11 @@
       </div>
     <% end %>
 
-    <header class="border-b border-ink-200 bg-white">
+    <header class="site-header">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div class="flex items-center gap-5">
-          <%= link_to root_path, class: "group flex items-center gap-2.5" do %>
+          <%= link_to root_path, class: "group flex items-center", aria: { label: "MagicShire home" } do %>
             <%= render "shared/brand_mark" %>
-            <span class="font-display text-lg font-semibold tracking-tight text-ink-900">
-              MagicShire
-            </span>
           <% end %>
 
           <nav class="hidden items-center gap-1 sm:flex">
@@ -160,7 +157,7 @@
         </div>
       </div>
 
-      <nav class="flex gap-1 overflow-x-auto border-t border-ink-100 px-4 py-2 sm:hidden">
+      <nav class="site-header-subnav flex gap-1 overflow-x-auto px-4 py-2 sm:hidden">
         <%= link_to "Browse", listings_path(browse_sort_params), class: "nav-link whitespace-nowrap" %>
         <% if authenticated? %>
           <%= link_to "Sell", new_listing_path, class: "nav-link whitespace-nowrap" %>
@@ -177,7 +174,7 @@
         <% end %>
       </nav>
 
-      <div class="border-t border-ink-100 px-4 py-2 sm:hidden">
+      <div class="site-header-subnav px-4 py-2 sm:hidden">
         <%= render "shared/header_search" %>
       </div>
     </header>
@@ -214,30 +211,32 @@
     <footer class="site-footer mt-auto">
       <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div class="max-w-md">
-          <p class="font-display text-lg font-semibold text-ink-900">MagicShire</p>
-          <p class="mt-2 text-sm leading-relaxed text-ink-500">
+          <%= link_to root_path, class: "inline-flex", aria: { label: "MagicShire home" } do %>
+            <%= render "shared/brand_mark", size_class: "h-14" %>
+          <% end %>
+          <p class="mt-2 text-sm leading-relaxed text-white/55">
             A free marketplace for pre-owned magic, brought to you by Josh Zandman, creator of the
             <%= link_to "Zandman Book Test", "https://joshzandman.com",
                   target: "_blank", rel: "noopener noreferrer",
-                  class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-900" %>.
+                  class: "font-medium text-white/80 underline decoration-white/20 underline-offset-2 hover:text-white" %>.
           </p>
-          <p class="mt-3 text-sm text-ink-500">
+          <p class="mt-3 text-sm text-white/55">
             MagicShire is free.
             <%= link_to "Tip the maker on Venmo", venmo_tip_url,
                   target: "_blank", rel: "noopener noreferrer",
-                  class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-900" %>.
+                  class: "font-medium text-white/80 underline decoration-white/20 underline-offset-2 hover:text-white" %>.
           </p>
         </div>
-        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-600">
-          <%= link_to "How it works", how_it_works_path, class: "hover:text-ink-900" %>
-          <%= link_to "Support", support_path, class: "hover:text-ink-900" %>
-          <%= link_to "Tip Josh", venmo_tip_url, target: "_blank", rel: "noopener noreferrer", class: "hover:text-ink-900" %>
-          <%= link_to "Terms", terms_path, class: "hover:text-ink-900" %>
-          <%= link_to "Privacy", privacy_path, class: "hover:text-ink-900" %>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/65">
+          <%= link_to "How it works", how_it_works_path, class: "hover:text-white" %>
+          <%= link_to "Support", support_path, class: "hover:text-white" %>
+          <%= link_to "Tip Josh", venmo_tip_url, target: "_blank", rel: "noopener noreferrer", class: "hover:text-white" %>
+          <%= link_to "Terms", terms_path, class: "hover:text-white" %>
+          <%= link_to "Privacy", privacy_path, class: "hover:text-white" %>
         </div>
       </div>
       <div class="site-footer-rule">
-        <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-ink-400 sm:px-6">
+        <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-white/35 sm:px-6">
           Venue only — not a party to peer payments. Not liable for quality, shipping, or PayPal outcomes between buyers and sellers.
         </p>
       </div>

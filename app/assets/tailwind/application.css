@@ -443,13 +443,106 @@ body {
     @apply rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-600 transition hover:bg-ink-50 hover:text-ink-900;
   }
 
+  .site-header {
+    background: #111111;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.88);
+  }
+
+  .site-header .nav-link {
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .site-header .nav-link:hover,
+  .site-header .nav-link:focus-visible {
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
+  .site-header .btn-ghost {
+    color: rgb(255 255 255 / 0.86);
+  }
+
+  .site-header .btn-ghost:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
+  .site-header .btn-ghost:focus-visible {
+    --tw-ring-color: rgb(255 255 255 / 0.4);
+    --tw-ring-offset-color: #111111;
+  }
+
+  .site-header .btn-primary {
+    background: #fff;
+    color: #111111;
+  }
+
+  .site-header .btn-primary:hover {
+    background: #ececec;
+  }
+
+  .site-header .btn-primary:focus-visible {
+    --tw-ring-color: rgb(255 255 255 / 0.55);
+    --tw-ring-offset-color: #111111;
+  }
+
+  .site-header .text-ink-400 {
+    color: rgb(255 255 255 / 0.5);
+  }
+
+  .site-header-subnav {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .header-search-icon {
+    color: var(--color-ink-400);
+  }
+
+  .site-header .header-search-icon {
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  .header-search-input {
+    border: 1px solid var(--color-ink-200);
+    background: #fff;
+    color: var(--color-ink-900);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  }
+
+  .header-search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .header-search-input:focus {
+    border-color: var(--color-gold-400);
+    --tw-ring-color: var(--color-gold-200);
+  }
+
+  .site-header .header-search-input {
+    border-color: rgb(255 255 255 / 0.14);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .site-header .header-search-input::placeholder {
+    color: rgb(255 255 255 / 0.42);
+  }
+
+  .site-header .header-search-input:focus {
+    border-color: var(--color-gold-400);
+    --tw-ring-color: rgb(207 162 74 / 0.35);
+  }
+
   .site-footer {
-    background: #f6f3ec;
-    border-top: 1px solid #e4ddd0;
+    background: #111111;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.7);
   }
 
   .site-footer-rule {
-    border-top: 1px solid #e4ddd0;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
   }
 
   .menu-panel {
@@ -1283,32 +1376,9 @@ body {
     display: none;
   }
 
-  .brand-lantern .flame {
-    transform-box: fill-box;
-    transform-origin: 50% 88%;
-  }
-
-  .group:hover .brand-lantern .flame,
-  .brand-lantern:hover .flame {
-    animation: lantern-flicker 0.85s ease-in-out infinite;
-  }
-
-  .group:hover .brand-lantern .glow,
-  .brand-lantern:hover .glow {
-    animation: lantern-glow 0.85s ease-in-out infinite;
-  }
-
-  @keyframes lantern-flicker {
-    0%, 100% { transform: scale(1, 1) rotate(0deg); }
-    20% { transform: scale(0.9, 1.1) rotate(-4deg); }
-    45% { transform: scale(1.08, 0.92) rotate(3deg); }
-    70% { transform: scale(0.94, 1.06) rotate(-2deg); }
-  }
-
-  @keyframes lantern-glow {
-    0%, 100% { opacity: 0.38; }
-    40% { opacity: 0.72; }
-    75% { opacity: 0.48; }
+  .group:hover .brand-wordmark,
+  .brand-wordmark:hover {
+    filter: brightness(1.08);
   }
 
   .checkout-ship-to {
@@ -1338,13 +1408,6 @@ body {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .group:hover .brand-lantern .flame,
-    .brand-lantern:hover .flame,
-    .group:hover .brand-lantern .glow,
-    .brand-lantern:hover .glow {
-      animation: none;
-    }
-
     .checkout-ship-to {
       transition: none;
     }

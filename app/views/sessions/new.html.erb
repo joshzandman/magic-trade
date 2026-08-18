@@ -3,7 +3,9 @@
 <div class="mx-auto max-w-md">
   <div class="mb-8 text-center">
     <div class="mx-auto mb-4 flex justify-center">
-      <%= render "shared/brand_mark", size_class: "h-14 w-14" %>
+      <%= link_to root_path, class: "inline-flex", aria: { label: "MagicShire home" } do %>
+        <%= render "shared/brand_mark", size_class: "h-20 sm:h-24" %>
+      <% end %>
     </div>
     <h1 class="page-title">Welcome back</h1>
     <p class="mt-2 text-sm text-ink-500">Sign in to buy, sell, or manage listings.</p>
