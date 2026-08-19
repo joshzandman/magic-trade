@@ -53,6 +53,32 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "Used ebony wand sold", live_event_activity_title(LiveEvent.new(kind: "sale", title: "Used ebony wand sold", actor: users(:buyer)))
   end
 
+  test "profile_sales_count links for the owner" do
+    seller = users(:seller)
+    Current.session = Session.new(user: seller)
+    html = profile_sales_count(seller)
+    assert_includes html, sold_path
+    assert_includes html, "0 sales"
+  end
+
+  test "profile_sales_count is plain text for everyone else" do
+    Current.session = Session.new(user: users(:buyer))
+    assert_equal "0 sales", profile_sales_count(users(:seller))
+  end
+
+  test "profile_active_listings_count links for the owner" do
+    seller = users(:seller)
+    Current.session = Session.new(user: seller)
+    html = profile_active_listings_count(seller, count: 2)
+    assert_includes html, my_listings_path
+    assert_includes html, "2 active listings"
+  end
+
+  test "profile_active_listings_count is plain text for everyone else" do
+    Current.session = Session.new(user: users(:buyer))
+    assert_equal "2 active listings", profile_active_listings_count(users(:seller), count: 2)
+  end
+
   test "profile_followers_count links for the owner" do
     seller = users(:seller)
     Current.session = Session.new(user: seller)
@@ -64,6 +90,18 @@ class ApplicationHelperTest < ActionView::TestCase
   test "profile_followers_count is plain text for everyone else" do
     Current.session = Session.new(user: users(:buyer))
     assert_equal "1 follower", profile_followers_count(users(:seller))
+  end
+
+  test "from_profile_back_path uses the profile referer" do
+    @request.host = "www.example.com"
+    @request.env["HTTP_REFERER"] = "http://www.example.com/#{users(:seller).username}"
+    assert_equal user_path(users(:seller)), from_profile_back_path
+  end
+
+  test "from_profile_back_path uses the from username param" do
+    @request.host = "www.example.com"
+    params[:from] = users(:seller).username
+    assert_equal user_path(users(:seller)), from_profile_back_path
   end
 
   test "browse_listings_path keeps sort from the browse referer" do

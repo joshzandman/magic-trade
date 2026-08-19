@@ -33,6 +33,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get sold_url
     assert_response :success
     assert_match "Sold", response.body
+    assert_select "a[href=?]", user_path(users(:seller)), text: "← Back to profile"
     assert_match orders(:paid_sale).listing.title, response.body
     assert_match users(:buyer).display_name, response.body
     assert_match contact_order_path(orders(:paid_sale)), response.body

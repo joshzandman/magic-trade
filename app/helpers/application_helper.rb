@@ -40,6 +40,33 @@ module ApplicationHelper
     params[:from].to_s == "mine" || request.referer.to_s.include?("/my_listings")
   end
 
+  def from_profile_back_path
+    username = params[:from].to_s
+    if username.present? && username != "mine"
+      user = User.find_by(username: username)
+      return user_path(user) if user
+    end
+
+    profile_user_from_referer
+  end
+
+  def profile_user_from_referer
+    raw = request.referer
+    return if raw.blank?
+
+    uri = URI.parse(raw.to_s)
+    return if uri.host.present? && uri.host != request.host
+
+    username = uri.path.to_s.delete_prefix("/")
+    return if username.blank? || username.include?("/")
+    return unless username.match?(User::USERNAME_ROUTE)
+
+    user = User.find_by(username: username)
+    user_path(user) if user
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def browse_listings_path
     listings_path(browse_return_params)
   end
@@ -133,6 +160,22 @@ module ApplicationHelper
 
   def req
     tag.span "*", class: "req", "aria-hidden": true
+  end
+
+  def profile_sales_count(user, wording: "sale")
+    label = pluralize(user.completed_sales_count, wording)
+    return label unless Current.user&.id == user.id
+
+    link_to label, sold_path,
+          class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-950"
+  end
+
+  def profile_active_listings_count(user, count: nil)
+    label = pluralize(count || user.listings.active.count, "active listing")
+    return label unless Current.user&.id == user.id
+
+    link_to label, my_listings_path,
+          class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-950"
   end
 
   def profile_followers_count(user)

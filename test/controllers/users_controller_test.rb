@@ -6,6 +6,24 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match users(:seller).display_name, response.body
     assert_match %r{/seller\z}, user_url(users(:seller))
+    assert_select "a[href=?]", sold_path, count: 0
+    assert_select "a[href=?]", my_listings_path, count: 0
+    assert_match "0 sales", response.body
+    assert_match "active listing", response.body
+  end
+
+  test "profile listing cards carry a back-to-profile from param" do
+    get user_url(users(:seller))
+    assert_response :success
+    assert_select "a[href=?]", listing_path(listings(:active_wand), from: users(:seller).username)
+  end
+
+  test "owner can open sold from their public profile sales count" do
+    sign_in_as users(:seller)
+    get user_url(users(:seller))
+    assert_response :success
+    assert_select "a[href=?]", sold_path, text: "0 sales"
+    assert_select "a[href=?]", my_listings_path, text: /active listing/
   end
 
   test "public profile does not show a shipping address" do

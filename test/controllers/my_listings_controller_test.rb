@@ -13,6 +13,7 @@ class MyListingsControllerTest < ActionDispatch::IntegrationTest
     get my_listings_url
     assert_response :success
     assert_match "Listings", response.body
+    assert_select "a[href=?]", user_path(seller), text: "← Back to profile"
     assert_match listings(:active_wand).title, response.body
     assert_no_match listings(:sold_item).title, response.body
     assert_no_match listings(:draft_item).title, response.body

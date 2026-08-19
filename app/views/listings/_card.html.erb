@@ -54,7 +54,7 @@
   </div>
 <% end %>
 
-<%= link_to listing_path(listing),
+<%= link_to listing_path(listing, (local_assigns[:from_profile] ? { from: local_assigns[:from_profile].to_param } : {})),
       class: card_classes,
       data: { turbo_frame: "_top" },
       aria: { label: sold ? "#{listing.title} (sold)" : listing.title } do %>

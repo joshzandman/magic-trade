@@ -1,8 +1,11 @@
 <% content_for :title, "My listings — MagicShire" %>
 
-<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-  <h1 class="page-title">Listings</h1>
-  <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
+<div class="mb-6">
+  <%= link_to "← Back to profile", user_path(Current.user), class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <h1 class="page-title">Listings</h1>
+    <%= link_to "New listing", new_listing_path, class: "btn-primary" %>
+  </div>
 </div>
 
 <div class="my-listings-toolbar">

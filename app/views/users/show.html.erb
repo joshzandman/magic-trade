@@ -28,9 +28,9 @@
                 <% if @user.inactive? %>
                   This account is no longer active.
                 <% else %>
-                  <%= pluralize(@user.completed_sales_count, "sale") %>
+                  <%= profile_sales_count(@user) %>
                   · <%= profile_followers_count(@user) %>
-                  · <%= pluralize(@active_count, "active listing") %>
+                  · <%= profile_active_listings_count(@user, count: @active_count) %>
                 <% end %>
               </p>
             </div>
@@ -84,7 +84,7 @@
 <% unless @user.inactive? %>
 <% if @listings.any? %>
   <div class="listing-grid">
-    <%= render partial: "listings/card", collection: @listings, as: :listing %>
+    <%= render partial: "listings/card", collection: @listings, as: :listing, locals: { from_profile: @user } %>
   </div>
 <% else %>
   <div class="card border-dashed p-8 text-center text-sm text-ink-500">

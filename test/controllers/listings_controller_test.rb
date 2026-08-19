@@ -404,6 +404,22 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Back to browse", response.body
   end
 
+  test "listing opened from a profile links back to that profile" do
+    seller = users(:seller)
+    get listing_url(listings(:active_wand)), headers: { "HTTP_REFERER" => user_url(seller) }
+    assert_response :success
+    assert_select "a[href=?]", user_path(seller), text: "← Back to profile"
+    assert_no_match "Back to browse", response.body
+  end
+
+  test "listing with from username links back to that profile" do
+    seller = users(:seller)
+    get listing_url(listings(:active_wand), from: seller.username)
+    assert_response :success
+    assert_select "a[href=?]", user_path(seller), text: "← Back to profile"
+    assert_no_match "Back to browse", response.body
+  end
+
   # --- new ---
   test "new requires authentication" do
     get new_listing_url
