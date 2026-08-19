@@ -8,6 +8,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "by #{listings(:active_wand).created_by}", response.body
     assert_select "title", text: SeoHelper::DEFAULT_TITLE
     assert_select "meta[name=description][content=?]", SeoHelper::DEFAULT_DESCRIPTION
+    assert_select "meta[property='og:image'][content=?]", "#{root_url.chomp('/')}#{SeoHelper::DEFAULT_IMAGE_PATH}"
+    assert_select "meta[name='twitter:image'][content=?]", "#{root_url.chomp('/')}#{SeoHelper::DEFAULT_IMAGE_PATH}"
     assert_select "link[rel=canonical][href=?]", root_url
     assert_select "script[type='application/ld+json']", /"@type":"WebSite"/
     assert_select "section.hero-cinematic", text: /A cozy place to buy/

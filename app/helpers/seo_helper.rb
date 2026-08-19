@@ -2,7 +2,7 @@ module SeoHelper
   SITE_NAME = "MagicShire"
   DEFAULT_TITLE = "MagicShire — Used magic effects marketplace"
   DEFAULT_DESCRIPTION = "A cozy marketplace to buy and sell used magic effects. Sellers keep 100% — buyers pay you directly."
-  DEFAULT_IMAGE_PATH = "/images/shire-landscape.jpg"
+  DEFAULT_IMAGE_PATH = "/images/og-shire.jpg"
 
   NOINDEX_PREFIXES = %w[
     /admin /session /registration /passwords /profile /my_listings
