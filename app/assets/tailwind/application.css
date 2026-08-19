@@ -1279,22 +1279,6 @@ body {
     padding: 5.5rem 1rem 6.75rem;
   }
 
-  .hero-cinematic-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    align-self: flex-start;
-    margin-bottom: 1.15rem;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 9999px;
-    background: rgb(0 0 0 / 0.28);
-    color: rgb(255 255 255 / 0.86);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-  }
-
   .hero-cinematic-title {
     max-width: 18ch;
     color: #fff;
