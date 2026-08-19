@@ -203,8 +203,11 @@
     <% if content_for?(:profile_banner) %>
       <%= yield :profile_banner %>
     <% end %>
+    <% if content_for?(:page_hero) %>
+      <%= yield :page_hero %>
+    <% end %>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 <%= content_for?(:profile_banner) ? "pb-8 sm:pb-10" : "py-8 sm:py-10" %>">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 <%= content_for?(:profile_banner) || content_for?(:page_hero) ? "pb-8 sm:pb-10" : "py-8 sm:py-10" %>">
       <%= yield %>
     </main>
 

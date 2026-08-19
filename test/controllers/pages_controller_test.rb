@@ -9,6 +9,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=description][content=?]", SeoHelper::DEFAULT_DESCRIPTION
     assert_select "link[rel=canonical][href=?]", root_url
     assert_select "script[type='application/ld+json']", /"@type":"WebSite"/
+    assert_select "section.hero-cinematic", text: /A cozy place to buy/
+    assert_match "USA Only", response.body
+    assert_match "Sell your used magic effects and keep 100% of the money!", response.body
+    assert_select "a[href=?]", listings_path, text: "Browse listings"
+    assert_select "a[href=?]", how_it_works_path, text: "How it works"
+    assert_match "List", response.body
+    assert_match "Get paid", response.body
+    assert_match "Community sales", response.body
   end
 
   test "robots.txt allows public pages and points at the sitemap" do

@@ -53,7 +53,7 @@ body {
   }
 
   body {
-    --ms-asset-rev: 26;
+    --ms-asset-rev: 31;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -85,6 +85,10 @@ body {
 
   .btn-on-dark {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition hover:border-white/40 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900;
+  }
+
+  .btn-on-dark-solid {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink-900 shadow-sm transition hover:bg-gold-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900;
   }
 
   .input {
@@ -1233,58 +1237,195 @@ body {
     @apply space-y-3 text-sm leading-relaxed text-ink-700;
   }
 
-  .hero-panel {
-    @apply relative overflow-hidden rounded-2xl border border-ink-200 bg-ink-900 text-white shadow-sm;
+  .hero-cinematic {
+    margin-bottom: 2.5rem;
   }
 
-  .hero-panel::after {
-    content: "";
+  .hero-cinematic-stage {
+    position: relative;
+    isolation: isolate;
+    min-height: 28rem;
+    overflow: hidden;
+    background: #111111;
+  }
+
+  .hero-cinematic-image {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.08), transparent 40%);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+
+  .hero-cinematic-veil {
+    position: absolute;
+    inset: 0;
     pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(10 10 10 / 0.72) 0%, rgb(10 10 10 / 0.38) 42%, rgb(10 10 10 / 0.08) 70%),
+      linear-gradient(180deg, rgb(10 10 10 / 0.18) 0%, transparent 28%, rgb(10 10 10 / 0.55) 100%);
   }
 
-  .hero-shire {
-    @apply relative;
+  .hero-cinematic-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-width: 72rem;
+    min-height: 28rem;
+    margin-inline: auto;
+    padding: 5.5rem 1rem 6.75rem;
   }
 
-  .hero-shire-frame {
-    @apply relative overflow-hidden rounded-2xl border border-ink-200 shadow-sm;
-    min-height: 22rem;
+  .hero-cinematic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    margin-bottom: 1.15rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 9999px;
+    background: rgb(0 0 0 / 0.28);
+    color: rgb(255 255 255 / 0.86);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
   }
 
-  .hero-shire-image {
-    @apply absolute inset-0 h-full w-full object-cover object-center;
+  .hero-cinematic-title {
+    max-width: 18ch;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 5vw, 3.65rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
 
-  .hero-shire-veil {
-    @apply absolute inset-0 pointer-events-none;
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.12) 0%, rgb(0 0 0 / 0.08) 40%, rgb(0 0 0 / 0.22) 100%);
+  .hero-cinematic-lede {
+    max-width: 32rem;
+    margin-top: 1.15rem;
+    color: rgb(255 255 255 / 0.82);
+    font-size: 1.05rem;
+    line-height: 1.6;
   }
 
-  .hero-shire-inner {
-    @apply relative z-10 p-3 sm:p-5 md:p-6 lg:p-8;
+  .hero-cinematic-dock {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 72rem;
+    margin: -2.35rem auto 0;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 2;
   }
 
-  .hero-panel--on-shire {
-    @apply border-white/20 text-white shadow-lg;
-    background: rgb(17 17 17 / 0.66);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+  .hero-stat {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem 0.8rem;
+    align-items: start;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgb(92 122 58 / 0.55);
+    border-radius: 0.9rem;
+    background: linear-gradient(180deg, #2c3f1c 0%, #1a2812 100%);
+    box-shadow: 0 16px 36px rgb(10 16 6 / 0.32);
   }
 
-  .hero-panel--on-shire::after {
-    background: radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.08), transparent 42%);
+  .hero-stat--accent {
+    border-color: rgb(168 140 58 / 0.45);
+    background: linear-gradient(165deg, #3a4f22 0%, #243318 58%, #1c2a14 100%);
+  }
+
+  .hero-stat-icon {
+    display: flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+    background: rgb(198 161 74 / 0.16);
+    color: #e3c36a;
+  }
+
+  .hero-stat-icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .hero-stat-copy {
+    min-width: 0;
+  }
+
+  .hero-stat-label {
+    color: #d7e3b8;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hero-stat-body {
+    margin-top: 0.15rem;
+    color: #e7eed6;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .hero-stat-body--strong {
+    color: #fff8e6;
+    font-weight: 600;
+  }
+
+  .hero-stat-total {
+    margin-top: 0.1rem;
+    color: #fff8e6;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .hero-stat-meta {
+    margin-top: 0.1rem;
+    color: #c3d19a;
+    font-size: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .hero-cinematic-stage {
+      min-height: 32rem;
+    }
+
+    .hero-cinematic-copy {
+      min-height: 32rem;
+      padding-inline: 1.5rem;
+      padding-bottom: 6.25rem;
+    }
+
+    .hero-cinematic-dock {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-inline: 1.5rem;
+    }
   }
 
   @media (min-width: 1024px) {
-    .hero-shire-frame {
-      min-height: 28rem;
+    .hero-cinematic-stage {
+      min-height: 36rem;
     }
 
-    .hero-shire-inner {
-      @apply p-8;
+    .hero-cinematic-copy {
+      min-height: 36rem;
+      padding-top: 7rem;
+      padding-bottom: 6.75rem;
     }
   }
 
