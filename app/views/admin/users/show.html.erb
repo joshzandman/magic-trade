@@ -76,7 +76,7 @@
           <% @listings.each do |listing| %>
             <tr>
               <td class="max-w-[16rem] truncate font-medium">
-                <%= link_to listing.title.presence || "Untitled", listing, class: "underline decoration-ink-200 underline-offset-2" %>
+                <%= link_to listing.title.presence || "Untitled", listing_path(listing, from: "admin"), class: "underline decoration-ink-200 underline-offset-2" %>
               </td>
               <td><span class="<%= status_badge_class(listing.status) %>"><%= listing.status %></span></td>
               <td class="whitespace-nowrap"><%= listing.price_cents.present? ? admin_money(listing.price_cents) : "—" %></td>

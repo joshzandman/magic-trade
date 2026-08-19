@@ -115,6 +115,26 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal user_path(users(:seller)), from_profile_back_path
   end
 
+  test "from_admin_user_back_path uses the admin from param" do
+    Current.session = Session.new(user: users(:admin))
+    params[:from] = "admin"
+    listing = listings(:active_wand)
+    assert_equal admin_user_path(listing.user), from_admin_user_back_path(listing)
+  end
+
+  test "from_admin_user_back_path uses the admin user referer" do
+    Current.session = Session.new(user: users(:admin))
+    @request.host = "www.example.com"
+    @request.env["HTTP_REFERER"] = "http://www.example.com#{admin_user_path(users(:seller))}"
+    assert_equal admin_user_path(users(:seller)), from_admin_user_back_path
+  end
+
+  test "from_admin_user_back_path is nil for non-admins" do
+    Current.session = Session.new(user: users(:buyer))
+    params[:from] = "admin"
+    assert_nil from_admin_user_back_path(listings(:active_wand))
+  end
+
   test "browse_listings_path keeps sort from the browse referer" do
     @request.host = "www.example.com"
     @request.env["HTTP_REFERER"] = "http://www.example.com/listings?sort=views_desc"

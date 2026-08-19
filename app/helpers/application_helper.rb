@@ -42,9 +42,20 @@ module ApplicationHelper
     params[:from].to_s == "mine" || request.referer.to_s.include?("/my_listings")
   end
 
+  def from_admin_user_back_path(listing = nil)
+    return unless Current.user&.admin?
+
+    if params[:from].to_s == "admin"
+      user = listing&.user
+      return admin_user_path(user) if user
+    end
+
+    admin_user_from_referer
+  end
+
   def from_profile_back_path
     username = params[:from].to_s
-    if username.present? && username != "mine"
+    if username.present? && username != "mine" && username != "admin"
       user = User.find_by(username: username)
       return user_path(user) if user
     end
@@ -65,6 +76,25 @@ module ApplicationHelper
 
     user = User.find_by(username: username)
     user_path(user) if user
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def admin_user_from_referer
+    raw = request.referer
+    return if raw.blank?
+
+    uri = URI.parse(raw.to_s)
+    return if uri.host.present? && uri.host != request.host
+    param = uri.path.to_s[%r{\A/admin/users/([^/]+)\z}, 1]
+    return if param.blank?
+
+    user = if param.match?(/\A\d+\z/)
+      User.find_by(id: param) || User.find_by(username: param)
+    else
+      User.find_by(username: param.downcase)
+    end
+    admin_user_path(user) if user
   rescue URI::InvalidURIError
     nil
   end

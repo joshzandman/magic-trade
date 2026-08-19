@@ -425,6 +425,26 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Back to browse", response.body
   end
 
+  test "listing opened from an admin user page links back there" do
+    seller = users(:seller)
+    listing = listings(:active_wand)
+    sign_in_as users(:admin)
+    get listing_url(listing, from: "admin")
+    assert_response :success
+    assert_select "a[href=?]", admin_user_path(seller), text: "← Back to user"
+    assert_no_match "Back to browse", response.body
+    assert_no_match "Back to profile", response.body
+  end
+
+  test "listing opened from an admin user referer links back there" do
+    seller = users(:seller)
+    sign_in_as users(:admin)
+    get listing_url(listings(:active_wand)), headers: { "HTTP_REFERER" => admin_user_url(seller) }
+    assert_response :success
+    assert_select "a[href=?]", admin_user_path(seller), text: "← Back to user"
+    assert_no_match "Back to browse", response.body
+  end
+
   # --- new ---
   test "new requires authentication" do
     get new_listing_url

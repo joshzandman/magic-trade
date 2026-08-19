@@ -34,6 +34,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     get admin_user_url(users(:seller))
     assert_response :success
     assert_match listings(:active_wand).title, response.body
+    assert_select "a[href=?]", listing_path(listings(:active_wand), from: "admin")
     assert_match "View as this user", response.body
     assert_match "Ban user", response.body
   end
