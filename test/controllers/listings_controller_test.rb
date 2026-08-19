@@ -829,22 +829,29 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "admin cannot open edit on a sold listing" do
+  test "admin can open edit on a sold listing" do
     sign_in_as users(:admin)
     listing = listings(:sold_item)
     get edit_listing_url(listing)
-    assert_redirected_to listing_url(listing)
-    assert_match(/sold/i, flash[:alert].to_s)
+    assert_response :success
   end
 
-  test "admin cannot update a sold listing" do
+  test "admin can update a sold listing without unselling it" do
     sign_in_as users(:admin)
     listing = listings(:sold_item)
     patch listing_url(listing), params: {
-      listing: { title: "Hacked sold title", condition: "good", price_dollars: "10.00" }
+      listing: {
+        title: "Updated sold title",
+        created_by: listing.created_by,
+        condition: "good",
+        price_dollars: "10.00",
+        publish: "1"
+      }
     }
     assert_redirected_to listing_url(listing)
-    assert_not_equal "Hacked sold title", listing.reload.title
+    listing.reload
+    assert_equal "Updated sold title", listing.title
+    assert listing.sold?
   end
 
   # --- update ---
@@ -1058,14 +1065,21 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "View as buyer", response.body
   end
 
-  test "admin can view sold listing with admin tools disabled" do
+  test "admin can view sold listing with edit and featured disabled" do
     sign_in_as users(:admin)
     get listing_url(listings(:sold_item))
     assert_response :success
     assert_select "form[action=?]", feature_admin_listing_path(listings(:sold_item)), count: 0
     assert_select "button[disabled]", text: /Mark as Featured/
-    assert_select "a[href=?]", edit_listing_path(listings(:sold_item)), count: 0
-    assert_no_match "Edit listing", response.body
+    assert_select "a[href=?]", edit_listing_path(listings(:sold_item)), text: "Edit listing"
+  end
+
+  test "admin sees edit listing on another seller's live listing" do
+    sign_in_as users(:admin)
+    listing = listings(:active_wand)
+    get listing_url(listing)
+    assert_response :success
+    assert_select "a[href=?]", edit_listing_path(listing), text: "Edit listing"
   end
 
   test "removed listing show is hidden from public" do

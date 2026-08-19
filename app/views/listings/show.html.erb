@@ -305,17 +305,17 @@
             Add your <%= link_to "PayPal email in Profile", edit_profile_path, class: "underline font-medium" %> so buyers know where to pay.
           </p>
         <% end %>
-      <% elsif Current.user&.admin? && !@listing.publicly_visible? %>
-        <p class="badge-muted">Admin view · <%= @listing.status.humanize %></p>
+      <% elsif Current.user&.admin? && !@public_preview %>
+        <% unless @listing.publicly_visible? || @listing.sold? %>
+          <p class="badge-muted">Admin view · <%= @listing.status.humanize %></p>
+        <% end %>
         <% if @listing.pending? %>
           <div class="mt-3">
             <%= render "admin/listings/approve_form", listing: @listing %>
             <%= render "admin/listings/reject_form", listing: @listing %>
           </div>
         <% end %>
-        <% unless @listing.sold? %>
-          <%= link_to "Edit listing", edit_listing_path(@listing), class: "btn-secondary mt-3 inline-flex" %>
-        <% end %>
+        <%= link_to "Edit listing", edit_listing_path(@listing), class: "btn-secondary mt-3 inline-flex" %>
       <% elsif @listing.active? %>
         <% if !marketplace_region_allowed? %>
           <%= render "shared/region_notice", intent: :purchase %>

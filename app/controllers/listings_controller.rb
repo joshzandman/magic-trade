@@ -154,6 +154,7 @@ class ListingsController < ApplicationController
   end
 
   def block_edit_if_sold!
+    return if Current.user&.admin?
     return unless @listing.purchased?
 
     redirect_to listing_path(@listing), alert: "Sold listings can’t be edited or removed."
@@ -193,6 +194,7 @@ class ListingsController < ApplicationController
         listing.errors.add(:price_dollars, "can't be blank")
         return
       end
+      return if listing.sold?
       # First successful publish stamps seller Terms on the account.
       if tos_accepted? && Current.user.tos_accepted_at.blank?
         Current.user.update_column(:tos_accepted_at, Time.current)

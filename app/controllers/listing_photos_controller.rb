@@ -60,6 +60,7 @@ class ListingPhotosController < ApplicationController
   end
 
   def block_if_sold!
+    return if Current.user&.admin?
     return unless @listing.purchased?
 
     redirect_to listing_path(@listing), alert: "Sold listings can’t be edited or removed."
