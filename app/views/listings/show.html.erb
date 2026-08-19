@@ -147,8 +147,8 @@
         <span class="listing-price-amount">$<%= number_with_precision(@listing.price_dollars, precision: 2) %></span>
         <span class="listing-price-currency"><%= @listing.currency %></span>
       </div>
-      <% if @listing.charged_shipping? %>
-        <p class="listing-price-shipping"><%= shipping_fee_summary(@listing) %></p>
+      <% if (shipping = shipping_fee_summary(@listing)).present? %>
+        <p class="listing-price-shipping"><%= shipping %></p>
       <% end %>
     </div>
 

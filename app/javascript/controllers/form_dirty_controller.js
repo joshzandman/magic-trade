@@ -118,7 +118,9 @@ export default class extends Controller {
     ]
     const offers = this.element.querySelector('[name="listing[offers_enabled]"][type="checkbox"]')
     const offersValue = offers?.checked ? "1" : "0"
-    return keys.map((key) => `${key}=${data.get(key) ?? ""}`).join("&") + `&offers=${offersValue}`
+    const freeShipping = this.element.querySelector('[name="listing[free_shipping]"][type="checkbox"]')
+    const freeShippingValue = freeShipping?.checked ? "1" : "0"
+    return keys.map((key) => `${key}=${data.get(key) ?? ""}`).join("&") + `&offers=${offersValue}&freeShipping=${freeShippingValue}`
   }
 
   photosOrderSignature() {

@@ -35,6 +35,17 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "+ $8.00 shipping", shipping_fee_summary(listing)
   end
 
+  test "shipping_fee_summary shows free shipping" do
+    listing = listings(:active_wand)
+    listing.free_shipping = true
+    assert_equal "Free shipping", shipping_fee_summary(listing)
+  end
+
+  test "shipping_fee_summary is blank when shipping is not set" do
+    listing = listings(:active_wand)
+    assert_nil shipping_fee_summary(listing)
+  end
+
   test "req renders a gold asterisk" do
     html = req
     assert_includes html, "*"

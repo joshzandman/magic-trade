@@ -131,15 +131,27 @@
               value: listing.price_cents.present? ? format("%.2f", listing.price_dollars) : nil,
               placeholder: "0.00" %>
       </div>
-      <div>
+      <div data-controller="free-shipping">
         <%= form.label :shipping_dollars, "Flat shipping fee", class: "label" %>
-        <%= money_field form, :shipping_dollars,
-              step: "0.01",
-              min: 0,
-              max: Listing::MAX_SHIPPING_CENTS / 100.0,
-              value: listing.shipping_cents.to_i.positive? ? format("%.2f", listing.shipping_dollars) : nil,
-              placeholder: "0.00" %>
-        <p class="field-hint">Optional. Added to the buyer’s total. Leave blank for pickup or to arrange later.</p>
+        <div class="flex items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <%= money_field form, :shipping_dollars,
+                  step: "0.01",
+                  min: 0,
+                  max: Listing::MAX_SHIPPING_CENTS / 100.0,
+                  value: listing.shipping_cents.to_i.positive? ? format("%.2f", listing.shipping_dollars) : nil,
+                  placeholder: "0.00",
+                  disabled: listing.free_shipping?,
+                  data: { free_shipping_target: "fee" } %>
+          </div>
+          <label class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-medium text-ink-700">
+            <%= form.check_box :free_shipping,
+                  class: "listing-ring h-4 w-4 rounded border-ink-300 text-ink-900 focus:ring-2",
+                  data: { action: "free-shipping#toggle", free_shipping_target: "checkbox" } %>
+            Free shipping
+          </label>
+        </div>
+        <p class="field-hint" data-free-shipping-target="hint"><%= listing.free_shipping? ? "Buyers see Free shipping and aren’t charged extra." : "Optional. Added to the buyer’s total. Leave blank for pickup or to arrange later." %></p>
       </div>
     </div>
 

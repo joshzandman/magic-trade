@@ -408,6 +408,20 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal listing.price_cents + 800, listing.total_cents
   end
 
+  test "free shipping zeros the fee and is not charged shipping" do
+    listing = listings(:active_wand)
+    listing.shipping_dollars = "8.00"
+    listing.free_shipping = true
+    assert listing.valid?
+
+    assert listing.free_shipping?
+    assert_equal 0, listing.shipping_cents
+    assert_equal 0, listing.shipping_us_cents
+    assert_equal 0, listing.shipping_ca_cents
+    assert_not listing.charged_shipping?
+    assert_equal listing.price_cents, listing.total_cents
+  end
+
   test "sold listings are viewable but not listed as for sale" do
     listing = listings(:sold_item)
     assert listing.publicly_viewable?

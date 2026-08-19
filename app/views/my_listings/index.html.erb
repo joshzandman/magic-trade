@@ -65,8 +65,8 @@
           <p class="my-listings-price">
             <% if listing.price_cents.present? %>
               $<%= number_with_precision(listing.price_dollars, precision: 2) %>
-              <% if listing.charged_shipping? %>
-                <small><%= shipping_fee_summary(listing) %></small>
+              <% if (shipping = shipping_fee_summary(listing)).present? %>
+                <small><%= shipping %></small>
               <% end %>
             <% else %>
               <small>No price</small>

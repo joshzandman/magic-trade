@@ -86,6 +86,7 @@ class Listing < ApplicationRecord
 
   before_validation :assign_slug
   before_validation :normalize_demo_video_url
+  before_validation :apply_free_shipping
   before_validation :sync_shipping_columns
   before_save :assign_demo_video_title, if: :will_save_change_to_demo_video_url?
   before_save :clear_featured_when_sold
@@ -343,7 +344,7 @@ class Listing < ApplicationRecord
   end
 
   def charged_shipping?
-    shipping_us_cents.to_i.positive? || shipping_ca_cents.to_i.positive?
+    !free_shipping? && (shipping_us_cents.to_i.positive? || shipping_ca_cents.to_i.positive?)
   end
 
   def total_cents
@@ -626,6 +627,12 @@ class Listing < ApplicationRecord
     return unless self.class.reserved_slug?(slug)
 
     errors.add(:slug, "is reserved")
+  end
+
+  def apply_free_shipping
+    return unless free_shipping?
+
+    self.shipping_dollars = 0
   end
 
   def dollars_to_cents(value)

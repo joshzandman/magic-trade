@@ -23,7 +23,9 @@ module ApplicationHelper
   end
 
   def shipping_fee_summary(listing)
-    return if listing.blank? || !listing.charged_shipping?
+    return if listing.blank?
+    return "Free shipping" if listing.free_shipping?
+    return unless listing.charged_shipping?
 
     "+ $#{number_with_precision(listing.shipping_dollars, precision: 2)} shipping"
   end

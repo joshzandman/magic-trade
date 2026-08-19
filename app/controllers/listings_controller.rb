@@ -159,7 +159,7 @@ class ListingsController < ApplicationController
   def listing_attributes
     params.require(:listing).permit(
       :title, :created_by, :description, :demo_video_url, :condition, :includes_instructions, :price_dollars,
-      :shipping_dollars,
+      :shipping_dollars, :free_shipping,
       :offers_enabled, :offer_min_dollars
     )
   end

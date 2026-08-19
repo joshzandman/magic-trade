@@ -439,6 +439,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='listing[shipping_us_dollars]']", count: 0
     assert_select "input[name='listing[shipping_ca_dollars]']", count: 0
     assert_match "Flat shipping fee", response.body
+    assert_select "input[name='listing[free_shipping]'][type=checkbox]:not([checked])"
+    assert_match "Free shipping", response.body
   end
 
   test "buyer sees the flat shipping fee without a total" do
@@ -450,6 +452,16 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Total", response.body
     assert_select "input[name=ship_to][value=CA]", count: 0
     assert_match "Buy with PayPal — $48.00", response.body
+  end
+
+  test "buyer sees free shipping on the listing" do
+    listings(:active_wand).update!(free_shipping: true, shipping_dollars: "8.00")
+    sign_in_as users(:buyer)
+    get listing_url(listings(:active_wand)), headers: geo_headers("US")
+    assert_response :success
+    assert_match "Free shipping", response.body
+    assert_no_match "+ $8.00 shipping", response.body
+    assert_match "Buy with PayPal — $40.00", response.body
   end
 
   test "new is available when signed in without creating a record" do
@@ -650,6 +662,27 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "No instructions included", listing.instructions_label
     get listing_url(listing)
     assert_match "No instructions included", response.body
+  end
+
+  test "create with free shipping zeros a posted fee" do
+    sign_in_as users(:seller)
+    post listings_url, params: {
+      listing: {
+        title: "Shipped free",
+        created_by: "Vernon",
+        condition: "good",
+        price_dollars: "30.00",
+        shipping_dollars: "8.00",
+        free_shipping: "1",
+        publish: "0"
+      }
+    }
+    listing = Listing.order(:id).last
+    assert listing.free_shipping?
+    assert_equal 0, listing.shipping_cents
+    assert_not listing.charged_shipping?
+    get listing_url(listing)
+    assert_match "Free shipping", response.body
   end
 
   test "create ignores a posted retail price" do
