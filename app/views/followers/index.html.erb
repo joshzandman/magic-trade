@@ -1,0 +1,36 @@
+<% content_for :title, "Followers — MagicShire" %>
+
+<div class="mb-6">
+  <%= link_to "← Back to profile", user_path(@user), class: "text-sm font-medium text-ink-500 hover:text-ink-800" %>
+  <h1 class="page-title mt-2">Followers</h1>
+  <p class="mt-2 text-sm text-ink-500">People following you. Only you can see this list.</p>
+</div>
+
+<% if @follows.any? %>
+  <div class="card max-w-xl overflow-hidden">
+    <% @follows.each do |follow| %>
+      <% follower = follow.follower %>
+      <%= link_to user_path(follower), class: "flex items-center gap-3 border-b border-ink-100 px-4 py-3 last:border-b-0 transition hover:bg-ink-50/70" do %>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-xs font-semibold text-white" aria-hidden="true">
+          <%= user_initials(follower) %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-semibold text-ink-900">
+            <%= follower.display_name %>
+            <% if follower.inactive? %>
+              <span class="badge-danger ml-1 align-middle">is no longer active</span>
+            <% end %>
+          </p>
+          <p class="truncate text-xs text-ink-500">/<%= follower.username %></p>
+        </div>
+        <time class="shrink-0 text-[11px] text-ink-400" datetime="<%= follow.created_at.iso8601 %>">
+          <%= time_ago_in_words(follow.created_at) %> ago
+        </time>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card max-w-xl border-dashed p-8 text-center text-sm text-ink-500">
+    No followers yet. When someone follows you, they’ll show up here.
+  </div>
+<% end %>

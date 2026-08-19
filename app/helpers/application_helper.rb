@@ -135,6 +135,14 @@ module ApplicationHelper
     tag.span "*", class: "req", "aria-hidden": true
   end
 
+  def profile_followers_count(user)
+    label = pluralize(user.followers.count, "follower")
+    return label unless Current.user&.id == user.id
+
+    link_to label, user_followers_path(user),
+          class: "font-medium text-ink-700 underline decoration-ink-200 underline-offset-2 hover:text-ink-950"
+  end
+
   def user_initials(user)
     letters = [ user.first_name, user.last_name ].filter_map { |part| part.to_s.strip.first&.upcase }
     return letters.join if letters.any?

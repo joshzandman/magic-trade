@@ -66,6 +66,7 @@ Rails.application.routes.draw do
 
   get "purchases", to: "orders#index", as: :purchases
   get "sold", to: "orders#sold", as: :sold
+  post "sold/request_reviews", to: "orders#request_reviews", as: :request_reviews_sold
 
   resources :orders, only: :show do
     member do
@@ -126,5 +127,6 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  get "/:username/followers", to: "followers#index", as: :user_followers, constraints: { username: User::USERNAME_ROUTE }
   get "/:username", to: "users#show", as: :user, constraints: { username: User::USERNAME_ROUTE }
 end

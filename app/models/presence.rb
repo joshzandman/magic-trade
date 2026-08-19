@@ -107,6 +107,8 @@ class Presence < ApplicationRecord
       "Order"
     when %r{\A/admin/}
       "Admin"
+    when %r{\A/[^/]+/followers\z}
+      "Followers"
     else
       username = path.delete_prefix("/").split("/", 2).first
       if path.count("/") == 1 && username.present?

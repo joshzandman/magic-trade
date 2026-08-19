@@ -10,6 +10,7 @@ class Order < ApplicationRecord
   STATUSES = %w[open paid cancelled disputed refunded].freeze
   PAYPAL_RETURN_PURPOSE = :paypal_return
   PAYPAL_RETURN_EXPIRES_IN = 2.hours
+  REVIEW_REQUEST_WAIT = 4.days
 
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }
   validates :shipping_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -25,6 +26,17 @@ class Order < ApplicationRecord
   scope :open_orders, -> { where(status: "open") }
   # Purchases / Sold: finished payments, including later refunds.
   scope :recorded, -> { where(status: %w[paid refunded]) }
+  scope :review_requestable, -> {
+    requested_listing_ids = where.not(review_requested_at: nil).select(:listing_id)
+
+    paid
+      .where.missing(:rating)
+      .where("orders.paid_at <= ?", REVIEW_REQUEST_WAIT.ago)
+      .where(review_requested_at: nil)
+      .where.not(listing_id: requested_listing_ids)
+      .joins(:buyer)
+      .merge(User.not_banned.not_deleted)
+  }
 
   def paid?
     status == "paid"
@@ -68,6 +80,24 @@ class Order < ApplicationRecord
 
   def rateable_by?(user)
     paid? && user.present? && buyer_id == user.id && rating.blank?
+  end
+
+  def review_requestable?
+    return false unless paid?
+    return false if rating.present?
+    return false if buyer.blank? || buyer.inactive?
+    return false unless sold_long_enough_for_review_request?
+    return false if review_already_requested_for_listing?
+
+    true
+  end
+
+  def review_already_requested_for_listing?
+    self.class.where(listing_id: listing_id).where.not(review_requested_at: nil).exists?
+  end
+
+  def sold_long_enough_for_review_request?
+    paid_at.present? && paid_at <= REVIEW_REQUEST_WAIT.ago
   end
 
   def self.total_paid_cents

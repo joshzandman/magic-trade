@@ -23,6 +23,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "img.profile-banner-image"
     assert_match "Upload photo", response.body
     assert_match "New background", response.body
+    assert_select "a[href=?]", user_followers_path(users(:seller)), text: "1 follower"
   end
 
   test "upload a custom banner stays a preview until confirmed" do

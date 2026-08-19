@@ -41,6 +41,7 @@ class User < ApplicationRecord
     search up assets rails login logout signup signin sign-up sign-in
     iso browse help about settings account accounts dashboard live
     how-it-works how_it_works favicon robots sitemap api new edit
+    followers follower
   ].freeze
 
   scope :admins, -> { where(role: "admin") }

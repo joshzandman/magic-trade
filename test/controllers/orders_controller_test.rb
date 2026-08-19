@@ -37,6 +37,41 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match contact_order_path(orders(:paid_sale)), response.body
     assert_match "Message buyer", response.body
     assert_no_match orders(:open_checkout).listing.title, response.body
+    assert_select "form[action=?]", request_reviews_sold_path
+    assert_match "Request reviews", response.body
+  end
+
+  test "sold page hides request reviews until a sale is four days old" do
+    orders(:paid_sale).update!(paid_at: 2.days.ago)
+    sign_in_as users(:seller)
+    get sold_url
+    assert_response :success
+    assert_select "form[action=?]", request_reviews_sold_path, count: 0
+    assert_no_match "Request reviews", response.body
+  end
+
+  test "seller can request reviews from unrated buyers" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+
+    assert_difference -> { order.buyer.notifications.where(kind: "review_request").count }, 1 do
+      post request_reviews_sold_url
+    end
+
+    assert_redirected_to sold_url
+    assert_match(/asked 1 buyer/i, flash[:notice].to_s)
+    follow_redirect!
+    assert_no_match "Request reviews", response.body
+  end
+
+  test "buyer cannot request reviews" do
+    sign_in_as users(:buyer)
+
+    assert_no_difference -> { Notification.where(kind: "review_request").count } do
+      post request_reviews_sold_url
+    end
+    assert_redirected_to sold_url
+    assert_match(/no buyers left/i, flash[:alert].to_s)
   end
 
   test "refunded orders stay on purchases and sold" do

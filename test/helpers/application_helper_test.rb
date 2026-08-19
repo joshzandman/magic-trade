@@ -53,6 +53,19 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "Used ebony wand sold", live_event_activity_title(LiveEvent.new(kind: "sale", title: "Used ebony wand sold", actor: users(:buyer)))
   end
 
+  test "profile_followers_count links for the owner" do
+    seller = users(:seller)
+    Current.session = Session.new(user: seller)
+    html = profile_followers_count(seller)
+    assert_includes html, user_followers_path(seller)
+    assert_includes html, "1 follower"
+  end
+
+  test "profile_followers_count is plain text for everyone else" do
+    Current.session = Session.new(user: users(:buyer))
+    assert_equal "1 follower", profile_followers_count(users(:seller))
+  end
+
   test "browse_listings_path keeps sort from the browse referer" do
     @request.host = "www.example.com"
     @request.env["HTTP_REFERER"] = "http://www.example.com/listings?sort=views_desc"

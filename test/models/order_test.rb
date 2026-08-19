@@ -28,6 +28,43 @@ class OrderTest < ActiveSupport::TestCase
     assert_not order.valid?
   end
 
+  test "review_requestable is paid, unrated, old enough, and never asked" do
+    order = orders(:paid_sale)
+    assert order.review_requestable?
+    assert_includes Order.review_requestable, order
+
+    Rating.create!(
+      order: order,
+      listing: order.listing,
+      buyer: order.buyer,
+      seller: order.seller,
+      score: 5
+    )
+    assert_not order.reload.review_requestable?
+    assert_not_includes Order.review_requestable, order
+  end
+
+  test "sales newer than four days are not review_requestable" do
+    order = orders(:paid_sale)
+    order.update!(paid_at: 3.days.ago)
+    assert_not order.review_requestable?
+    assert_not_includes Order.review_requestable, order
+  end
+
+  test "a listing that was already asked is never review_requestable again" do
+    order = orders(:paid_sale)
+    order.update!(review_requested_at: 8.days.ago)
+    assert_not order.review_requestable?
+    assert_not_includes Order.review_requestable, order
+  end
+
+  test "refunded orders are not review_requestable" do
+    order = orders(:paid_sale)
+    order.update!(status: "refunded")
+    assert_not order.review_requestable?
+    assert_not_includes Order.review_requestable, order
+  end
+
   test "mailing address copy text excludes email" do
     order = orders(:paid_sale)
     order.ship_to_email = "ship@example.com"

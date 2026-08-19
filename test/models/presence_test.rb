@@ -7,6 +7,7 @@ class PresenceTest < ActiveSupport::TestCase
     assert_equal "Browse", Presence.page_label("/listings")
     assert_equal listing.title, Presence.page_label("/listings/#{listing.slug}")
     assert_equal users(:seller).display_name, Presence.page_label("/#{users(:seller).username}")
+    assert_equal "Followers", Presence.page_label("/#{users(:seller).username}/followers")
   end
 
   test "journey only grows when the path changes" do

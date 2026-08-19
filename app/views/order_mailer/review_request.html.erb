@@ -1,0 +1,20 @@
+<p>Hi <%= @buyer.display_name %>,</p>
+
+<p>
+  Please leave me a review for “<strong><%= @order.listing.title %></strong>”
+  when you have a minute.
+</p>
+
+<p>
+  It only takes a second, and it really helps other magicians know what to expect.
+  I hope the piece has been treating you well.
+</p>
+
+<p><%= link_to "Leave a review", order_url(@order) %></p>
+
+<p>
+  Thanks so much,<br>
+  <%= @seller.display_name %>
+</p>
+
+<p>— MagicShire</p>

@@ -164,12 +164,9 @@
           <%= link_to "Wishlist", wishlist_items_path, class: "nav-link whitespace-nowrap" %>
         <% end %>
         <%= link_to "Search", search_path, class: "nav-link whitespace-nowrap" %>
-        <% if authenticated? %>
-          <%= link_to "Alerts", notifications_path, class: "nav-link whitespace-nowrap" %>
-          <% if Current.user.admin? %>
-            <%= render "shared/admin_nav", nav_class: "nav-link whitespace-nowrap" %>
-          <% end %>
-        <% else %>
+        <% if authenticated? && Current.user.admin? %>
+          <%= render "shared/admin_nav", nav_class: "nav-link whitespace-nowrap" %>
+        <% elsif !authenticated? %>
           <%= link_to "How it works", how_it_works_path, class: "nav-link whitespace-nowrap" %>
         <% end %>
       </nav>

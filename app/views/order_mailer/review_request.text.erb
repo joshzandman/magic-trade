@@ -1,0 +1,12 @@
+Hi <%= @buyer.display_name %>,
+
+Please leave me a review for “<%= @order.listing.title %>” when you have a minute.
+
+It only takes a second, and it really helps other magicians know what to expect. I hope the piece has been treating you well.
+
+Leave a review: <%= order_url(@order) %>
+
+Thanks so much,
+<%= @seller.display_name %>
+
+— MagicShire
