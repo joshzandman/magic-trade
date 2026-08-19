@@ -6,7 +6,7 @@
   <div class="p-3 pb-0">
     <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100">
       <% if listing.cover_photo.present? %>
-        <%= image_tag listing.cover_photo, alt: listing.title, class: "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" %>
+        <%= image_tag listing.cover_photo, alt: listing.display_title, class: "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" %>
       <% else %>
         <div class="flex h-full w-full items-center justify-center text-lg text-slate-300">✦</div>
       <% end %>
@@ -28,9 +28,12 @@
   </div>
 
   <div class="flex flex-1 flex-col px-4 pb-4 pt-3">
-    <h3 class="h-[2.75em] overflow-hidden text-[13px] font-semibold uppercase leading-snug tracking-wide text-slate-500 break-words line-clamp-2" title="<%= listing.title %>">
+    <h3 class="truncate text-[13px] font-semibold uppercase leading-snug tracking-wide text-slate-500" title="<%= listing.title %>">
       <%= listing.title %>
     </h3>
+    <% if listing.created_by.present? %>
+      <p class="mt-0.5 truncate text-[11px] font-medium text-slate-400">by <%= listing.created_by %></p>
+    <% end %>
     <div class="mt-2 flex items-baseline gap-1.5">
       <p class="text-lg font-bold text-slate-900">
         $<%= number_with_precision(listing.price_dollars, precision: 2) %>
@@ -57,6 +60,6 @@
 <%= link_to listing_path(listing, (local_assigns[:from_profile] ? { from: local_assigns[:from_profile].to_param } : {})),
       class: card_classes,
       data: { turbo_frame: "_top" },
-      aria: { label: sold ? "#{listing.title} (sold)" : listing.title } do %>
+      aria: { label: sold ? "#{listing.display_title} (sold)" : listing.display_title } do %>
   <%= content %>
 <% end %>

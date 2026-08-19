@@ -8,6 +8,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listings_url
     assert_response :success
     assert_match listings(:active_wand).title, response.body
+    assert_match "by #{listings(:active_wand).created_by}", response.body
     assert_no_match listings(:draft_item).title, response.body
   end
 

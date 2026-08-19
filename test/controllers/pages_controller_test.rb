@@ -5,6 +5,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_response :success
     assert_match listings(:active_wand).title, response.body
+    assert_match "by #{listings(:active_wand).created_by}", response.body
     assert_select "title", text: SeoHelper::DEFAULT_TITLE
     assert_select "meta[name=description][content=?]", SeoHelper::DEFAULT_DESCRIPTION
     assert_select "link[rel=canonical][href=?]", root_url
@@ -35,7 +36,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     sold_title_pos = response.body.index(listings(:sold_item).title)
     assert latest_pos < sold_pos
     assert sold_pos < sold_title_pos
-    assert_select "a[href=?][aria-label=?]", listing_path(listings(:sold_item)), "#{listings(:sold_item).title} (sold)"
+    assert_select "a[href=?][aria-label=?]", listing_path(listings(:sold_item)), "#{listings(:sold_item).display_title} (sold)"
   end
 
   test "home hides recently sold when there are no paid sales" do
