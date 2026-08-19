@@ -66,8 +66,11 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match listings(:active_wand).title, response.body
     assert_no_match listings(:cheap_silks).title, response.body
 
-    get listing_url(listings(:active_wand))
+    get listing_url(listings(:active_wand)), headers: { "HTTP_REFERER" => listings_url(category: "cards") }
     assert_select "a[href=?]", listings_path(category: "cards"), text: "← Back to browse"
+
+    get listing_url(listings(:active_wand)), headers: { "HTTP_REFERER" => edit_listing_url(listings(:active_wand)) }
+    assert_select "a[href=?]", listings_path, text: "← Back to browse"
 
     get listings_url
     assert_match listings(:active_wand).title, response.body

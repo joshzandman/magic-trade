@@ -119,13 +119,9 @@ class ListingsController < ApplicationController
 
   def remembered_listings_category
     requested = params[:category].to_s
-    if requested.blank? || requested == "all"
-      session.delete(:listings_category)
-      return
-    end
+    return if requested.blank? || requested == "all"
     return unless Listing::CATEGORIES.key?(requested)
 
-    session[:listings_category] = requested
     requested
   end
 

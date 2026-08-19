@@ -116,6 +116,13 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal listings_path, browse_listings_path
   end
 
+  test "browse_listings_path does not reuse a leftover session category" do
+    @request.host = "www.example.com"
+    session[:listings_category] = "coins"
+    @request.env["HTTP_REFERER"] = "http://www.example.com/listings/used-ebony-wand/edit"
+    assert_equal listings_path, browse_listings_path
+  end
+
   test "live_event_href rebuilds allowlisted paths" do
     event = LiveEvent.new(url: "/orders/12")
     assert_equal order_path(12), live_event_href(event)

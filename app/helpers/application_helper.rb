@@ -72,11 +72,7 @@ module ApplicationHelper
   end
 
   def browse_return_params
-    from_referer = browse_params_from_referer
-    return from_referer unless from_referer.nil?
-
-    category = session[:listings_category].to_s
-    Listing::CATEGORIES.key?(category) ? { category: category } : {}
+    browse_params_from_referer || {}
   end
 
   def browse_params_from_referer
