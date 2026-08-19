@@ -42,6 +42,7 @@ class Listing < ApplicationRecord
   MAX_RETAIL_PRICE_CENTS = 2_000_000
   MAX_SHIPPING_CENTS = 50_000
   MAX_PHOTOS = 3
+  NEWEST_ORDER_SQL = "COALESCE(listings.published_at, listings.created_at) DESC".freeze
   SHIP_TO_COUNTRIES = %w[US CA].freeze
   SLUG_MAX = 80
   SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
@@ -89,6 +90,7 @@ class Listing < ApplicationRecord
   before_validation :apply_free_shipping
   before_validation :sync_shipping_columns
   before_save :assign_demo_video_title, if: :will_save_change_to_demo_video_url?
+  before_save :stamp_published_at
   before_save :clear_featured_when_sold
 
   SORTS = {
@@ -100,7 +102,8 @@ class Listing < ApplicationRecord
   scope :pending, -> { where(status: "pending") }
   scope :sold, -> { where(status: "sold") }
   scope :profile_visible, -> { where(status: %w[active sold]) }
-  scope :newest, -> { order(created_at: :desc) }
+  # Live recency: when it went on the floor, not when the draft row was created.
+  scope :newest, -> { order(Arel.sql(NEWEST_ORDER_SQL), id: :desc) }
 
   # Paid sales, newest first. Sold cards stay non-linkable on public pages.
   def self.recently_sold(limit: 8)
@@ -119,7 +122,7 @@ class Listing < ApplicationRecord
   end
   scope :price_high_to_low, -> { order(price_cents: :desc, created_at: :desc) }
   scope :price_low_to_high, -> { order(price_cents: :asc, created_at: :desc) }
-  scope :most_viewed, -> { order(views_count: :desc, created_at: :desc) }
+  scope :most_viewed, -> { order(views_count: :desc).order(Arel.sql(NEWEST_ORDER_SQL), id: :desc) }
   scope :featured_first, -> { order(featured: :desc) }
 
   def self.sorted_by(key)
@@ -598,6 +601,13 @@ class Listing < ApplicationRecord
 
   def clear_featured_when_sold
     self.featured = false if sold?
+  end
+
+  def stamp_published_at
+    return unless will_save_change_to_status?
+    return unless status == "active"
+
+    self.published_at = Time.current
   end
 
   def assign_slug

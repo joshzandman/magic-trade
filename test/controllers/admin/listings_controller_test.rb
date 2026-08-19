@@ -30,6 +30,7 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/live/i, email.subject)
     assert_redirected_to admin_root_url
     assert @listing.reload.active?
+    assert @listing.published_at.present?
     assert_equal "cards", @listing.category
     assert_match(/Approved/i, flash[:notice].to_s)
     assert LiveEvent.exists?(kind: "listing", actor: @listing.user)

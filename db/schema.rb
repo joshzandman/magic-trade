@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_19_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_19_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -103,6 +103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_180000) do
     t.json "photos_order", default: [], null: false
     t.integer "price_cents"
     t.string "product_url"
+    t.datetime "published_at"
     t.boolean "rare", default: false, null: false
     t.integer "retail_price_cents"
     t.integer "shipping_ca_cents", default: 0, null: false
@@ -116,6 +117,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_180000) do
     t.integer "views_count", default: 0, null: false
     t.index ["category"], name: "index_listings_on_category"
     t.index ["featured"], name: "index_listings_on_featured"
+    t.index ["published_at"], name: "index_listings_on_published_at"
     t.index ["rare"], name: "index_listings_on_rare"
     t.index ["slug"], name: "index_listings_on_slug", unique: true
     t.index ["status"], name: "index_listings_on_status"

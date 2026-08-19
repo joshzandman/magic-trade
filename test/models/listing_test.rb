@@ -297,6 +297,31 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal [ newer, older, listings(:active_wand) ], ordered.to_a
   end
 
+  test "approving an old draft lists it as newest" do
+    stale = listings(:draft_item)
+    stale.update_columns(created_at: 3.weeks.ago, updated_at: 3.weeks.ago)
+    stale.update!(status: "pending")
+    listings(:active_wand).update_columns(created_at: 1.day.ago, published_at: 1.day.ago)
+    listings(:expensive_deck).update_columns(created_at: 2.days.ago, published_at: 2.days.ago)
+    listings(:cheap_silks).update_columns(created_at: 3.days.ago, published_at: 3.days.ago)
+
+    stale.approve!(category: "cards")
+
+    assert stale.reload.published_at.present?
+    assert_operator stale.published_at, :>, 1.minute.ago
+    assert_equal stale, Listing.active.newest.first
+    assert_equal stale, Listing.active.sorted_by("latest").first
+  end
+
+  test "editing a live listing does not change published_at" do
+    listing = listings(:active_wand)
+    listing.update_columns(published_at: 1.week.ago)
+    was = listing.reload.published_at
+
+    listing.update!(title: "Still the same listing")
+    assert_equal was.to_i, listing.reload.published_at.to_i
+  end
+
   test "sorted_by pins featured listings first regardless of sort" do
     cheap = listings(:cheap_silks)
     expensive = listings(:expensive_deck)
