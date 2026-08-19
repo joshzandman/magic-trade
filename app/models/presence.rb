@@ -33,7 +33,7 @@ class Presence < ApplicationRecord
   validates :guest_token, uniqueness: true, allow_nil: true
   validate :member_or_guest
 
-  scope :online, -> { where("seen_at > ?", TTL.ago).order(seen_at: :desc) }
+  scope :online, -> { where("seen_at > ?", TTL.ago).order(created_at: :desc, id: :desc) }
   scope :members, -> { where.not(user_id: nil) }
   scope :guests, -> { where(user_id: nil) }
 

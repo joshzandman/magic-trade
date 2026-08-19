@@ -33,6 +33,17 @@ class PresenceTest < ActiveSupport::TestCase
     assert_equal "Austin, TX", presence.reload.location_label
   end
 
+  test "online order stays put when someone heartbeats again" do
+    first = Presence.heartbeat!(user: users(:buyer), path: "/")
+    travel 2.seconds
+    second = Presence.heartbeat!(user: users(:seller), path: "/listings")
+    assert_equal [ second.id, first.id ], Presence.online.map(&:id)
+
+    travel 2.seconds
+    Presence.heartbeat!(user: users(:buyer), path: "/")
+    assert_equal [ second.id, first.id ], Presence.online.map(&:id)
+  end
+
   test "presence locals include today's unique visit total" do
     Presence.heartbeat!(user: users(:buyer), path: "/")
     Presence.heartbeat!(user: users(:buyer), path: "/listings")
