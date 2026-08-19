@@ -14,8 +14,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Sell your used magic effects and keep 100% of the money!", response.body
     assert_select "a[href=?]", listings_path, text: "Browse listings"
     assert_select "a[href=?]", how_it_works_path, text: "How it works"
-    assert_match "Community sales", response.body
-    assert_no_match "Everything is free to use!", response.body
+    assert_no_match "Community sales", response.body
   end
 
   test "robots.txt allows public pages and points at the sitemap" do

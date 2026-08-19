@@ -4,8 +4,6 @@ class PagesController < ApplicationController
   def home
     @listings = Listing.active.featured_first.newest.limit(12)
     @sold_listings = Listing.recently_sold(limit: 8)
-    @total_traded_cents = Order.total_paid_cents
-    @paid_orders_count = Order.paid.count
   end
 
   def terms

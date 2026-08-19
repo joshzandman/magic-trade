@@ -53,7 +53,7 @@ body {
   }
 
   body {
-    --ms-asset-rev: 36;
+    --ms-asset-rev: 39;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -1270,9 +1270,9 @@ body {
   .hero-cinematic-copy {
     position: relative;
     z-index: 1;
-    display: grid;
-    gap: 1.75rem;
-    align-items: end;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     max-width: 72rem;
     min-height: 28rem;
     margin-inline: auto;
@@ -1298,80 +1298,6 @@ body {
     line-height: 1.6;
   }
 
-  .hero-stat {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem 1.1rem;
-    align-items: start;
-    width: min(28rem, 100%);
-    padding: 1.45rem 1.55rem 1.5rem;
-    border: 1px solid rgb(255 236 214 / 0.42);
-    border-radius: 1.15rem;
-    background: linear-gradient(165deg, rgb(247 221 184 / 0.34) 0%, rgb(232 168 136 / 0.28) 55%, rgb(212 132 120 / 0.30) 100%);
-    box-shadow: 0 18px 40px rgb(28 12 20 / 0.18);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-  }
-
-  .hero-stat-icon {
-    display: flex;
-    width: 2.85rem;
-    height: 2.85rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.8rem;
-    background: rgb(255 244 230 / 0.22);
-    color: #fff4e6;
-  }
-
-  .hero-stat-icon svg {
-    width: 1.45rem;
-    height: 1.45rem;
-  }
-
-  .hero-stat-copy {
-    min-width: 0;
-  }
-
-  .hero-stat-label {
-    color: rgb(255 244 230 / 0.88);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    line-height: 1;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .hero-stat-body {
-    margin-top: 0.35rem;
-    color: #fff8ee;
-    font-size: 1.05rem;
-    line-height: 1.4;
-  }
-
-  .hero-stat-body--strong {
-    color: #fff8ee;
-    font-weight: 600;
-  }
-
-  .hero-stat-total {
-    margin-top: 0.35rem;
-    color: #fff8ee;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 3.4vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-
-  .hero-stat-meta {
-    margin-top: 0.25rem;
-    color: rgb(255 236 214 / 0.78);
-    font-size: 0.875rem;
-  }
-
   @media (min-width: 640px) {
     .hero-cinematic-stage {
       min-height: 32rem;
@@ -1390,14 +1316,9 @@ body {
     }
 
     .hero-cinematic-copy {
-      grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.85fr);
       min-height: 36rem;
       padding-top: 7rem;
       padding-bottom: 3.5rem;
-    }
-
-    .hero-stat {
-      justify-self: end;
     }
   }
 
