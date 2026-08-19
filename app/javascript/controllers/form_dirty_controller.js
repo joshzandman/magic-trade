@@ -107,6 +107,7 @@ export default class extends Controller {
     const data = new FormData(this.element)
     const keys = [
       "listing[title]",
+      "listing[created_by]",
       "listing[description]",
       "listing[demo_video_url]",
       "listing[condition]",
