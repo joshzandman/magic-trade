@@ -100,7 +100,10 @@
     </div>
 
     <div>
-      <%= form.label :created_by, class: "label" do %>Created by <%= req %><% end %>
+      <%= form.label :created_by, class: "label" do %>
+        Created by <%= req %>
+        <span class="font-normal normal-case tracking-normal text-ink-500">(You can’t list your own creations)</span>
+      <% end %>
       <%= form.text_field :created_by,
             required: true,
             maxlength: 80,

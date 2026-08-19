@@ -463,6 +463,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".listing-show-detail"
     assert_select ".listing-form-title", count: 2
     assert_select "label", text: /Created by/
+    assert_match "You can’t list your own creations", response.body
     assert_select "input[name='listing[created_by]'][required]"
     assert_select "select[name='listing[condition]'] option[value='']", text: /Select condition/
     assert_select "select[name='listing[condition]'] option[value=good][selected]", count: 0
