@@ -12,6 +12,15 @@
 
 <%= render "form", listing: @listing %>
 
+<% if Current.user&.admin? %>
+  <div class="listing-show listing-theme mt-8">
+    <div class="hidden lg:block" aria-hidden="true"></div>
+    <div class="listing-show-detail space-y-5">
+      <%= render "admin/listings/section", listing: @listing, standalone: true %>
+    </div>
+  </div>
+<% end %>
+
 <% if @listing.removable? %>
   <div class="listing-show mt-8">
     <div class="hidden lg:block" aria-hidden="true"></div>

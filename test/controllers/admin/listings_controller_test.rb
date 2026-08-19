@@ -157,6 +157,58 @@ class Admin::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, Listing.where(featured: true).count
   end
 
+  test "return to draft requires admin" do
+    listing = listings(:active_wand)
+    sign_in_as users(:seller)
+    post return_to_draft_admin_listing_url(listing)
+    assert_redirected_to root_url
+    assert listing.reload.active?
+  end
+
+  test "admin can send a live listing to draft" do
+    listing = listings(:active_wand)
+    sign_in_as users(:admin)
+
+    assert_emails 1 do
+      post return_to_draft_admin_listing_url(listing), params: { reason: "Needs a clearer title." }
+    end
+
+    assert_redirected_to listing_url(listing)
+    assert listing.reload.draft?
+    assert_match(/draft/i, flash[:notice].to_s)
+    email = ActionMailer::Base.deliveries.last
+    assert_match "Needs a clearer title.", email.body.encoded
+  end
+
+  test "admin can send a removed listing to draft" do
+    listing = listings(:cheap_silks)
+    listing.soft_remove!
+    sign_in_as users(:admin)
+
+    post return_to_draft_admin_listing_url(listing)
+    assert listing.reload.draft?
+  end
+
+  test "admin cannot send a sold listing to draft" do
+    listing = listings(:sold_item)
+    sign_in_as users(:admin)
+
+    post return_to_draft_admin_listing_url(listing)
+    assert listing.reload.sold?
+    assert_redirected_to listing_url(listing)
+    assert_match(/sold/i, flash[:alert].to_s)
+  end
+
+  test "admin cannot send an existing draft to draft" do
+    listing = listings(:cheap_silks)
+    listing.update!(status: "draft")
+    sign_in_as users(:admin)
+
+    post return_to_draft_admin_listing_url(listing)
+    assert listing.reload.draft?
+    assert_match(/already a draft/i, flash[:alert].to_s)
+  end
+
   test "rare requires admin" do
     listing = listings(:active_wand)
     sign_in_as users(:seller)

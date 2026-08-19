@@ -1,0 +1,56 @@
+<%# locals: listing:, standalone: false %>
+<% sold_view = listing.sold? %>
+<% standalone = local_assigns.fetch(:standalone, false) %>
+<section class="<%= standalone ? "space-y-5" : "listing-admin space-y-5" %>">
+  <h2 class="listing-form-kicker">Admin</h2>
+  <% unless listing.publicly_visible? || listing.sold? %>
+    <p class="field-hint"><%= listing.status.humanize %> — not visible to buyers</p>
+  <% end %>
+
+  <% if local_assigns.fetch(:show_edit, false) %>
+    <div>
+      <%= link_to "Edit listing", edit_listing_path(listing), class: "btn-secondary" %>
+    </div>
+  <% end %>
+
+  <% if listing.pending? %>
+    <%= render "admin/listings/approve_form", listing: listing, embedded: true %>
+    <%= render "admin/listings/reject_form", listing: listing, embedded: true %>
+  <% else %>
+    <%= render "admin/listings/category_form", listing: listing %>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <% if sold_view %>
+      <button type="button" class="listing-admin-pill listing-admin-pill--feature" disabled>
+        <%= listing.featured? ? "Remove featured flag" : "Add featured flag" %>
+      </button>
+    <% elsif listing.featured? %>
+      <%= button_to "Remove featured flag", unfeature_admin_listing_path(listing), method: :post,
+            class: "listing-admin-pill listing-admin-pill--feature cursor-pointer",
+            form: { class: "inline" } %>
+    <% else %>
+      <%= button_to "Add featured flag", feature_admin_listing_path(listing), method: :post,
+            class: "listing-admin-pill listing-admin-pill--feature cursor-pointer",
+            form: { class: "inline" } %>
+    <% end %>
+
+    <% if sold_view %>
+      <button type="button" class="listing-admin-pill listing-admin-pill--rare" disabled>
+        <%= listing.rare? ? "Remove rare flag" : "Add rare flag" %>
+      </button>
+    <% elsif listing.rare? %>
+      <%= button_to "Remove rare flag", unrare_admin_listing_path(listing), method: :post,
+            class: "listing-admin-pill listing-admin-pill--rare cursor-pointer",
+            form: { class: "inline" } %>
+    <% else %>
+      <%= button_to "Add rare flag", rare_admin_listing_path(listing), method: :post,
+            class: "listing-admin-pill listing-admin-pill--rare cursor-pointer",
+            form: { class: "inline" } %>
+    <% end %>
+  </div>
+
+  <% if listing.returnable_to_draft? && !listing.pending? %>
+    <%= render "admin/listings/return_to_draft_form", listing: listing %>
+  <% end %>
+</section>

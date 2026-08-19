@@ -22,7 +22,7 @@
         data: {
           controller: "form-dirty",
           form_dirty_track_value: listing.persisted?,
-          form_dirty_gate_value: listing.persisted? && (listing.active? || listing.pending?),
+          form_dirty_gate_value: listing.persisted? && (listing.active? || listing.pending? || listing.sold?),
           action: "photo-manager:updated->form-dirty#photosUpdated photo-manager:order-changed->form-dirty#orderChanged change->form-dirty#sync"
         }
       } do |form| %>
@@ -96,7 +96,8 @@
             required: true,
             maxlength: 120,
             class: "listing-form-title",
-            placeholder: "Title" %>
+            placeholder: "Title",
+            data: { controller: "page-scroll-field" } %>
     </div>
 
     <div>
@@ -108,7 +109,8 @@
             required: true,
             maxlength: 80,
             class: "listing-form-title",
-            placeholder: "Creator" %>
+            placeholder: "Creator",
+            data: { controller: "page-scroll-field" } %>
     </div>
 
     <div>
@@ -182,7 +184,7 @@
       </div>
     </div>
 
-    <% skip_tos = listing.persisted? && Current.user&.tos_accepted_at.present? %>
+    <% skip_tos = listing.sold? || (listing.persisted? && Current.user&.tos_accepted_at.present?) %>
     <% unless skip_tos %>
       <div class="<%= listing.persisted? ? "hidden" : "" %>"
            data-form-dirty-target="tosSection">
@@ -206,10 +208,11 @@
     <% end %>
 
     <% can_publish = Current.user&.can_sell? %>
+    <% sold = listing.persisted? && listing.sold? %>
     <% live = listing.persisted? && listing.active? %>
     <% pending_review = listing.persisted? && listing.pending? %>
     <% primary_action_label =
-         if live
+         if sold || live
            "Update listing"
          elsif pending_review && Current.user&.admin?
            "Update and approve"
@@ -218,8 +221,8 @@
          else
            "Publish listing"
          end %>
-    <%# Grey the primary action until the form changes on live and pending listings. Drafts can always publish. %>
-    <% gate_publish_on_dirty = live || pending_review %>
+    <%# Grey the primary action until the form changes on live, pending, and sold listings. Drafts can always publish. %>
+    <% gate_publish_on_dirty = live || pending_review || sold %>
     <% if pending_review %>
       <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
         <p class="font-medium">Awaiting admin approval</p>
@@ -227,10 +230,10 @@
       </div>
     <% end %>
     <div class="flex flex-wrap items-center gap-3 border-t listing-border pt-5">
-      <% unless live || pending_review %>
+      <% unless live || pending_review || sold %>
         <%= form.button "Save draft", name: "listing[publish]", value: "0", class: "btn-secondary" %>
       <% end %>
-      <% if can_publish %>
+      <% if sold || can_publish %>
         <%= form.button primary_action_label,
               name: "listing[publish]",
               value: "1",
@@ -250,7 +253,7 @@
             (from_my_listings? ? my_listings_path : (listing.persisted? ? listing_path(listing) : listings_path)),
             class: "btn-ghost" %>
     </div>
-    <% unless can_publish %>
+    <% unless sold || can_publish %>
       <p class="text-sm text-amber-800">
         Add your <%= link_to "PayPal email in Profile", profile_path, class: "font-medium underline" %>
         before publishing so buyers know where to pay. You can still save a draft.

@@ -30,4 +30,19 @@ class ListingMailerTest < ActionMailer::TestCase
     assert_match "Add a photo of the gimmick.", email.body.encoded
     assert_match "/listings/#{listing.to_param}/edit", email.body.encoded
   end
+
+  test "returned_to_draft includes the admin message" do
+    listing = listings(:active_wand)
+    email = ListingMailer.returned_to_draft(listing, reason: "Please use your own photos.")
+
+    assert_emails 1 do
+      email.deliver_now
+    end
+
+    assert_equal [ listing.user.email_address ], email.to
+    assert_equal "Your listing was returned to draft: “#{listing.title}”", email.subject
+    assert_match listing.title, email.body.encoded
+    assert_match "Please use your own photos.", email.body.encoded
+    assert_match "/listings/#{listing.to_param}/edit", email.body.encoded
+  end
 end

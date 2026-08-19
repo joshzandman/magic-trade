@@ -1,0 +1,14 @@
+<%# locals: listing: %>
+<%= form_with url: return_to_draft_admin_listing_path(listing), method: :post do %>
+  <p class="label">Send to draft</p>
+  <p class="field-hint !mt-0 mb-2">Takes this listing off the marketplace. The seller can edit and publish again.</p>
+  <%= label_tag :reason, "Message to seller", class: "sr-only" %>
+  <%= text_area_tag :reason, nil,
+        rows: 3,
+        maxlength: 1000,
+        placeholder: "Optional. Tell the seller why.",
+        class: "input" %>
+  <%= submit_tag "Send to draft",
+        class: "btn-secondary mt-3 cursor-pointer",
+        data: { turbo_confirm: "Return this listing to draft? Buyers won’t see it until it’s published again." } %>
+<% end %>

@@ -1,7 +1,8 @@
-<%# locals: listing:, compact: false %>
+<%# locals: listing:, compact: false, embedded: false %>
 <% compact = local_assigns.fetch(:compact, false) %>
+<% embedded = local_assigns.fetch(:embedded, false) %>
 <%= form_with url: approve_admin_listing_path(listing), method: :post,
-      class: compact ? "space-y-2 text-left" : "mt-3 max-w-md space-y-3" do %>
+      class: compact ? "space-y-2 text-left" : (embedded ? nil : "mt-3 max-w-md space-y-3") do %>
   <div>
     <label for="category_<%= listing.id %>" class="<%= compact ? "sr-only" : "label" %>">
       Category<% unless compact %> <%= req %><% end %>
@@ -14,5 +15,5 @@
           class: compact ? "input !px-2.5 !py-1.5 text-xs" : "input" %>
   </div>
   <%= submit_tag compact ? "Approve" : "Approve listing",
-        class: compact ? "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" : "btn-primary cursor-pointer" %>
+        class: compact ? "btn-primary !px-3 !py-1.5 text-xs cursor-pointer" : "btn-primary #{embedded ? "mt-3" : ""} cursor-pointer" %>
 <% end %>

@@ -95,6 +95,7 @@ Rails.application.routes.draw do
         post :unfeature
         post :rare
         post :unrare
+        post :return_to_draft
       end
     end
     resources :users, only: %i[index show] do

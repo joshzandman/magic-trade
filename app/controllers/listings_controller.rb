@@ -165,6 +165,8 @@ class ListingsController < ApplicationController
   end
 
   def assign_status!(listing)
+    return if listing.sold?
+
     if publishing?
       if Current.user.inactive?
         listing.errors.add(:base, "This account is no longer active.")

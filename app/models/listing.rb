@@ -459,25 +459,56 @@ class Listing < ApplicationRecord
     raise "Only pending listings can be rejected" unless pending?
 
     note = reason.to_s.strip.presence
-    update!(status: "draft")
-    clear_pending_approval_alerts!
-    path = Rails.application.routes.url_helpers.edit_listing_path(self)
-    body = note || "An admin returned this listing to draft. Edit and publish again when ready."
-    Notification.notify!(
-      user: user,
-      kind: "system",
-      title: "Not approved: “#{title}”",
-      body: body,
-      url: path,
-      notifiable: self
+    move_to_draft!
+    notify_returned_to_draft!(
+      title: "Not approved: “#{self.title}”",
+      body: note || "An admin returned this listing to draft. Edit and publish again when ready."
     )
     email_seller_listing_rejected!(note)
+  end
+
+  def returnable_to_draft?
+    persisted? && !draft? && !sold? && !purchased?
+  end
+
+  def return_to_draft!(reason: nil)
+    raise "Listing is already a draft" if draft?
+    raise "Sold listings can’t be returned to draft" if sold? || purchased?
+
+    note = reason.to_s.strip.presence
+    move_to_draft!
+    notify_returned_to_draft!(
+      title: "Returned to draft: “#{title}”",
+      body: note || "An admin returned this listing to draft. Edit and publish again when ready."
+    )
+    email_seller_listing_returned_to_draft!(note)
   end
 
   def clear_pending_approval_alerts!
     Notification.where(kind: "listing_pending", notifiable: self).delete_all
   end
   private :clear_pending_approval_alerts!
+
+  def move_to_draft!
+    transaction do
+      update!(status: "draft", featured: false)
+      offers.open.find_each(&:cancel_for_sale!)
+    end
+    clear_pending_approval_alerts!
+  end
+  private :move_to_draft!
+
+  def notify_returned_to_draft!(title:, body:)
+    Notification.notify!(
+      user: user,
+      kind: "system",
+      title: title,
+      body: body,
+      url: Rails.application.routes.url_helpers.edit_listing_path(self),
+      notifiable: self
+    )
+  end
+  private :notify_returned_to_draft!
 
   def email_seller_listing_rejected!(reason)
     return if user.blank? || user.deleted?
@@ -488,6 +519,16 @@ class Listing < ApplicationRecord
     Rails.logger.error("[mail] listing rejected email failed listing=#{id} to=#{user.email_address}: #{e.class}: #{e.message}")
   end
   private :email_seller_listing_rejected!
+
+  def email_seller_listing_returned_to_draft!(reason)
+    return if user.blank? || user.deleted?
+    return if user.email_address.blank?
+
+    ListingMailer.returned_to_draft(self, reason: reason).deliver_now
+  rescue StandardError => e
+    Rails.logger.error("[mail] listing returned to draft email failed listing=#{id} to=#{user.email_address}: #{e.class}: #{e.message}")
+  end
+  private :email_seller_listing_returned_to_draft!
 
   def owned_by?(user)
     user.present? && user_id == user.id

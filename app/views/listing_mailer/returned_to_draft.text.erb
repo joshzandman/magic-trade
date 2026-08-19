@@ -1,0 +1,15 @@
+Hi <%= @seller.display_name %>,
+
+Your listing "<%= @listing.title %>" was returned to draft and is no longer visible in the marketplace.
+
+<% if @reason.present? -%>
+A note from MagicShire:
+
+<%= @reason %>
+<% else -%>
+Edit the listing and publish again when it’s ready for another review.
+<% end -%>
+
+<%= edit_listing_url(@listing) %>
+
+— MagicShire

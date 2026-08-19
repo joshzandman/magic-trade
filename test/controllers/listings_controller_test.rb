@@ -129,15 +129,15 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listing_url(listing)
     assert_response :success
     assert_match "Featured", response.body
-    assert_match "Remove featured", response.body
+    assert_match "Remove featured flag", response.body
   end
 
   test "show does not display feature toggle to non-admins" do
     listing = listings(:active_wand)
     get listing_url(listing)
     assert_response :success
-    assert_no_match "Mark as Featured", response.body
-    assert_no_match "Remove featured", response.body
+    assert_select "form[action=?]", feature_admin_listing_path(listing), count: 0
+    assert_no_match "Remove featured flag", response.body
   end
 
   test "show displays rare flag and admin toggle for admin" do
@@ -148,14 +148,14 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listing_url(listing)
     assert_response :success
     assert_match "Rare", response.body
-    assert_match "Remove rare", response.body
+    assert_match "Remove rare flag", response.body
   end
 
   test "show does not display rare toggle to non-admins" do
     listing = listings(:active_wand)
     get listing_url(listing)
     assert_response :success
-    assert_no_match "Mark as Rare", response.body
+    assert_select "form[action=?]", rare_admin_listing_path(listing), count: 0
     assert_no_match "Remove rare", response.body
   end
 
@@ -828,8 +828,32 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "admin can open edit" do
     sign_in_as users(:admin)
+    listing = listings(:active_wand)
+    get edit_listing_url(listing)
+    assert_response :success
+    assert_select "h2", "Admin"
+    assert_select "form[action=?]", feature_admin_listing_path(listing)
+    assert_select "form[action=?]", return_to_draft_admin_listing_path(listing)
+  end
+
+  test "seller edit does not show admin section" do
+    sign_in_as users(:seller)
     get edit_listing_url(listings(:active_wand))
     assert_response :success
+    assert_select "h2", text: "Admin", count: 0
+    assert_select "form[action=?]", feature_admin_listing_path(listings(:active_wand)), count: 0
+  end
+
+  test "seller cannot edit a sold listing" do
+    sign_in_as users(:seller)
+    listing = listings(:sold_item)
+    get edit_listing_url(listing)
+    assert_redirected_to listing_url(listing)
+    assert_match(/can’t be edited/i, flash[:alert].to_s)
+
+    patch listing_url(listing), params: { listing: { title: "Nope", publish: "1" } }
+    assert_redirected_to listing_url(listing)
+    assert_equal "Already sold hat", listing.reload.title
   end
 
   test "admin can open edit on a sold listing" do
@@ -837,6 +861,14 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     listing = listings(:sold_item)
     get edit_listing_url(listing)
     assert_response :success
+    assert_select "h2", "Admin"
+    assert_select "form[action=?]", feature_admin_listing_path(listing), count: 0
+    assert_select "button[disabled]", text: /Add featured flag/
+    assert_select "form[action=?]", return_to_draft_admin_listing_path(listing), count: 0
+    assert_select "form[data-form-dirty-gate-value='true']"
+    assert_select "button[type=submit][name='listing[publish]'][value='1'][disabled]", text: /Update listing/
+    assert_no_match "Save draft", response.body
+    assert_no_match "Publish listing", response.body
   end
 
   test "admin can update a sold listing without unselling it" do
@@ -1073,7 +1105,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listing_url(listings(:sold_item))
     assert_response :success
     assert_select "form[action=?]", feature_admin_listing_path(listings(:sold_item)), count: 0
-    assert_select "button[disabled]", text: /Mark as Featured/
+    assert_select "button[disabled]", text: /Add featured flag/
     assert_select "a[href=?]", edit_listing_path(listings(:sold_item)), text: "Edit listing"
   end
 
@@ -1083,6 +1115,16 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listing_url(listing)
     assert_response :success
     assert_select "a[href=?]", edit_listing_path(listing), text: "Edit listing"
+    assert_select "h2", "Admin"
+    assert_select "form[action=?]", return_to_draft_admin_listing_path(listing)
+    assert_select "textarea[name=reason]"
+  end
+
+  test "admin send to draft form is hidden on sold listings" do
+    sign_in_as users(:admin)
+    get listing_url(listings(:sold_item))
+    assert_response :success
+    assert_select "form[action=?]", return_to_draft_admin_listing_path(listings(:sold_item)), count: 0
   end
 
   test "removed listing show is hidden from public" do

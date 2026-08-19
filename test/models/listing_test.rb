@@ -585,6 +585,58 @@ class ListingTest < ActiveSupport::TestCase
     assert_match(/clearer photos/i, email.body.encoded)
   end
 
+  test "return_to_draft moves a live listing to draft and notifies the seller" do
+    listing = listings(:active_wand)
+    listing.update!(featured: true)
+    seller = listing.user
+    offer = Offer.create!(
+      listing: listing,
+      buyer: users(:buyer),
+      seller: seller,
+      amount_cents: listing.price_cents - 500,
+      last_offered_by: "buyer"
+    )
+
+    assert_emails 1 do
+      assert_difference -> { seller.notifications.where(kind: "system").count }, 1 do
+        listing.return_to_draft!(reason: "Photos look AI generated")
+      end
+    end
+
+    assert listing.reload.draft?
+    assert_not listing.featured?
+    assert_equal "cancelled", offer.reload.status
+    note = seller.notifications.where(kind: "system").order(:id).last
+    assert_match(/Returned to draft/i, note.title)
+    assert_match(/AI generated/i, note.body)
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ seller.email_address ], email.to
+    assert_match(/returned to draft/i, email.subject)
+    assert_match(/AI generated/i, email.body.encoded)
+  end
+
+  test "return_to_draft can send a removed listing back to draft" do
+    listing = listings(:cheap_silks)
+    listing.soft_remove!
+
+    listing.return_to_draft!
+    assert listing.reload.draft?
+  end
+
+  test "return_to_draft rejects sold listings" do
+    listing = listings(:sold_item)
+    error = assert_raises(RuntimeError) { listing.return_to_draft! }
+    assert_match(/sold/i, error.message)
+    assert listing.reload.sold?
+  end
+
+  test "return_to_draft rejects listings that are already drafts" do
+    listing = listings(:draft_item)
+    error = assert_raises(RuntimeError) { listing.return_to_draft! }
+    assert_match(/already a draft/i, error.message)
+    assert listing.reload.draft?
+  end
+
   test "reject clears pending approval alerts for that listing" do
     admin = users(:admin)
     admin.update!(email_address: AppConfig.admin_notify_email)
