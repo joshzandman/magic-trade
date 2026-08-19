@@ -53,7 +53,7 @@ body {
   }
 
   body {
-    --ms-asset-rev: 31;
+    --ms-asset-rev: 36;
     @apply bg-white text-ink-900 antialiased;
   }
 
@@ -1270,13 +1270,13 @@ body {
   .hero-cinematic-copy {
     position: relative;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    display: grid;
+    gap: 1.75rem;
+    align-items: end;
     max-width: 72rem;
     min-height: 28rem;
     margin-inline: auto;
-    padding: 5.5rem 1rem 6.75rem;
+    padding: 5.5rem 1rem 2.75rem;
   }
 
   .hero-cinematic-title {
@@ -1298,48 +1298,36 @@ body {
     line-height: 1.6;
   }
 
-  .hero-cinematic-dock {
-    display: grid;
-    gap: 0.7rem;
-    max-width: 72rem;
-    margin: -2.35rem auto 0;
-    padding: 0 1rem;
-    position: relative;
-    z-index: 2;
-  }
-
   .hero-stat {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.7rem 0.8rem;
+    gap: 1rem 1.1rem;
     align-items: start;
-    padding: 0.85rem 1rem;
-    border: 1px solid rgb(92 122 58 / 0.55);
-    border-radius: 0.9rem;
-    background: linear-gradient(180deg, #2c3f1c 0%, #1a2812 100%);
-    box-shadow: 0 16px 36px rgb(10 16 6 / 0.32);
-  }
-
-  .hero-stat--accent {
-    border-color: rgb(168 140 58 / 0.45);
-    background: linear-gradient(165deg, #3a4f22 0%, #243318 58%, #1c2a14 100%);
+    width: min(28rem, 100%);
+    padding: 1.45rem 1.55rem 1.5rem;
+    border: 1px solid rgb(255 236 214 / 0.42);
+    border-radius: 1.15rem;
+    background: linear-gradient(165deg, rgb(247 221 184 / 0.34) 0%, rgb(232 168 136 / 0.28) 55%, rgb(212 132 120 / 0.30) 100%);
+    box-shadow: 0 18px 40px rgb(28 12 20 / 0.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   .hero-stat-icon {
     display: flex;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.85rem;
+    height: 2.85rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 0.65rem;
-    background: rgb(198 161 74 / 0.16);
-    color: #e3c36a;
+    border-radius: 0.8rem;
+    background: rgb(255 244 230 / 0.22);
+    color: #fff4e6;
   }
 
   .hero-stat-icon svg {
-    width: 1.2rem;
-    height: 1.2rem;
+    width: 1.45rem;
+    height: 1.45rem;
   }
 
   .hero-stat-copy {
@@ -1347,41 +1335,41 @@ body {
   }
 
   .hero-stat-label {
-    color: #d7e3b8;
-    font-size: 0.68rem;
+    color: rgb(255 244 230 / 0.88);
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     line-height: 1;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   .hero-stat-body {
-    margin-top: 0.15rem;
-    color: #e7eed6;
-    font-size: 0.875rem;
-    line-height: 1.35;
+    margin-top: 0.35rem;
+    color: #fff8ee;
+    font-size: 1.05rem;
+    line-height: 1.4;
   }
 
   .hero-stat-body--strong {
-    color: #fff8e6;
+    color: #fff8ee;
     font-weight: 600;
   }
 
   .hero-stat-total {
-    margin-top: 0.1rem;
-    color: #fff8e6;
+    margin-top: 0.35rem;
+    color: #fff8ee;
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
     font-weight: 600;
     letter-spacing: -0.03em;
-    line-height: 1.1;
+    line-height: 1.05;
   }
 
   .hero-stat-meta {
-    margin-top: 0.1rem;
-    color: #c3d19a;
-    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    color: rgb(255 236 214 / 0.78);
+    font-size: 0.875rem;
   }
 
   @media (min-width: 640px) {
@@ -1392,12 +1380,7 @@ body {
     .hero-cinematic-copy {
       min-height: 32rem;
       padding-inline: 1.5rem;
-      padding-bottom: 6.25rem;
-    }
-
-    .hero-cinematic-dock {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      padding-inline: 1.5rem;
+      padding-bottom: 3rem;
     }
   }
 
@@ -1407,9 +1390,14 @@ body {
     }
 
     .hero-cinematic-copy {
+      grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.85fr);
       min-height: 36rem;
       padding-top: 7rem;
-      padding-bottom: 6.75rem;
+      padding-bottom: 3.5rem;
+    }
+
+    .hero-stat {
+      justify-self: end;
     }
   }
 

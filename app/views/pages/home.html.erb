@@ -33,76 +33,53 @@
     <div class="hero-cinematic-veil" aria-hidden="true"></div>
 
     <div class="hero-cinematic-copy">
-      <h1 class="hero-cinematic-title">
-        A cozy place to buy &amp; sell used magic effects.
-      </h1>
-      <p class="hero-cinematic-lede">
-        Sell your used magic effects and keep 100% of the money!
-      </p>
-      <div class="mt-7 flex flex-wrap items-center gap-3">
-        <%= link_to "Browse listings", listings_path, class: "btn-on-dark-solid" %>
-        <%= link_to "How it works", how_it_works_path, class: "btn-on-dark" %>
-        <% if authenticated? %>
-          <%= link_to "Sell an item", new_listing_path, class: "btn-on-dark" %>
-        <% else %>
-          <%= link_to "Create account", new_registration_path, class: "btn-on-dark" %>
-        <% end %>
+      <div class="hero-cinematic-main">
+        <h1 class="hero-cinematic-title">
+          A cozy place to buy &amp; sell used magic effects.
+        </h1>
+        <p class="hero-cinematic-lede">
+          Sell your used magic effects and keep 100% of the money!
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <%= link_to "Browse listings", listings_path, class: "btn-on-dark-solid" %>
+          <%= link_to "How it works", how_it_works_path, class: "btn-on-dark" %>
+          <% if authenticated? %>
+            <%= link_to "Sell an item", new_listing_path, class: "btn-on-dark" %>
+          <% else %>
+            <%= link_to "Create account", new_registration_path, class: "btn-on-dark" %>
+          <% end %>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <div class="hero-cinematic-dock">
-    <div class="hero-stat">
-      <span class="hero-stat-icon" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
-        </svg>
-      </span>
-      <div class="hero-stat-copy">
-        <p class="hero-stat-label">List</p>
-        <p class="hero-stat-body">Use today's most popular selling tools.</p>
-      </div>
-    </div>
-    <div class="hero-stat">
-      <span class="hero-stat-icon" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
-        </svg>
-      </span>
-      <div class="hero-stat-copy">
-        <p class="hero-stat-label">Get paid</p>
-        <p class="hero-stat-body">Buyers pay you directly. Keep 100% of the profit!</p>
-      </div>
-    </div>
-    <div class="hero-stat hero-stat--accent">
-      <span class="hero-stat-icon" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
-        </svg>
-      </span>
-      <div class="hero-stat-copy">
-        <p class="hero-stat-label">Community sales</p>
-        <% if @total_traded_cents.to_i >= 10_000 %>
-          <p class="hero-stat-total">
-            $<%= number_with_precision(@total_traded_cents / 100.0, precision: 2, delimiter: ",") %>
-          </p>
-          <p class="hero-stat-meta">
-            Total paid to sellers
-            <% if @paid_orders_count.positive? %>
-              · <%= pluralize(@paid_orders_count, "sale") %>
-            <% end %>
-          </p>
-        <% else %>
-          <p class="hero-stat-body hero-stat-body--strong">We're just getting started!</p>
-        <% end %>
+      <div class="hero-stat">
+        <span class="hero-stat-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+          </svg>
+        </span>
+        <div class="hero-stat-copy">
+          <p class="hero-stat-label">Community sales</p>
+          <% if @total_traded_cents.to_i >= 10_000 %>
+            <p class="hero-stat-total">
+              $<%= number_with_precision(@total_traded_cents / 100.0, precision: 2, delimiter: ",") %>
+            </p>
+            <p class="hero-stat-meta">
+              Total paid to sellers
+              <% if @paid_orders_count.positive? %>
+                · <%= pluralize(@paid_orders_count, "sale") %>
+              <% end %>
+            </p>
+          <% else %>
+            <p class="hero-stat-body hero-stat-body--strong">We're just getting started!</p>
+          <% end %>
+        </div>
       </div>
     </div>
   </div>
 </section>
 <% end %>
 
-<section class="mb-4 mt-2 flex items-end justify-between gap-4">
+<section class="mb-4 mt-8 flex items-end justify-between gap-4">
   <div>
     <h2 class="section-title">Latest listings</h2>
     <p class="mt-1 text-sm text-ink-500">Pre-owned magic effects from the community</p>
