@@ -131,6 +131,8 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:buyer)
     get root_url
     assert_response :success
+    assert_select "a[href=?]", user_path(users(:buyer)), text: users(:buyer).display_name
+    assert_select "a[href=?]", profile_path, text: "Edit profile"
     assert_select "a[href=?]", purchases_path, text: "Purchases"
     assert_select "a[href=?]", sold_path, text: "Sold"
     assert_select "a[href=?]", sold_path(filter: "to_ship"), count: 0

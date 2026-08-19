@@ -104,7 +104,10 @@
                    role="menu"
                    aria-label="My Account">
                 <div class="menu-head px-4 py-3">
-                  <p class="truncate text-sm font-semibold text-white"><%= Current.user.display_name %></p>
+                  <%= link_to Current.user.display_name, user_path(Current.user),
+                        class: "block truncate text-sm font-semibold text-white transition hover:text-gold-200",
+                        role: "menuitem",
+                        data: { action: "dropdown#hide" } %>
                   <%= link_to "Edit profile", profile_path,
                         class: "mt-0.5 inline-block text-xs font-medium text-gold-300 underline decoration-gold-500/60 underline-offset-2 transition hover:text-gold-200",
                         data: { action: "dropdown#hide" } %>
