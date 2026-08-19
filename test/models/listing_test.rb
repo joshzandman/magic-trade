@@ -60,6 +60,22 @@ class ListingTest < ActiveSupport::TestCase
     assert_equal original, listing.to_param
   end
 
+  test "display_title includes the creator" do
+    listing = listings(:active_wand)
+    assert_equal "Used ebony wand by Dai Vernon", listing.display_title
+
+    listing.created_by = nil
+    assert_equal "Used ebony wand", listing.display_title
+  end
+
+  test "publish requires created_by" do
+    listing = listings(:draft_item)
+    listing.created_by = nil
+    listing.status = "active"
+    assert_not listing.valid?
+    assert_includes listing.errors[:created_by], "can't be blank"
+  end
+
   test "from_param! finds by slug or numeric id" do
     listing = listings(:active_wand)
     assert_equal listing, Listing.from_param!(listing.slug)
@@ -232,8 +248,8 @@ class ListingTest < ActiveSupport::TestCase
     wand = listings(:active_wand)
     silks = listings(:cheap_silks)
 
-    assert_equal "Used ebony wand — MagicShire", wand.seo_title
-    assert_equal "Jewel-tone silks — MagicShire", silks.seo_title
+    assert_equal "Used ebony wand by Dai Vernon — MagicShire", wand.seo_title
+    assert_equal "Jewel-tone silks by Duane Henry — MagicShire", silks.seo_title
     assert_not_equal wand.seo_description, silks.seo_description
     assert_includes wand.seo_description, "Light stage wear"
     assert_includes wand.seo_description, "$40.00"
@@ -474,6 +490,7 @@ class ListingTest < ActiveSupport::TestCase
       listing = Listing.new(
         user: seller,
         title: "Created active listing",
+        created_by: "Test Creator",
         description: "Live now",
         condition: "good",
         price_cents: 2_500,
@@ -516,6 +533,7 @@ class ListingTest < ActiveSupport::TestCase
       listing = Listing.new(
         user: seller,
         title: "Seeded live listing",
+        created_by: "Test Creator",
         description: "Live now",
         condition: "good",
         price_cents: 2_500,
@@ -618,6 +636,7 @@ class ListingTest < ActiveSupport::TestCase
     listing = Listing.new(
       user: users(:seller),
       title: "No photo",
+      created_by: "Test Creator",
       condition: "good",
       price_cents: 2_000,
       currency: "USD",

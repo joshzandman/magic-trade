@@ -38,6 +38,7 @@ class SellerPaypalWorkflowTest < ActionDispatch::IntegrationTest
     patch listing_url(draft), params: {
       listing: {
         title: draft.title,
+        created_by: "Test Creator",
         description: draft.description,
         condition: draft.condition,
         price_dollars: format("%.2f", draft.price_dollars),
@@ -67,6 +68,7 @@ class SellerPaypalWorkflowTest < ActionDispatch::IntegrationTest
     patch listing_url(draft), params: {
       listing: {
         title: draft.title,
+        created_by: "Test Creator",
         description: draft.description,
         condition: draft.condition,
         price_dollars: format("%.2f", draft.price_dollars),

@@ -177,6 +177,7 @@ products.each do |attrs|
   listing = Listing.find_or_initialize_by(user: attrs[:seller], title: attrs[:title])
   listing.assign_attributes(
     description: attrs[:description],
+    created_by: attrs[:created_by].presence || "Unknown creator",
     condition: attrs[:condition],
     price_cents: attrs[:price_cents],
     currency: "USD",

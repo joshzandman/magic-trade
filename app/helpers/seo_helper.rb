@@ -55,7 +55,7 @@ module SeoHelper
     {
       "@context" => "https://schema.org",
       "@type" => "Product",
-      "name" => listing.title,
+      "name" => listing.display_title,
       "description" => listing.seo_description,
       "url" => listing_url(listing),
       "image" => images.presence,

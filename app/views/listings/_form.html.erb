@@ -91,11 +91,21 @@
     <% end %>
 
     <div>
-      <%= form.label :title, class: "sr-only" do %>Title <%= req %><% end %>
+      <%= form.label :title, class: "label" do %>Title <%= req %><% end %>
       <%= form.text_field :title,
             required: true,
+            maxlength: 120,
             class: "listing-form-title",
             placeholder: "Title" %>
+    </div>
+
+    <div>
+      <%= form.label :created_by, class: "label" do %>Created by <%= req %><% end %>
+      <%= form.text_field :created_by,
+            required: true,
+            maxlength: 80,
+            class: "listing-form-title",
+            placeholder: "Creator" %>
     </div>
 
     <div>

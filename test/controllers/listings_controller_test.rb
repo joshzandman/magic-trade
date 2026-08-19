@@ -168,7 +168,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     listing = listings(:active_wand)
     get listing_url(listing)
     assert_response :success
-    assert_match listing.title, response.body
+    assert_match listing.display_title, response.body
+    assert_match "Used ebony wand by Dai Vernon", response.body
     assert_match %r{/listings/#{listing.slug}\z}, listing_url(listing)
   end
 
@@ -460,7 +461,9 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.listing-show.listing-form"
     assert_select "form.listing-theme.listing-show"
     assert_select ".listing-show-detail"
-    assert_select ".listing-form-title"
+    assert_select ".listing-form-title", count: 2
+    assert_select "label", text: /Created by/
+    assert_select "input[name='listing[created_by]'][required]"
     assert_select "select[name='listing[condition]'] option[value='']", text: /Select condition/
     assert_select "select[name='listing[condition]'] option[value=good][selected]", count: 0
     assert_select "select[name='listing[condition]'] option[value=like_new][selected]", count: 0
@@ -550,6 +553,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     patch listing_url(draft), params: {
       listing: {
         title: draft.title,
+        created_by: "Test Creator",
         description: draft.description,
         condition: draft.condition,
         price_dollars: "30.00",
@@ -571,6 +575,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     patch listing_url(draft), params: {
       listing: {
         title: draft.title,
+        created_by: "Test Creator",
         description: draft.description,
         condition: draft.condition,
         price_dollars: "30.00",
@@ -671,6 +676,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
         post listings_url, params: {
           listing: {
             title: "Brand new effect for sale",
+            created_by: "Test Creator",
             description: "Great condition",
             condition: "like_new",
             price_dollars: "42.00",
@@ -703,6 +709,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
         post listings_url, params: {
           listing: {
             title: "Admin listed this themselves",
+            created_by: "Test Creator",
             description: "No review needed",
             condition: "good",
             price_dollars: "25.00",
@@ -728,6 +735,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
       post listings_url, params: {
         listing: {
           title: "No photo publish",
+          created_by: "Test Creator",
           condition: "good",
           price_dollars: "20.00",
           publish: "1",
@@ -745,6 +753,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
       post listings_url, params: {
         listing: {
           title: "No tos",
+          created_by: "Test Creator",
           condition: "good",
           price_dollars: "20.00",
           publish: "1",

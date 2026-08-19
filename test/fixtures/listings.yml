@@ -1,6 +1,7 @@
 active_wand:
   user: seller
   title: Used ebony wand
+  created_by: Dai Vernon
   slug: used-ebony-wand
   description: Light stage wear, solid condition.
   condition: good
@@ -11,6 +12,7 @@ active_wand:
 expensive_deck:
   user: seller
   title: Marked deck worker
+  created_by: Ted Lesley
   slug: marked-deck-worker
   description: Walkaround ready.
   condition: like_new
@@ -21,6 +23,7 @@ expensive_deck:
 cheap_silks:
   user: other_seller
   title: Jewel-tone silks
+  created_by: Duane Henry
   slug: jewel-tone-silks
   description: Dozen silks.
   condition: good
@@ -31,6 +34,7 @@ cheap_silks:
 draft_item:
   user: seller
   title: Draft only listing
+  created_by: Demo Creator
   slug: draft-only-listing
   description: Not public.
   condition: poor
@@ -41,6 +45,7 @@ draft_item:
 sold_item:
   user: seller
   title: Already sold hat
+  created_by: Dante
   slug: already-sold-hat
   description: Gone.
   condition: good

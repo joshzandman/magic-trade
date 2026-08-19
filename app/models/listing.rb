@@ -51,6 +51,8 @@ class Listing < ApplicationRecord
   # Publishing / non-draft rows still require a real title and price.
   validates :title, length: { maximum: 120 }, allow_blank: true
   validates :title, presence: true, unless: :draft?
+  validates :created_by, length: { maximum: 80 }, allow_blank: true
+  validates :created_by, presence: true, unless: :draft?
   validates :slug, uniqueness: { case_sensitive: false }, allow_blank: true
   validates :slug, presence: true, unless: :draft?
   validates :slug, format: { with: SLUG_FORMAT }, allow_blank: true
@@ -162,6 +164,7 @@ class Listing < ApplicationRecord
       .where(
         <<~SQL.squish,
           LOWER(listings.title) LIKE :term
+          OR LOWER(COALESCE(listings.created_by, '')) LIKE :term
           OR LOWER(COALESCE(listings.description, '')) LIKE :term
           OR LOWER(COALESCE(users.first_name, '')) LIKE :term
           OR LOWER(COALESCE(users.last_name, '')) LIKE :term
@@ -351,8 +354,14 @@ class Listing < ApplicationRecord
     total_cents / 100.0
   end
 
+  def display_title
+    return title if created_by.blank?
+
+    "#{title} by #{created_by}"
+  end
+
   def seo_title
-    "#{title} — MagicShire"
+    "#{display_title} — MagicShire"
   end
 
   def seo_description

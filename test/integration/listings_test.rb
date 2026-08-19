@@ -43,6 +43,7 @@ class ListingsTest < ActionDispatch::IntegrationTest
     post listings_url, params: {
       listing: {
         title: "Publish me",
+        created_by: "Test Creator",
         description: "Ready",
         condition: "good",
         price_dollars: "20.00",
@@ -59,6 +60,7 @@ class ListingsTest < ActionDispatch::IntegrationTest
     post listings_url, params: {
       listing: {
         title: "Published gimmick",
+        created_by: "Test Creator",
         description: "Ready",
         condition: "like_new",
         price_dollars: "55.00",
