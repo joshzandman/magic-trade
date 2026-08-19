@@ -102,6 +102,8 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get order_url(order)
     assert_response :success
     assert_select "a[href=?]", contact_order_path(order), text: "Message seller"
+    assert_no_match "Request review", response.body
+    assert_no_match "Requested", response.body
   end
 
   test "order show includes message action for seller" do
@@ -110,6 +112,19 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get order_url(order)
     assert_response :success
     assert_select "a[href=?]", contact_order_path(order), text: "Message buyer"
+    assert_select "form[action=?]", request_review_order_path(order)
+    assert_match "Request review", response.body
+  end
+
+  test "order show shows requested after the seller asks" do
+    sign_in_as users(:seller)
+    order = orders(:paid_sale)
+    post request_review_order_url(order), headers: { "HTTP_REFERER" => order_url(order) }
+    assert_redirected_to order_url(order)
+    assert_equal "A request has been sent!", flash[:notice]
+    follow_redirect!
+    assert_select "form[action=?]", request_review_order_path(order), count: 0
+    assert_match "Requested", response.body
   end
 
   test "account dropdown links to purchases and sold" do
