@@ -1151,6 +1151,8 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", "Admin"
     assert_select "form[action=?]", return_to_draft_admin_listing_path(listing)
     assert_select "textarea[name=reason]"
+    assert_match "Buy with PayPal", response.body
+    assert_select "form[action=?]", listing_orders_path(listing)
   end
 
   test "admin send to draft form is hidden on sold listings" do

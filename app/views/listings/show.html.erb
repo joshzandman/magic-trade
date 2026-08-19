@@ -305,8 +305,6 @@
             Add your <%= link_to "PayPal email in Profile", edit_profile_path, class: "underline font-medium" %> so buyers know where to pay.
           </p>
         <% end %>
-      <% elsif Current.user&.admin? && !@public_preview %>
-        <%# Edit listing and other admin tools are in the Admin section. %>
       <% elsif @listing.active? %>
         <% if !marketplace_region_allowed? %>
           <%= render "shared/region_notice", intent: :purchase %>
