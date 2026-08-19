@@ -25,6 +25,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match contact_order_path(orders(:paid_sale)), response.body
     assert_match "Message seller", response.body
     assert_no_match orders(:open_checkout).listing.title, response.body
+    assert_no_match "Request review", response.body
   end
 
   test "seller sees paid sales on sold page" do
@@ -37,41 +38,45 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_match contact_order_path(orders(:paid_sale)), response.body
     assert_match "Message buyer", response.body
     assert_no_match orders(:open_checkout).listing.title, response.body
-    assert_select "form[action=?]", request_reviews_sold_path
-    assert_match "Request reviews", response.body
+    assert_select "form[action=?]", request_review_order_path(orders(:paid_sale))
+    assert_match "Request review", response.body
+    assert_no_match "Request reviews", response.body
   end
 
-  test "sold page hides request reviews until a sale is four days old" do
+  test "sold page hides request review until a sale is four days old" do
     orders(:paid_sale).update!(paid_at: 2.days.ago)
     sign_in_as users(:seller)
     get sold_url
     assert_response :success
-    assert_select "form[action=?]", request_reviews_sold_path, count: 0
-    assert_no_match "Request reviews", response.body
+    assert_select "form[action=?]", request_review_order_path(orders(:paid_sale)), count: 0
+    assert_no_match "Request review", response.body
+    assert_no_match "Requested", response.body
   end
 
-  test "seller can request reviews from unrated buyers" do
+  test "seller can request a review from the sold card" do
     sign_in_as users(:seller)
     order = orders(:paid_sale)
 
     assert_difference -> { order.buyer.notifications.where(kind: "review_request").count }, 1 do
-      post request_reviews_sold_url
+      post request_review_order_url(order)
     end
 
     assert_redirected_to sold_url
-    assert_match(/asked 1 buyer/i, flash[:notice].to_s)
+    assert_equal "A request has been sent!", flash[:notice]
     follow_redirect!
-    assert_no_match "Request reviews", response.body
+    assert_select "form[action=?]", request_review_order_path(order), count: 0
+    assert_match "Requested", response.body
   end
 
-  test "buyer cannot request reviews" do
+  test "buyer cannot request a review" do
     sign_in_as users(:buyer)
+    order = orders(:paid_sale)
 
     assert_no_difference -> { Notification.where(kind: "review_request").count } do
-      post request_reviews_sold_url
+      post request_review_order_url(order)
     end
-    assert_redirected_to sold_url
-    assert_match(/no buyers left/i, flash[:alert].to_s)
+    assert_redirected_to order_url(order)
+    assert_match(/only the seller/i, flash[:alert].to_s)
   end
 
   test "refunded orders stay on purchases and sold" do

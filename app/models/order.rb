@@ -93,6 +93,8 @@ class Order < ApplicationRecord
   end
 
   def review_already_requested_for_listing?
+    return true if review_requested_at.present?
+
     self.class.where(listing_id: listing_id).where.not(review_requested_at: nil).exists?
   end
 

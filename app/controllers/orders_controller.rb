@@ -1,8 +1,8 @@
 class OrdersController < ApplicationController
   prepend_before_action :restore_session_from_paypal_return, only: %i[show capture]
-  before_action :set_order, only: %i[show capture mock_paypal contact ship refund relist]
-  before_action :require_participant!, only: %i[show capture mock_paypal contact ship refund relist]
-  rate_limit to: 5, within: 1.hour, only: :request_reviews, with: -> { redirect_to sold_path, alert: "Try again later." }
+  before_action :set_order, only: %i[show capture mock_paypal contact ship refund relist request_review]
+  before_action :require_participant!, only: %i[show capture mock_paypal contact ship refund relist request_review]
+  rate_limit to: 10, within: 1.hour, only: :request_review, with: -> { redirect_to sold_path, alert: "Try again later." }
 
   PURCHASE_FILTERS = %w[all paid refunded].freeze
   SOLD_FILTERS = %w[all paid to_ship shipped refunded].freeze
@@ -33,15 +33,18 @@ class OrdersController < ApplicationController
       refunded: base.refunded.count
     }
     @orders = filter_and_search_orders(base.includes(:buyer, :rating, listing: { photos_attachments: :blob }))
-    @review_requestable_count = Current.user.orders_as_seller.merge(Order.review_requestable).count
   end
 
-  def request_reviews
-    count = Orders::RequestReviews.call(Current.user)
-    if count.positive?
-      redirect_back_to sold_path, notice: "Asked #{view_context.pluralize(count, "buyer")} for a review."
+  def request_review
+    unless @order.seller_id == Current.user.id || Current.user.admin?
+      redirect_to order_path(@order), alert: "Only the seller can request a review."
+      return
+    end
+
+    if Orders::RequestReview.call(@order, by: Current.user)
+      redirect_back_to sold_path, notice: "A request has been sent!"
     else
-      redirect_back_to sold_path, alert: "No buyers left to ask right now."
+      redirect_back_to sold_path, alert: "That sale isn’t eligible for a review request."
     end
   end
 

@@ -44,5 +44,14 @@
   <div class="my-listings-actions">
     <%= link_to "View", order_path(order), class: "btn-secondary !px-3 !py-1.5 text-xs" %>
     <%= link_to message_label, contact_order_path(order), class: "btn-ghost !px-3 !py-1.5 text-xs" %>
+    <% unless buyer_view %>
+      <% if order.review_already_requested_for_listing? %>
+        <p class="px-1 text-center text-xs text-ink-400">Requested</p>
+      <% elsif order.review_requestable? %>
+        <%= button_to "Request review", request_review_order_path(order), method: :post,
+              form: { class: "text-center" },
+              class: "cursor-pointer bg-transparent px-1 py-0.5 text-xs font-medium text-ink-500 hover:text-ink-900" %>
+      <% end %>
+    <% end %>
   </div>
 </div>

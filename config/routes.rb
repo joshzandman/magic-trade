@@ -66,7 +66,6 @@ Rails.application.routes.draw do
 
   get "purchases", to: "orders#index", as: :purchases
   get "sold", to: "orders#sold", as: :sold
-  post "sold/request_reviews", to: "orders#request_reviews", as: :request_reviews_sold
 
   resources :orders, only: :show do
     member do
@@ -76,6 +75,7 @@ Rails.application.routes.draw do
       post :ship
       post :refund
       post :relist
+      post :request_review
     end
     resource :rating, only: :create
   end

@@ -1,14 +1,14 @@
 require "test_helper"
 
-class Orders::RequestReviewsTest < ActiveSupport::TestCase
+class Orders::RequestReviewTest < ActiveSupport::TestCase
   include ActionMailer::TestHelper
 
-  test "asks unrated buyers for a review" do
+  test "asks an unrated buyer for a review" do
     order = orders(:paid_sale)
 
     assert_difference -> { order.buyer.notifications.where(kind: "review_request").count }, 1 do
       assert_enqueued_email_with OrderMailer, :review_request, args: [ order ] do
-        assert_equal 1, Orders::RequestReviews.call(order.seller)
+        assert Orders::RequestReview.call(order, by: order.seller)
       end
     end
 
@@ -31,7 +31,7 @@ class Orders::RequestReviewsTest < ActiveSupport::TestCase
 
     assert_no_difference -> { Notification.where(kind: "review_request").count } do
       assert_no_enqueued_emails do
-        assert_equal 0, Orders::RequestReviews.call(order.seller)
+        assert_not Orders::RequestReview.call(order, by: order.seller)
       end
     end
   end
@@ -42,29 +42,29 @@ class Orders::RequestReviewsTest < ActiveSupport::TestCase
 
     assert_no_difference -> { Notification.where(kind: "review_request").count } do
       assert_no_enqueued_emails do
-        assert_equal 0, Orders::RequestReviews.call(order.seller)
+        assert_not Orders::RequestReview.call(order, by: order.seller)
       end
     end
   end
 
   test "never asks the same listing again" do
     order = orders(:paid_sale)
-    assert_equal 1, Orders::RequestReviews.call(order.seller)
+    assert Orders::RequestReview.call(order, by: order.seller)
     order.update!(review_requested_at: 8.days.ago)
 
     assert_no_difference -> { Notification.where(kind: "review_request").count } do
       assert_no_enqueued_emails do
-        assert_equal 0, Orders::RequestReviews.call(order.seller)
+        assert_not Orders::RequestReview.call(order, by: order.seller)
       end
     end
   end
 
   test "does not email a new buyer of a listing that was already asked" do
     asked = orders(:paid_sale)
-    assert_equal 1, Orders::RequestReviews.call(asked.seller)
+    assert Orders::RequestReview.call(asked, by: asked.seller)
 
     asked.update!(status: "refunded")
-    Order.create!(
+    fresh = Order.create!(
       listing: asked.listing,
       buyer: users(:other_seller),
       seller: asked.seller,
@@ -78,32 +78,17 @@ class Orders::RequestReviewsTest < ActiveSupport::TestCase
 
     assert_no_difference -> { Notification.where(kind: "review_request").count } do
       assert_no_enqueued_emails do
-        assert_equal 0, Orders::RequestReviews.call(asked.seller)
+        assert_not Orders::RequestReview.call(fresh, by: asked.seller)
       end
     end
   end
 
-  test "does not re-email an asked buyer when requesting a different listing" do
-    asked = orders(:paid_sale)
-    assert_equal 1, Orders::RequestReviews.call(asked.seller)
+  test "buyer cannot request a review" do
+    order = orders(:paid_sale)
 
-    fresh = Order.create!(
-      listing: listings(:expensive_deck),
-      buyer: users(:other_seller),
-      seller: asked.seller,
-      amount_cents: listings(:expensive_deck).price_cents,
-      currency: "USD",
-      status: "paid",
-      paid_at: 5.days.ago,
-      tos_accepted_at: 5.days.ago,
-      **valid_ship_to
-    )
-
-    assert_no_difference -> { asked.buyer.notifications.where(kind: "review_request").count } do
-      assert_difference -> { fresh.buyer.notifications.where(kind: "review_request").count }, 1 do
-        assert_enqueued_email_with OrderMailer, :review_request, args: [ fresh ] do
-          assert_equal 1, Orders::RequestReviews.call(asked.seller)
-        end
+    assert_no_difference -> { Notification.where(kind: "review_request").count } do
+      assert_no_enqueued_emails do
+        assert_not Orders::RequestReview.call(order, by: order.buyer)
       end
     end
   end
@@ -114,7 +99,7 @@ class Orders::RequestReviewsTest < ActiveSupport::TestCase
 
     assert_no_difference -> { Notification.where(kind: "review_request").count } do
       assert_no_enqueued_emails do
-        assert_equal 0, Orders::RequestReviews.call(order.seller)
+        assert_not Orders::RequestReview.call(order, by: order.seller)
       end
     end
   end
