@@ -278,7 +278,7 @@
           label: "Default ship-to",
           description: "United States only. Never shown on your public profile.",
           value: (@user.formatted_shipping_address || []).join(" · "),
-          empty: "Not set — you’ll add this at checkout",
+          empty: "Not set — add now or at checkout",
           errors: ShippingAddress::FIELDS.any? { |field| @user.errors[field].any? }
         } do %>
       <%= form_with model: @user, url: profile_path, method: :patch do |form| %>
