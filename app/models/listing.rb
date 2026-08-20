@@ -42,6 +42,7 @@ class Listing < ApplicationRecord
   MAX_RETAIL_PRICE_CENTS = 2_000_000
   MAX_SHIPPING_CENTS = 50_000
   MAX_PHOTOS = 3
+  BROWSE_PER_PAGE = 48
   NEWEST_ORDER_SQL = "COALESCE(listings.published_at, listings.created_at) DESC".freeze
   SHIP_TO_COUNTRIES = %w[US CA].freeze
   SLUG_MAX = 80

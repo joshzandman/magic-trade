@@ -141,6 +141,12 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal listings_path(sort: "views_desc"), browse_listings_path
   end
 
+  test "browse_listings_path keeps page from the browse referer" do
+    @request.host = "www.example.com"
+    @request.env["HTTP_REFERER"] = "http://www.example.com/listings?page=2&category=cards"
+    assert_equal listings_path(page: 2, category: "cards"), browse_listings_path
+  end
+
   test "browse_listings_path ignores a non-browse referer" do
     @request.host = "www.example.com"
     @request.env["HTTP_REFERER"] = "http://www.example.com/how-it-works"

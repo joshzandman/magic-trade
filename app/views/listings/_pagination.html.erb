@@ -1,0 +1,20 @@
+<% if @total_pages.to_i > 1 %>
+  <nav class="mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pagination">
+    <% if @page > 1 %>
+      <%= link_to "Previous", listings_path(listings_filter_params(page: @page - 1)),
+            class: "btn-secondary !py-1.5 !px-3 text-xs" %>
+    <% end %>
+    <% (1..@total_pages).each do |n| %>
+      <% if n == @page %>
+        <span class="btn-primary !py-1.5 !px-3 text-xs" aria-current="page"><%= n %></span>
+      <% else %>
+        <%= link_to n, listings_path(listings_filter_params(page: n)),
+              class: "btn-secondary !py-1.5 !px-3 text-xs" %>
+      <% end %>
+    <% end %>
+    <% if @page < @total_pages %>
+      <%= link_to "Next", listings_path(listings_filter_params(page: @page + 1)),
+            class: "btn-secondary !py-1.5 !px-3 text-xs" %>
+    <% end %>
+  </nav>
+<% end %>

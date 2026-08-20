@@ -57,7 +57,7 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     get listings_url
     assert_response :success
     assert_select "turbo-frame#browse_listings"
-    assert_select "a[href=?]", listings_path(sort: "latest", category: "cards"), text: "Cards"
+    assert_select "a[href=?]", listings_path(category: "cards"), text: "Cards"
     assert_no_match "Most expensive", response.body
     assert_no_match "Least expensive", response.body
 
@@ -157,6 +157,58 @@ class ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action=?]", rare_admin_listing_path(listing), count: 0
     assert_no_match "Remove rare", response.body
+  end
+
+  test "browse paginates at 48 listings with numbered pages" do
+    extra = Listing::BROWSE_PER_PAGE - Listing.active.count + 1
+    extra.times do |i|
+      listing = Listing.create!(
+        user: users(:seller),
+        title: "Paged extra #{i}",
+        created_by: "Pager",
+        condition: "good",
+        price_cents: 1_000,
+        currency: "USD",
+        status: "draft"
+      )
+      listing.update_columns(status: "active", published_at: Time.current)
+    end
+
+    get listings_url
+    assert_response :success
+    assert_select "nav[aria-label=Pagination]"
+    assert_select "a[href=?]", listings_path(page: 2), text: "2"
+    assert_select "a[href=?]", listings_path(page: 2), text: "Next"
+    assert_select "span[aria-current=page]", text: "1"
+    assert_equal Listing::BROWSE_PER_PAGE, css_select(".listing-grid a").size
+
+    get listings_url, params: { page: 2 }
+    assert_response :success
+    assert_select "span[aria-current=page]", text: "2"
+    assert_select "a[href=?]", listings_path, text: "1"
+    assert_select "a[href=?]", listings_path, text: "Previous"
+    assert_equal 1, css_select(".listing-grid a").size
+  end
+
+  test "browse page is kept when returning from a listing" do
+    extra = Listing::BROWSE_PER_PAGE - Listing.active.count + 1
+    extra.times do |i|
+      listing = Listing.create!(
+        user: users(:seller),
+        title: "Return page extra #{i}",
+        created_by: "Pager",
+        condition: "good",
+        price_cents: 1_000,
+        currency: "USD",
+        status: "draft"
+      )
+      listing.update_columns(status: "active", published_at: Time.current)
+    end
+    listing = Listing.active.sorted_by("latest").offset(Listing::BROWSE_PER_PAGE).first
+
+    get listing_url(listing), headers: { "HTTP_REFERER" => listings_url(page: 2) }
+    assert_response :success
+    assert_select "a[href=?]", listings_path(page: 2), text: "← Back to browse"
   end
 
   test "index shows rare flag on the card" do

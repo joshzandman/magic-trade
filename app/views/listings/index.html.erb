@@ -1,6 +1,6 @@
 <% seo title: "Browse used magic effects — MagicShire",
       description: "Browse pre-owned magic effects from the community. Sort by latest or most viewed.",
-      canonical: listings_url %>
+      canonical: listings_url(listings_filter_params) %>
 
 <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
   <div>
@@ -15,11 +15,11 @@
 <%= turbo_frame_tag "browse_listings", data: { turbo_action: "advance" } do %>
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
     <nav class="flex flex-wrap gap-2" aria-label="Categories">
-      <%= link_to "All", listings_path(sort: @sort, category: "all"),
+      <%= link_to "All", listings_path(listings_filter_params(page: nil, category: "all")),
             class: @category.blank? ? "btn-primary !py-1.5 !px-3.5 text-xs" : "btn-secondary !py-1.5 !px-3.5 text-xs",
             data: { turbo_prefetch: true } %>
       <% Listing::CATEGORIES.each do |value, label| %>
-        <%= link_to label, listings_path(sort: @sort, category: value),
+        <%= link_to label, listings_path(listings_filter_params(page: nil, category: value)),
               class: @category == value ? "btn-primary !py-1.5 !px-3.5 text-xs" : "btn-secondary !py-1.5 !px-3.5 text-xs",
               data: { turbo_prefetch: true } %>
       <% end %>
@@ -39,12 +39,13 @@
     <div class="listing-grid">
       <%= render partial: "listings/card", collection: @listings, as: :listing %>
     </div>
+    <%= render "listings/pagination" %>
   <% else %>
     <div class="card border-dashed p-12 text-center">
       <% if @category.present? %>
         <p class="font-display text-xl text-ink-800">No <%= Listing::CATEGORIES[@category] %> listings</p>
         <p class="mt-2 text-sm text-ink-500">Nothing in this category yet.</p>
-        <%= link_to "See all listings", listings_path(sort: @sort, category: "all"), class: "btn-secondary mt-6" %>
+        <%= link_to "See all listings", listings_path(listings_filter_params(page: nil, category: "all")), class: "btn-secondary mt-6" %>
       <% else %>
         <p class="font-display text-xl text-ink-800">Nothing listed right now</p>
         <p class="mt-2 text-sm text-ink-500">Check back soon, or list something you no longer use.</p>

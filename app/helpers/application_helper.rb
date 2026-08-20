@@ -103,6 +103,19 @@ module ApplicationHelper
     listings_path(browse_return_params)
   end
 
+  def listings_filter_params(page: :current, sort: :current, category: :current)
+    sort_val = sort == :current ? @sort.to_s : sort.to_s
+    category_val = category == :current ? @category.to_s : category.to_s
+    page_val = page == :current ? @page : page
+
+    opts = {}
+    opts[:sort] = sort_val if Listing::SORTS.key?(sort_val) && sort_val != "latest"
+    opts[:category] = category_val if Listing::CATEGORIES.key?(category_val)
+    n = page_val.to_i
+    opts[:page] = n if n > 1
+    opts
+  end
+
   def browse_return_params
     browse_params_from_referer || {}
   end
@@ -121,6 +134,8 @@ module ApplicationHelper
     opts[:sort] = sort if Listing::SORTS.key?(sort) && sort != "latest"
     category = query["category"].to_s
     opts[:category] = category if Listing::CATEGORIES.key?(category)
+    page = query["page"].to_i
+    opts[:page] = page if page > 1
     opts
   rescue URI::InvalidURIError
     nil

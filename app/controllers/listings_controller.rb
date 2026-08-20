@@ -12,7 +12,12 @@ class ListingsController < ApplicationController
   def index
     @sort = remembered_listings_sort
     @category = remembered_listings_category
-    @listings = Listing.active.in_category(@category).sorted_by(@sort)
+    scope = Listing.active.in_category(@category).sorted_by(@sort)
+    @page = [ params[:page].to_i, 1 ].max
+    @total_count = scope.except(:order).count
+    @total_pages = [ (@total_count.to_f / Listing::BROWSE_PER_PAGE).ceil, 1 ].max
+    @page = @total_pages if @page > @total_pages
+    @listings = scope.includes(:user).offset((@page - 1) * Listing::BROWSE_PER_PAGE).limit(Listing::BROWSE_PER_PAGE)
   end
 
   def show
