@@ -19,15 +19,12 @@ class SupportThreadTest < ActiveSupport::TestCase
     thread = SupportThread.find_or_create_for!(users(:buyer))
     admin = users(:admin)
 
-    thread.resolve!(admin)
+    assert_no_difference -> { users(:buyer).notifications.count } do
+      thread.resolve!(admin)
+    end
     assert thread.done?
     assert_equal admin, thread.resolved_by
     assert thread.resolved_at.present?
-
-    note = users(:buyer).notifications.where(kind: "system").order(:id).last
-    assert_equal "Support closed your chat", note.title
-    assert_equal "Reply to open it back up.", note.body
-    assert_equal "/support", note.url
 
     thread.reopen!
     assert thread.open?

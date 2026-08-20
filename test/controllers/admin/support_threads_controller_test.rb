@@ -65,7 +65,9 @@ class Admin::SupportThreadsControllerTest < ActionDispatch::IntegrationTest
 
   test "admin can mark a chat done" do
     sign_in_as @admin
-    post resolve_admin_support_thread_url(@thread)
+    assert_no_difference -> { @buyer.notifications.count } do
+      post resolve_admin_support_thread_url(@thread)
+    end
 
     assert_redirected_to admin_support_thread_url(@thread)
     assert @thread.reload.done?

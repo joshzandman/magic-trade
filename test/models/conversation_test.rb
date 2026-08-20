@@ -69,7 +69,9 @@ class ConversationTest < ActiveSupport::TestCase
     buyer = users(:buyer)
     seller = users(:seller)
 
-    conversation.archive_for!(buyer)
+    assert_no_difference -> { buyer.notifications.count + seller.notifications.count } do
+      conversation.archive_for!(buyer)
+    end
     assert conversation.archived_for?(buyer)
     assert_not conversation.archived_for?(seller)
 

@@ -50,7 +50,6 @@ class SupportThread < ApplicationRecord
     raise ArgumentError, "admin required" unless admin&.admin?
 
     update!(status: "done", resolved_at: Time.current, resolved_by: admin)
-    notify_user_closed
     broadcast_status
   end
 
@@ -170,18 +169,6 @@ class SupportThread < ApplicationRecord
     return if user.blank? || !user.admin?
 
     errors.add(:user, "admins use the support inbox")
-  end
-
-  def notify_user_closed
-    Notification.notify!(
-      user: user,
-      actor: resolved_by,
-      kind: "system",
-      title: "Support closed your chat",
-      body: "Reply to open it back up.",
-      url: Rails.application.routes.url_helpers.support_path,
-      notifiable: self
-    )
   end
 
   def broadcast_receipt_for(message)
