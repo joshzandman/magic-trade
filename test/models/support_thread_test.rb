@@ -48,6 +48,15 @@ class SupportThreadTest < ActiveSupport::TestCase
     assert_equal "Send us a message", thread.reload.member_subtitle
   end
 
+  test "mark_read_for_admins removes support alerts" do
+    thread = SupportThread.find_or_create_for!(users(:buyer))
+    SupportMessage.create!(support_thread: thread, user: users(:buyer), body: "Need help")
+    assert users(:admin).notifications.where(kind: "support_message").exists?
+
+    thread.mark_read_for_admins!
+    assert_equal 0, users(:admin).notifications.where(kind: "support_message").count
+  end
+
   test "unread counts ignore own messages" do
     thread = SupportThread.find_or_create_for!(users(:buyer))
     SupportMessage.create!(support_thread: thread, user: users(:buyer), body: "Need help with an order")

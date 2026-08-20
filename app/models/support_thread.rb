@@ -78,20 +78,13 @@ class SupportThread < ApplicationRecord
     update_column(:user_last_read_at, Time.current)
     clear_alerts_for!(user)
     broadcast_user_badge
+    broadcast_receipt_for(latest_staff_message)
   end
 
   def mark_read_for_admins!
     update_column(:admin_last_read_at, Time.current)
-    admin_ids = User.admin_recipients.pluck(:id)
-    message_ids = support_messages.limit(500).pluck(:id)
-
-    if admin_ids.any? && message_ids.any?
-      Notification.unread
-        .where(user_id: admin_ids, kind: "support_message", notifiable_type: "SupportMessage", notifiable_id: message_ids)
-        .update_all(read_at: Time.current)
-    end
-
-    broadcast_customer_receipts
+    User.admin_recipients.find_each { |admin| clear_alerts_for!(admin) }
+    broadcast_receipt_for(latest_customer_message)
   end
 
   def clear_alerts_for!(reader)
@@ -130,6 +123,18 @@ class SupportThread < ApplicationRecord
 
   def latest_customer_message_id
     support_messages.where(user_id: user_id).order(created_at: :desc, id: :desc).limit(1).pick(:id)
+  end
+
+  def latest_staff_message
+    staff_messages.order(created_at: :desc, id: :desc).first
+  end
+
+  def latest_staff_message_id
+    staff_messages.order(created_at: :desc, id: :desc).limit(1).pick(:id)
+  end
+
+  def staff_messages
+    support_messages.where.not(user_id: user_id)
   end
 
   def recent_messages(limit = 50)
@@ -179,8 +184,7 @@ class SupportThread < ApplicationRecord
     )
   end
 
-  def broadcast_customer_receipts
-    message = latest_customer_message
+  def broadcast_receipt_for(message)
     return if message.blank?
 
     message.association(:support_thread).target = self

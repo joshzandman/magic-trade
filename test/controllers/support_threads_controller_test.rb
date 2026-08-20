@@ -126,6 +126,21 @@ class SupportThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_match "And another thing", response.body
   end
 
+  test "staff replies show a read receipt after the member opens support" do
+    buyer = users(:buyer)
+    thread = SupportThread.find_or_create_for!(buyer)
+    SupportMessage.create!(support_thread: thread, user: buyer, body: "Need help")
+    reply = SupportMessage.create!(support_thread: thread, user: users(:admin), body: "On it")
+    thread.update_column(:user_last_read_at, nil)
+    assert_equal "sent", reply.reload.receipt_label
+
+    sign_in_as buyer
+    get support_url
+    assert_response :success
+    assert_equal "read", reply.reload.receipt_label
+    assert_match ">read<", response.body
+  end
+
   test "done chat shows a close note in the member window" do
     buyer = users(:buyer)
     thread = SupportThread.find_or_create_for!(buyer)

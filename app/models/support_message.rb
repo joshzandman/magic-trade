@@ -31,7 +31,24 @@ class SupportMessage < ApplicationRecord
 
     support_thread.latest_customer_message_id == id
   end
-  alias latest_from_sender? latest_from_customer?
+
+  def latest_from_sender?
+    if from_staff?
+      support_thread.latest_staff_message_id == id
+    else
+      support_thread.latest_customer_message_id == id
+    end
+  end
+
+  def previous_from_sender
+    scope = support_thread.support_messages.where.not(id: id)
+    scope = if from_staff?
+      scope.where.not(user_id: support_thread.user_id)
+    else
+      scope.where(user_id: support_thread.user_id)
+    end
+    scope.order(created_at: :desc, id: :desc).first
+  end
 
   def first_on_calendar_day?
     range = created_at.in_time_zone.all_day
@@ -77,7 +94,7 @@ class SupportMessage < ApplicationRecord
         locals: { time: created_at, prefix: "support" }
       )
     end
-    clear_previous_customer_receipt
+    clear_previous_sender_receipt
     broadcast_append_to(
       stream,
       target: "support_messages",
@@ -94,14 +111,8 @@ class SupportMessage < ApplicationRecord
     end
   end
 
-  def clear_previous_customer_receipt
-    return if from_staff?
-
-    previous = support_thread.support_messages
-      .where(user_id: support_thread.user_id)
-      .where.not(id: id)
-      .order(created_at: :desc, id: :desc)
-      .first
+  def clear_previous_sender_receipt
+    previous = previous_from_sender
     return if previous.blank?
 
     previous.association(:support_thread).target = support_thread

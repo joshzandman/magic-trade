@@ -103,11 +103,27 @@ class SupportMessageTest < ActiveSupport::TestCase
     assert_not second.first_on_calendar_day?
   end
 
-  test "staff messages do not use customer read receipts" do
+  test "staff reply starts as sent and becomes read after the member views" do
     thread = SupportThread.find_or_create_for!(users(:buyer))
     SupportMessage.create!(support_thread: thread, user: users(:buyer), body: "Need help")
     reply = SupportMessage.create!(support_thread: thread, user: users(:admin), body: "On it")
 
     assert_not reply.read_by_recipient?
+    assert_equal "sent", reply.receipt_label
+    assert reply.latest_from_sender?
+
+    thread.mark_read_for_user!
+    assert reply.reload.read_by_recipient?
+    assert_equal "read", reply.receipt_label
+  end
+
+  test "only the latest staff message shows a receipt" do
+    thread = SupportThread.find_or_create_for!(users(:buyer))
+    SupportMessage.create!(support_thread: thread, user: users(:buyer), body: "Need help")
+    first = SupportMessage.create!(support_thread: thread, user: users(:admin), body: "First")
+    second = SupportMessage.create!(support_thread: thread, user: users(:admin), body: "Second")
+
+    assert_not first.latest_from_sender?
+    assert second.latest_from_sender?
   end
 end

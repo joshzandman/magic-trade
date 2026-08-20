@@ -30,6 +30,24 @@ class Admin::SupportThreadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Mark closed", response.body
     assert_match "Order #12 never shipped", response.body
+    assert_equal 0, @admin.notifications.where(kind: "support_message").count
+    assert_match ">read<", response.body
+  end
+
+  test "admin reply shows a sent receipt until the member reads it" do
+    sign_in_as @admin
+    post admin_support_thread_messages_url(@thread), params: {
+      support_message: { body: "Checking with the seller now." }
+    }
+    follow_redirect!
+
+    assert_response :success
+    assert_match ">sent<", response.body
+
+    @thread.reload.mark_read_for_user!
+    get admin_support_thread_url(@thread)
+    assert_response :success
+    assert_match ">read<", response.body
   end
 
   test "admin can reply" do
