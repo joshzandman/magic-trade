@@ -64,4 +64,4 @@ end
 
 gem "letter_opener", "~> 1.10", group: :development
 
-gem "pg", "~> 1.5"
+gem "pg", "~> 1.7"
